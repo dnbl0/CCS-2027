@@ -278,10 +278,12 @@
 #sortAndPerPage .asset-switch {
   flex: none;
   display: flex;
+  min-width: 0;
 }
 
 .asset-switch__form {
   display: flex;
+  min-width: 0;
   margin: 0;
 }
 
@@ -296,9 +298,20 @@
   font: inherit;
   font-size: var(--ccs-font-size-sm);
   font-weight: var(--ccs-font-weight-semibold);
+  line-height: var(--ccs-line-height-snug);
   color: var(--ccs-text-primary);
-  white-space: nowrap;
+  text-align: start;
   cursor: pointer;
+}
+
+/* One line where there is room; the label wraps beside the track on a narrow screen or with large text (WCAG 1.4.10) */
+.asset-switch__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .asset-switch__label { white-space: nowrap; }
 }
 
 .asset-switch__track {
