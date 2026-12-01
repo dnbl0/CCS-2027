@@ -28,7 +28,7 @@ module NexusCcs
       [ story.category, date ].compact.join(" / ").presence
     end
 
-    def classes = [ "story-card", ("story-card--lead" if lead?), ("story-card--text" unless picture) ].compact.join(" ")
+    def classes = [ "card-shell", "card-shell--link", "story-card", ("story-card--lead" if lead?), ("story-card--text" unless picture) ].compact.join(" ")
 
     private
 

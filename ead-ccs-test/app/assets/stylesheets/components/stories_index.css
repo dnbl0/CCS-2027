@@ -32,18 +32,12 @@
 
 /* --- One card --- */
 
+/* The shell (the whole card one link, with its focus ring) is components/card_shell.css; no box, and the ring sits further out */
 .story-card {
-  position: relative;
-  display: flex;
+  --card-shell-focus-offset: 4px;
   flex: 1;
-  flex-direction: column;
   gap: var(--ccs-space-4);
   min-width: 0;
-}
-
-.story-card:has(.story-card__link:focus-visible) {
-  outline: 3px solid var(--ccs-focus-ring);
-  outline-offset: 4px;
 }
 
 /* A 16:9 frame on a quiet ground, the picture whole inside it, so nothing shifts as it loads */
@@ -96,22 +90,11 @@
   text-decoration: none;
 }
 
-/* The headline's box covers the card, so there is one target and no nested link */
-.story-card__link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
 .story-card:hover .story-card__link,
 .story-card__link:focus-visible {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
-}
-
-.story-card__link:focus-visible {
-  outline: none; /* the card draws the focus ring */
 }
 
 .story-card__summary {

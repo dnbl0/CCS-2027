@@ -15,6 +15,3 @@ body.page-collections-browse .collections-browse-page__section {
   display: flex;
   align-items: center;
 }
-body.page-collections-browse .page-local-history__link-image {
-  vertical-align: middle;
-}

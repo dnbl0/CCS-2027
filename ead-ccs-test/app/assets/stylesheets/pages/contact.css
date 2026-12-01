@@ -15,9 +15,6 @@ body.page-contact .contact-page__group--v2 {
 body.page-contact .contact-page__icon {
   display: none;
 }
-body.page-contact .page-local-history__link-image {
-  vertical-align: middle;
-}
 body.page-contact .contact-main-content {
   flex: 1;
 }

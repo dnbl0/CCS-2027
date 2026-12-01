@@ -1,6 +1,6 @@
 <% content_for :body_class, "page-browse" %>
 <% content_for :title, "Browse the collections — Collections Navigator — University of Melbourne" %>
-<%= render NexusCcs::PageBreadcrumbsComponent.new(trail: [ [ "Browse", nil ] ]) %>
+<%= render NexusCcs::BreadcrumbComponent.new(items: [ [ "Browse", nil ] ]) %>
 <%= render NexusCcs::PageBannerComponent.new(title: "Browse the collections", description: "No search term needed. Start from what the records are, where they come from, when they were made, who made them or what they are about.") %>
 <main class="browse browse--hubs" id="main-content">
   <%# The time line and the map (docs/time-and-place.md) %>

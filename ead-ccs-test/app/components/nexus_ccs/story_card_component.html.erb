@@ -9,7 +9,7 @@
   <% end %>
   <div class="story-card__body">
     <% if kicker %><p class="story-card__kicker"><%= kicker %></p><% end %>
-    <h2 class="story-card__title"><%= link_to story.title, story.path, class: "story-card__link" %></h2>
+    <h2 class="story-card__title"><%= link_to story.title, story.path, class: "card-shell__link story-card__link" %></h2>
     <% if story.summary.present? %><p class="story-card__summary"><%= story.summary %></p><% end %>
     <p class="story-card__more" aria-hidden="true"><%= t("nexus_ccs.stories.read_more") %></p>
   </div>

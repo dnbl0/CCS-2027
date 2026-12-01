@@ -6,7 +6,7 @@
 #   banner       what sits under the strip: :search (the search banner), :advanced_search (the page banner), or nil
 #   saved_bar    where the saved-records bar goes: :breadcrumb (in the breadcrumb strip), :header (the header's top strip,
 #                for a page with no trail), :hero (over the home page's photo, pages/home.html.erb), or :page (a content
-#                page draws its own strip, PageBreadcrumbsComponent)
+#                page draws its own strip with NexusCcs::BreadcrumbComponent)
 #
 # HeaderComponent renders it.
 PageChrome = Data.define(:breadcrumbs, :banner, :saved_bar) do
@@ -18,7 +18,7 @@ PageChrome = Data.define(:breadcrumbs, :banner, :saved_bar) do
     in [ "pages", _ ] then new(breadcrumbs: [], banner: nil, saved_bar: :page)
     in [ "catalog", "index" ]
       searching ? with_trail([ [ "Search results", nil ] ], banner: :search) : new(breadcrumbs: [], banner: :search, saved_bar: :header)
-    in [ "browse", _ ] then new(breadcrumbs: [], banner: nil, saved_bar: :page) # the browse pages draw their own strip (PageBreadcrumbsComponent), which carries the saved bar
+    in [ "browse", _ ] then new(breadcrumbs: [], banner: nil, saved_bar: :page) # the browse pages draw their own strip (BreadcrumbComponent), which carries the saved bar
     in [ "catalog", "show" ] then with_trail(record_trail(page.record_title, page.results_url), banner: nil)
     in [ "catalog", "advanced_search" ] then with_trail([ [ "Advanced search", nil ] ], banner: :advanced_search)
     in [ "catalog", _ ] then new(breadcrumbs: [], banner: :search, saved_bar: :header)

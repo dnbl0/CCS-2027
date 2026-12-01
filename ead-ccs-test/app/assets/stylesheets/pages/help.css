@@ -8,9 +8,6 @@ body.page-help .help-page__group {
 body.page-help .help-page__icon {
   display: none;
 }
-body.page-help .page-local-history__link-image {
-  vertical-align: middle;
-}
 body.page-help .help-main-content {
   flex: 1;
 }

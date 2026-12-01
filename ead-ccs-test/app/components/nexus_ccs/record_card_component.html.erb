@@ -9,7 +9,7 @@
     <%# A record with no image the visitor may see is a card of text: a small kicker, the title, the creator and date. No grey box. %>
     <% unless image_path %><p class="object-card__kicker"><%= kicker %></p><% end %>
     <%= content_tag heading_tag, class: "object-card__title" do %>
-      <%= link_to title, path, class: "object-card__link" %>
+      <%= link_to title, path, class: "card-shell__link object-card__link" %>
     <% end %>
     <% if meta.present? %><p class="object-card__meta"><%= meta %></p><% end %>
   </div>

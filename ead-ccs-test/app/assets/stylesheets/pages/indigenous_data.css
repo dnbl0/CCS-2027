@@ -8,9 +8,6 @@ body.page-indigenous-data .indigenous-data-page__group {
 body.page-indigenous-data .indigenous-data-page__icon {
   display: none;
 }
-body.page-indigenous-data .page-local-history__link-image {
-  vertical-align: middle;
-}
 body.page-indigenous-data .indigenous-data-main-content {
   flex: 1;
 }

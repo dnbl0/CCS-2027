@@ -1,6 +1,6 @@
 <% content_for :body_class, "page-colours" %>
 <% content_for :title, "#{t('colours.title')} — Collections Navigator — University of Melbourne" %>
-<%= render NexusCcs::PageBreadcrumbsComponent.new(trail: [ [ t("colours.title"), nil ] ]) %>
+<%= render NexusCcs::BreadcrumbComponent.new(items: [ [ t("colours.title"), nil ] ]) %>
 <%= render NexusCcs::PageBannerComponent.new(title: t("colours.title"), description: t("colours.description")) %>
 <main class="colours" id="main-content">
   <section class="ccs-section" aria-labelledby="colours-heading">

@@ -4,7 +4,7 @@
 <% content_for :title, "#{[ period_label, t('explore_pages.time.title') ].compact.join(' — ')} — Collections Navigator — University of Melbourne" %>
 <% trail = [ [ "Browse", browse_path ], [ t("explore_pages.time.title"), (explore_time_path if @century) ] ] %>
 <% trail << [ period_label, nil ] if @century %>
-<%= render NexusCcs::PageBreadcrumbsComponent.new(trail: trail) %>
+<%= render NexusCcs::BreadcrumbComponent.new(items: trail) %>
 <%= render NexusCcs::PageBannerComponent.new(title: t("explore_pages.time.title"), description: t("explore_pages.time.intro")) %>
 <main class="browse explore" id="main-content">
   <div class="browse__inner">

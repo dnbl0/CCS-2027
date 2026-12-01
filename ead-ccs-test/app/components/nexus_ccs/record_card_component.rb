@@ -43,6 +43,6 @@ module NexusCcs
       [ creator, Array(document["production_date_ssim"]).first.presence ].compact.join(" · ")
     end
 
-    def classes = [ "object-card", ("object-card--compact" if compact?), ("object-card--text" unless image_path) ].compact.join(" ")
+    def classes = [ "card-shell", "card-shell--boxed", "card-shell--link", "object-card", ("object-card--compact" if compact?), ("object-card--text" unless image_path) ].compact.join(" ")
   end
 end

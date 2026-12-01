@@ -1,0 +1,43 @@
+/* One card shell for the site's cards (handover T9): the search results' card (ResultCardComponent, which the Explore cards and
+   a record's story grid reuse), the record page's card (RecordCardComponent) and the /stories card (StoryCardComponent). Each
+   card file keeps only what makes it that card: its picture frame, its type and its spacing.
+
+   .card-shell          a column: picture, then text
+   .card-shell--boxed   a white box with a hairline border that darkens on hover (--card-shell-border sets the border's colour)
+   .card-shell--link    the whole card is one link: the title's link (.card-shell__link) is stretched over it, and the card
+                        draws the focus ring, --card-shell-focus-offset away (2px unless a card sets it)
+   (Not .ccs-card: that is the home page's older card, pages/static_shared.css.) */
+.card-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-shell--boxed {
+  overflow: hidden;
+  border: 1px solid var(--card-shell-border, var(--ccs-border-default));
+  background: var(--ccs-white);
+}
+
+.card-shell--boxed:hover {
+  border-color: var(--ccs-border-strong);
+}
+
+.card-shell--link {
+  position: relative;
+}
+
+.card-shell--link:has(.card-shell__link:focus-visible) {
+  outline: 3px solid var(--ccs-focus-ring);
+  outline-offset: var(--card-shell-focus-offset, 2px);
+}
+
+/* The title's box covers the card, so there is one target and no nested link */
+.card-shell__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card-shell__link:focus-visible {
+  outline: none; /* the card draws the focus ring */
+}

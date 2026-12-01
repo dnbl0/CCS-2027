@@ -84,6 +84,17 @@ header omits those items (in development it defaults to `http://localhost:3000`)
   `tokens/semantic.css` (for example `--ccs-font-size-ui`, `--ccs-border-subtle`, `--ccs-radius-circle`), not a literal.
 - **Wording**: titles and headings are sentence case ("Advanced search", "Help and support"), and a page's `<title>` starts with its h1.
 
+## Cards and the breadcrumb (one of each)
+
+- **Cards** share one shell, `components/card_shell.css`: `.card-shell` (a column), `.card-shell--boxed` (white box, hairline
+  border that darkens on hover; `--card-shell-border` sets its colour) and `.card-shell--link` (the title's `.card-shell__link`
+  is stretched over the card, which draws the focus ring; `--card-shell-focus-offset`). The result card (`ResultCardComponent`,
+  also used by the Explore cards and a record's story grid), the record page's card (`RecordCardComponent`) and the /stories
+  card (`StoryCardComponent`) use it; each card's own file keeps only its picture frame, type and spacing. `.ccs-card` is a
+  different, older card on the home page (`pages/static_shared.css`).
+- **The breadcrumb** is `NexusCcs::BreadcrumbComponent` on every page (`components/breadcrumb_bar.css`): the full trail from
+  768px, one "back to the parent page" link below it.
+
 ## Filter rail and record page
 
 - **Filter rail**: Blacklight's default facets (default components, markup, multi-select and the range limit plugin), unstyled

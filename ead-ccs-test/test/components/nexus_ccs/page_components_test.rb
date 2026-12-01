@@ -1,18 +1,18 @@
 require "test_helper"
 
 class PageComponentsTest < ViewComponent::TestCase
-  test "the breadcrumb links every item but the last, and has no separate mobile breadcrumb" do
-    render_inline(NexusCcs::PageBreadcrumbsComponent.new(trail: [ [ "Help and support", "/help" ], [ "Privacy", nil ] ]))
+  # One breadcrumb on every page (NexusCcs::BreadcrumbComponent): the content pages use the one the search and record pages do
+  test "the breadcrumb links every item but the last, and on a phone is one link back to the parent page" do
+    render_inline(NexusCcs::BreadcrumbComponent.new(items: [ [ "Help and support", "/help" ], [ "Privacy", nil ] ]))
 
-    assert_selector "nav.page-breadcrumbs[aria-label=Breadcrumb] ol.page-local-history li", count: 3
-    assert_selector "li > span.page-local-history__item-text[aria-current=page]", text: "Privacy"
+    assert_selector "nav.breadcrumb-bar ol.breadcrumb-bar__trail li.breadcrumb-bar__item", count: 3
+    assert_selector "li > span[aria-current=page]", text: "Privacy"
     assert_no_selector "li[aria-current]"
-    assert_no_selector ".page-breadcrumbs a[title]"
-    assert_selector "a.page-local-history__item-link-home:not([aria-label]):not([title]) .sr-only", text: "Home"
+    assert_no_selector ".breadcrumb-bar a[title]"
+    assert_selector "a.breadcrumb-bar__home[aria-label]"
     assert_selector "li a[href='/help']:not([title])"
-    assert_no_selector ".bc-mobile"
-    assert_selector "nav.page-breadcrumbs ol", count: 1
-    assert_selector ".breadcrumb-strip > nav.page-breadcrumbs + a.site-nav__saved[href='/bookmarks']", text: /0\s+saved records/
+    assert_selector "a.breadcrumb-bar__back[href='/help']", text: "Help and support"
+    assert_selector ".breadcrumb-strip > nav.breadcrumb-bar + a.site-nav__saved[href='/bookmarks']", text: /0\s+saved records/
   end
 
   test "the banner has the page heading and its description" do

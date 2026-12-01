@@ -1,6 +1,6 @@
 <% content_for :body_class, "page-browse" %>
 <% content_for :title, "Browse #{@hub.title.downcase} — Collections Navigator — University of Melbourne" %>
-<%= render NexusCcs::PageBreadcrumbsComponent.new(trail: [ [ "Browse", browse_path ], [ @hub.title, nil ] ]) %>
+<%= render NexusCcs::BreadcrumbComponent.new(items: [ [ "Browse", browse_path ], [ @hub.title, nil ] ]) %>
 <%= render NexusCcs::PageBannerComponent.new(title: "Browse #{@hub.title.downcase}", description: @hub.intro) %>
 <main class="browse" id="main-content">
   <div class="browse__inner<%= " browse__inner--with-letters" if @list.available? && @list.letters.any? %>">

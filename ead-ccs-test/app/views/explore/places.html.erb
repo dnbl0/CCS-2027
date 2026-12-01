@@ -3,7 +3,7 @@
 <% content_for :body_class, "page-browse page-explore" %>
 <% content_for :title, "#{t('explore_pages.places.title')} — Collections Navigator — University of Melbourne" %>
 <% content_for :head, stylesheet_link_tag("vendor/leaflet", media: "all") if @places&.map? %>
-<%= render NexusCcs::PageBreadcrumbsComponent.new(trail: [ [ "Browse", browse_path ], [ t("explore_pages.places.title"), nil ] ]) %>
+<%= render NexusCcs::BreadcrumbComponent.new(items: [ [ "Browse", browse_path ], [ t("explore_pages.places.title"), nil ] ]) %>
 <%= render NexusCcs::PageBannerComponent.new(title: t("explore_pages.places.title"), description: t("explore_pages.places.intro")) %>
 <main class="browse explore" id="main-content">
   <div class="browse__inner">
