@@ -1,6 +1,8 @@
 <%# The results toolbar: "N results for" with the search and filters as pills on the left; the Filters button
     (small screens), sort, page size and view on the right. Replaces Blacklight's, which put the previous/next
-    links and the count here (they are with the page numbers below the results). %>
+    links and the count here (they are with the page numbers below the results). Not on a search that found nothing: that page
+    has no count, nothing to sort and no sidebar to open (catalog/_zero_results). %>
+<% unless @response&.empty? %>
 <div id="sortAndPerPage" class="sort-pagination" role="navigation" aria-label="<%= t("blacklight.search.per_page.aria_label") %>">
   <%= render NexusCcs::ConstraintsComponent.new(search_state: search_state, inline: true) %>
   <%= render_results_collection_tools wrapping_class: "search-widgets" %>
@@ -8,3 +10,4 @@
 <%# Choosing results (CCS-40): the form the cards' Select checkboxes belong to %>
 <%= render NexusCcs::SelectionBarComponent.new(page_ids: @response.documents.map { |document| document.id.to_s }, return_to: request.fullpath) if @response && controller_name == "catalog" %>
 <%= render NexusCcs::QuickFiltersComponent.new(response: @response, search_state: search_state) if @response && controller_name == "catalog" %>
+<% end %>

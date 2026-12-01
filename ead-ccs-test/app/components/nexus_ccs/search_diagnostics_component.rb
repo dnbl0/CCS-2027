@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module NexusCcs
-  # "Why am I seeing these results?" (CCS-43), under a results page that found nothing or only a few records: a disclosure that
+  # "Why am I seeing these results?" (CCS-43), under a results page that found only a few records: a disclosure that
   # says in plain language how the search was read (words, phrases, the search field, Advanced search rows, filters, years, a
   # spelling substitution), what may be holding the results back, and what each filter on its own is hiding, with links that
   # take it off. The counts come from SearchService (ResultsDiagnostics::Response); nothing here names a Solr field or setting.
@@ -20,8 +20,6 @@ module NexusCcs
     attr_reader :response, :config
 
     def render? = ResultsDiagnostics.applies?(total: response.total, params: @params)
-
-    def zero? = response.total.zero?
 
     def query = @params["q"].to_s.strip
 
@@ -101,7 +99,6 @@ module NexusCcs
     def reasons
       @reasons ||= [].tap do |list|
         list << :default_filter if default_filter_hides?
-        list << :filters if removals.size > 1 && zero?
         list << :operators if operators?
         list << :phrase if phrases.any? && !operators?
         list << :many_words if !operators? && lack.first >= 5

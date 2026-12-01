@@ -1,7 +1,7 @@
 require "test_helper"
 require_relative "../support/canned_search"
 
-# CCS-43: "Why am I seeing these results?" under a search that found nothing or few records. Solr is stood in for, so the CI
+# CCS-43: "Why am I seeing these results?" under a search that found a few records (a search that found nothing has its own page). Solr is stood in for, so the CI
 # job without a core runs these; the answer is chosen by the filters of each request.
 class SearchDiagnosticsTest < ActionDispatch::IntegrationTest
   include CannedSearch
@@ -9,7 +9,7 @@ class SearchDiagnosticsTest < ActionDispatch::IntegrationTest
   DOC = { "id" => "emu-1", "title_tsim" => [ "Bird" ], "creator_ssim" => [ "Unknown" ], "object_type_ssim" => [ "drawing" ] }.freeze
   FILTERED = { q: "skull", search_field: "all_fields", f: { has_digital_asset: [ "with" ], collection_ssim: [ "Grainger Museum" ] } }.freeze
 
-  # Zero with both filters; 7 without the collection one; 12 without the default one; 30 with neither
+  # 3 with both filters; 10 without the collection one; 15 without the default one; 30 with neither
   def answers(counts)
     lambda do |params|
       fq = Array(params["fq"] || params[:fq]).join(" ")
@@ -28,9 +28,9 @@ class SearchDiagnosticsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  COUNTS = { [ true, true ] => 0, [ true, false ] => 7, [ false, true ] => 12, [ false, false ] => 30 }.freeze
+  COUNTS = { [ true, true ] => 3, [ true, false ] => 10, [ false, true ] => 15, [ false, false ] => 30 }.freeze
 
-  test "an empty search with filters has the panel, closed, with how it was read" do
+  test "a search with filters that finds a few has the panel, closed, with how it was read" do
     visit(FILTERED, COUNTS)
 
     assert_select "details.why-results:not([open])" do
@@ -61,14 +61,13 @@ class SearchDiagnosticsTest < ActionDispatch::IntegrationTest
     visit(FILTERED, COUNTS)
 
     assert_select ".why-results li", text: /Records without a digital asset are hidden/
-    assert_select ".why-results li", text: /Each filter narrows the results/
     assert_select ".why-results a[href$='#advanced-search-tips-title']", text: "Read the search tips"
   end
 
-  test "it makes one request for each filter, and only because the search found nothing or few" do
+  test "it makes one request for each filter, and only because the search found few" do
     seen = []
     visit(FILTERED, COUNTS, requests: seen)
-    assert_operator seen.size, :<=, 5, "main search, spelling retry is not needed, unfiltered total, and one for each of two filters"
+    assert_equal 3, seen.size, "the search, and one for each of its two filters"
 
     seen = []
     visit(FILTERED, { [ true, true ] => 40, [ true, false ] => 50, [ false, true ] => 60, [ false, false ] => 70 }, requests: seen)
@@ -76,17 +75,17 @@ class SearchDiagnosticsTest < ActionDispatch::IntegrationTest
     assert_select ".why-results", count: 0
   end
 
-  test "a single filter that hides everything reuses the count the page already made" do
+  test "a search that finds nothing has no panel and asks nothing more" do
     seen = []
     visit({ q: "skull", f: { has_digital_asset: [ "with" ] } }, { [ true, false ] => 0, [ false, false ] => 44 }, requests: seen)
 
-    assert_select ".why-results a", text: "Take off “With Digital Asset: Yes”"
-    assert_select ".why-results__count", text: "(44 more results)"
-    assert_equal 2, seen.size, "the search, and the same search without its filter"
+    assert_select ".why-results", count: 0
+    assert_select ".no-results__filters .filter-has_digital_asset"
+    assert_equal 1, seen.size, "the search alone"
   end
 
-  test "a search that finds nothing even without its filters has no filter to blame" do
-    visit(FILTERED, { [ true, true ] => 0, [ true, false ] => 0, [ false, true ] => 0, [ false, false ] => 0 })
+  test "a search whose filters hide nothing has no filter to blame" do
+    visit(FILTERED, { [ true, true ] => 3, [ true, false ] => 3, [ false, true ] => 3, [ false, false ] => 3 })
 
     assert_select ".why-results a", text: /Take off/, count: 0
     assert_select ".why-results li", text: "Taking off any one filter does not add results."
@@ -101,18 +100,18 @@ class SearchDiagnosticsTest < ActionDispatch::IntegrationTest
   end
 
   test "quoted phrases, operators and long searches are explained in plain words" do
-    visit({ q: 'the "human skull" in a very long search of eight words', any_assets: "1" }, { [ false, false ] => 0 })
+    visit({ q: 'the "human skull" in a very long search of eight words', any_assets: "1" }, { [ false, false ] => 2 })
     assert_select ".why-results li", text: /Exact phrase, found only with the words together/
     assert_select ".why-results li", text: /up to 2 may be missing/
     assert_select ".why-results li", text: /long search needs most of its words/
 
-    visit({ q: "skull AND bone", any_assets: "1" }, { [ false, false ] => 0 })
+    visit({ q: "skull AND bone", any_assets: "1" }, { [ false, false ] => 2 })
     assert_select ".why-results li", text: /AND, OR, NOT, \+ or -, or a field name/
   end
 
   test "an Advanced search is read row by row" do
     clauses = { "0" => { field: "title", op: "must", query: "skull" }, "1" => { field: "creator", op: "must_not", query: "bone" } }
-    visit({ clause: clauses, any_assets: "1" }, { [ false, false ] => 0 })
+    visit({ clause: clauses, any_assets: "1" }, { [ false, false ] => 2 })
 
     assert_select ".why-results li", text: "Title must contain skull."
     assert_select ".why-results li", text: "Creator must not contain bone."
