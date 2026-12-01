@@ -21,8 +21,10 @@ module NexusCcs
     end
 
     # The same search (words, search field, sort, view) with every filter taken off.
+    # The Digital asset switch is a setting like sort, so it stays as it was (DigitalAssetSwitch.keep); off keeps the any_assets marker.
     def clear_filters_path
-      helpers.search_action_path(helpers.search_state.params_for_search.except(:f, :f_inclusive, :range, :page))
+      params = helpers.search_state.params_for_search.to_h.deep_stringify_keys
+      helpers.search_action_path(DigitalAssetSwitch.keep(params.except("f", "f_inclusive", "range", "page"), from: params))
     end
   end
 end

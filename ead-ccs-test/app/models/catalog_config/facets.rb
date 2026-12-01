@@ -55,9 +55,10 @@ module CatalogConfig
     end
 
     # The "With Digital Asset" filter: its facet key (kept from CCS-41, so saved searches and links still work), and its values'
-    # labels. A pill or a saved search's name says the filter's name too, as "With Digital Asset: Yes" (.digital_asset_choice).
+    # labels. Each label says what it is on its own (a pill shows only the value, as on CCS-Static), so a saved search's name
+    # or a notice uses it alone (.digital_asset_choice).
     DIGITAL_ASSET_FIELD = SearchDefaults::DIGITAL_ASSET_FIELD
-    DIGITAL_ASSET_VALUES = { "with" => "Yes", "without" => "No" }.freeze
+    DIGITAL_ASSET_VALUES = { "with" => "With a digital asset", "without" => "Without a digital asset" }.freeze
 
     # The Colour filter sits under Digital Asset Format Type (docs/colour-and-clean-up.md)
     DIGITAL_ASSET_FORMAT_FIELD = "digital_asset_format_ssim"
@@ -89,21 +90,21 @@ module CatalogConfig
         include_in_advanced_search: false
     end
 
-    # "With Digital Asset" (the workbook's filter after Digital Asset Format Type, first asked for by CCS-41): Yes shows the records
-    # with an asset a visitor may see (has_digital_asset_bsi), No the rest. filter: its DataModel::Filter (name and section).
+    # "With Digital Asset" (the workbook's filter after Digital Asset Format Type, first asked for by CCS-41): "With a digital asset"
+    # shows the records with an asset a visitor may see (has_digital_asset_bsi), "Without a digital asset" the rest. Not in the
+    # results sidebar: there it is the switch beside sort (DigitalAssetSwitch). Still on the Advanced search form.
+    # filter: its DataModel::Filter (name and section).
     def self.add_digital_asset_option(config, filter)
-      config.add_facet_field DIGITAL_ASSET_FIELD, label: filter.name, group: filter.group, filter_class: DigitalAssetFilterField, query: {
+      config.add_facet_field DIGITAL_ASSET_FIELD, label: filter.name, group: filter.group, filter_class: DigitalAssetFilterField,
+                                                  unless: ->(context, *) { context.action_name == "index" }, query: {
         with: { label: DIGITAL_ASSET_VALUES["with"], fq: "#{filter.solr}:true" },
         without: { label: DIGITAL_ASSET_VALUES["without"], fq: "-#{filter.solr}:true" }
       }
     end
 
-    # "With Digital Asset: Yes": a choice of the filter named in full, for the places that show a value without its filter
+    # "With a digital asset": a choice's label, which names the filter itself, for the places that show a value without its filter
     # (a saved search's name, the "Why am I seeing these results?" panel, the default filter's notices). nil for another value.
-    def self.digital_asset_choice(value)
-      label = DIGITAL_ASSET_VALUES[value.to_s]
-      "#{DataModel.filters.find { |filter| filter.key == DIGITAL_ASSET_FIELD }&.name}: #{label}" if label
-    end
+    def self.digital_asset_choice(value) = DIGITAL_ASSET_VALUES[value.to_s]
 
     # The "Open licence (public domain)" switch (FreeReuse): not in the workbook; it sits under With Digital Asset. A switch, not a
     # list of values, on the results page (NexusCcs::FreeReuseSwitchComponent) and on Advanced search (FreeReuseAdvancedComponent).
