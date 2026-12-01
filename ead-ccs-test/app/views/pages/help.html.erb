@@ -33,11 +33,11 @@
     </li>
     <li class="help-section__item">
       <h3 class="help-section__subheading">How do I request digital access to a collection item?</h3>
-      <p class="help-section__text">Contact the relevant Collection Team for image requests. It makes the process easier if you include the item's persistent identifier and a description of your intended use.</p>
+      <p class="help-section__text">To request an image, video or audio file, contact the relevant Collection. Before you get in touch, copy the Cite this record information on the record page, or include the item details, accession number, the persistent identifier and a description of your intended use.</p>
     </li>
     <li class="help-section__item">
       <h3 class="help-section__subheading">How do I report any incorrect or incomplete metadata?</h3>
-      <p class="help-section__text">We welcome community knowledge to help improve the accuracy of our records. Contact the Collection Team and include the item's persistent identifier to make the process easier.</p>
+      <p class="help-section__text">We welcome community knowledge to help improve the accuracy of our records. Contact the relevant Collection. Before you get in touch, copy the Cite this record information on the record page, or include the item details, accession number, the persistent identifier and a description of your intended use.</p>
     </li>
     <li class="help-section__item">
       <h3 class="help-section__subheading">What can I do if I have problems accessing the search?</h3>
@@ -45,7 +45,7 @@
     </li>
     <li class="help-section__item">
       <h3 class="help-section__subheading">Contact us</h3>
-      <p class="help-section__text">If you find a broken link, or want to suggest an improvement, contact us at <a href="mailto:coll-navigator@unimelb.edu.au">coll-navigator@unimelb.edu.au</a></p>
+      <p class="help-section__text">If you find a broken link, or wish to suggest a site improvement, contact general enquiries at <a href="mailto:coll-navigator@unimelb.edu.au">coll-navigator@unimelb.edu.au</a></p>
     </li>
   </ul>
 </section>
@@ -81,24 +81,20 @@
 <section class="help-section" id="copyright" aria-labelledby="h-copyright">
   <header class="help-section__header">
     <h2 class="help-section__heading" id="h-copyright">Copyright and terms of use</h2>
-    <p class="help-section__description">How a collection item can be used varies depending on the conditions of its copyright license, intellectual property or cultural advice. Please check the License type and Terms of Use on individual record for further information.</p>
+    <p class="help-section__description">Copyright and other conditions affecting the use of collection items vary from item to item. Before requesting the use of an item from a Collection, check the rights statement, licence, cultural or advisory notices and terms of use displayed on the individual record. Attribution to the creator and acknowledgement of the University of Melbourne is required.</p>
   </header>
   <ul class="help-section__items">
     <li class="help-section__item">
-      <h3 class="help-section__subheading">Free access</h3>
-      <p class="help-section__text">Collection items available for use for personal, research, educational or non-commercial purposes. Attribution to the creator and acknowledgement of University of Melbourne is required.</p>
-    </li>
-    <li class="help-section__item">
       <h3 class="help-section__subheading">Licensed</h3>
-      <p class="help-section__text">Some collection items are available for use under Creative Commons or other licence types. Please follow the specific licence terms shown on the individual record.</p>
+      <p class="help-section__text">Where an item is openly licensed, use is permitted subject to the conditions of that licence. For Creative Commons licences, users are advised to comply with the conditions of the specific licence, including attribution requirements where applicable. Where the copyright status or permitted use is unclear, contact the relevant collection for advice or permission.</p>
     </li>
     <li class="help-section__item">
       <h3 class="help-section__subheading">Cultural conditions</h3>
-      <p class="help-section__text">Where collection items carrying a cultural or advisory notice, engage respectfully with the content. For more information see <a class="help-copyright__item-link-indigenous-cultural-data" href="<%= help_path(anchor: "indigenous") %>">Indigenous cultural data and access</a>.</p>
+      <p class="help-section__text">Where collection items carry a cultural or advisory notice, engage respectfully with the content. For more information see <a class="help-copyright__item-link-indigenous-cultural-data" href="<%= help_path(anchor: "indigenous") %>">Indigenous cultural data and access</a>.</p>
     </li>
     <li class="help-section__item">
       <h3 class="help-section__subheading">Contact the collection</h3>
-      <p class="help-section__text">To request permission to use collection items in publications, online and for commercial use, or for other specific enquiries, contact the relevant Collection. To assist in the query, note the information in Cite this item and prepare a description of your intended use.</p>
+      <p class="help-section__text">To request permission to use collection items in publications, online and for commercial use, or for other specific enquiries, contact the relevant Collection. To assist in the query, note the information in Cite this record and prepare a description of your intended use.</p>
     </li>
     <li class="help-section__item">
       <h3 class="help-section__subheading">University Copyright Office</h3>
@@ -110,9 +106,13 @@
 <section class="help-section" id="contact-us" aria-labelledby="h-contact-us">
   <header class="help-section__header">
     <h2 class="help-section__heading" id="h-contact-us">Contact us</h2>
-    <p class="help-section__description">If you wish to access the collections or would like to view, raise a general enquiry, or request an image, please contact the relevant collection and include information the accession number, or information from Cite this Item of the search page.</p>
+    <p class="help-section__description">If you wish to view a collection item or request an image, please contact the relevant collection.</p>
   </header>
   <ul class="help-section__items">
+    <li class="help-section__item">
+      <h3 class="help-section__subheading">Before you get in touch…</h3>
+      <p class="help-section__text">In your request, include details of the item by copying the Cite this record information on the record page. Or include the item details, accession number and the persistent identifier.</p>
+    </li>
     <li class="help-section__item">
       <h3 class="help-section__subheading">Contact a collection</h3>
       <ul class="help-section__contacts">
@@ -130,34 +130,31 @@
         </li>
         <li class="help-section__contact">
           <span class="help-section__contact-name">University Art Collection</span>
-          <span class="help-section__contact-detail"><a href="#">Access Request Form</a></span>
+          <span class="help-section__contact-detail"><a href="<%= CollectionContact::ACCESS_REQUEST_FORM %>" target="_blank" rel="noopener">Access Request Form<span class="visually-hidden"> (opens in a new tab)</span></a></span>
         </li>
         <li class="help-section__contact">
           <span class="help-section__contact-name">Grainger Museum Collection</span>
-          <span class="help-section__contact-detail"><a href="#">Access Request Form</a></span>
+          <span class="help-section__contact-detail"><a href="<%= CollectionContact::ACCESS_REQUEST_FORM %>" target="_blank" rel="noopener">Access Request Form<span class="visually-hidden"> (opens in a new tab)</span></a></span>
         </li>
       </ul>
     </li>
     <li class="help-section__item">
       <h3 class="help-section__subheading">General enquiries</h3>
+      <p class="help-section__text">For general enquiries, report a broken link, or to suggest a site improvement:</p>
       <ul class="help-section__contacts">
         <li class="help-section__contact">
+          <span class="help-section__contact-name">Email</span>
+          <span class="help-section__contact-detail"><a href="mailto:coll-navigator@unimelb.edu.au">coll-navigator@unimelb.edu.au</a></span>
+        </li>
+        <li class="help-section__contact">
           <span class="help-section__contact-name">Phone</span>
-          <span class="help-section__contact-detail">13 MELB (13 6352)<br>International: +61 3 9035 5511</span>
+          <span class="help-section__contact-detail">Local: 13 MELB (13 6352)<br>International: +61 3 9035 5511</span>
         </li>
         <li class="help-section__contact">
           <span class="help-section__contact-name">Address</span>
           <span class="help-section__contact-detail">The University of Melbourne<br>Grattan Street, Parkville<br>Victoria 3010, Australia</span>
         </li>
-        <li class="help-section__contact">
-          <span class="help-section__contact-name">Site feedback</span>
-          <span class="help-section__contact-detail">Report a broken link or suggest an improvement: <a href="mailto:coll-navigator@unimelb.edu.au">coll-navigator@unimelb.edu.au</a></span>
-        </li>
       </ul>
-    </li>
-    <li class="help-section__item">
-      <h3 class="help-section__subheading">Before you get in touch</h3>
-      <p class="help-section__text">Copy the persistent link or UoM ID from the record page and include this in your request.</p>
     </li>
   </ul>
 </section>

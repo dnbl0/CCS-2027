@@ -79,6 +79,14 @@ class PagesTest < ActionDispatch::IntegrationTest
     assert_select "#indigenous a[href='https://www.unimelb.edu.au/murmuk-djerring']"
   end
 
+  test "the Art Collection and the Grainger link to their access request form, and nothing on the page links nowhere" do
+    get "/help"
+
+    assert_select "#contact-us a[href='#{CollectionContact::ACCESS_REQUEST_FORM}'][target=_blank]", count: 2
+    assert_select ".help-layout__content a[href='#']", count: 0
+    assert_select "#contact-us a[href='mailto:coll-navigator@unimelb.edu.au']", count: 1
+  end
+
   test "the old help topic links go to the topic's section" do
     { "faq" => "/help#faq", "copyright" => "/help#copyright", "access" => "/help#contact-us", "contact-us" => "/help#contact-us", "indigenous" => "/help#indigenous" }.each do |topic, location|
       get "/help", params: { topic: topic }
