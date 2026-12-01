@@ -196,9 +196,9 @@
   --bs-dropdown-item-padding-x: 0.875rem;
   --bs-dropdown-item-padding-y: 0.6875rem;
   --bs-dropdown-link-color: var(--ccs-text-primary);
-  --bs-dropdown-link-hover-bg: #e3f4fb;
+  --bs-dropdown-link-hover-bg: var(--palette-cyan-94-2);
   --bs-dropdown-link-hover-color: var(--ccs-text-primary);
-  --bs-dropdown-link-active-bg: #e3f4fb;
+  --bs-dropdown-link-active-bg: var(--palette-cyan-94-2);
   --bs-dropdown-link-active-color: var(--ccs-text-primary);
   margin-top: -1px !important;
   border-top: 0;
