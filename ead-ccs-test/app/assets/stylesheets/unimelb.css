@@ -202,7 +202,8 @@ dialog.modal {
   font-size: var(--ccs-font-size-2xs);
 }
 
-/* The pill shows just the value; the filter name stays for screen readers */
+/* Every pill shows just the value, as on CCS-Static ("With a digital asset", "Grainger Museum Collection"); the filter name
+   stays for screen readers */
 .constraints-container .applied-filter .filter-name {
   position: absolute;
   width: 1px;
@@ -210,18 +211,6 @@ dialog.modal {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* Except With Digital Asset's: its values ("Yes", "No") say nothing without the filter's name, so the pill shows
-   "With Digital Asset: Yes", on the results and in Search History */
-.constraints-container .applied-filter.filter-has_digital_asset .filter-name,
-.search-history .constraint.filter-has_digital_asset .filter-name {
-  position: static;
-  width: auto;
-  height: auto;
-  overflow: visible;
-  clip-path: none;
-  margin-inline-end: 0.25em;
 }
 
 .documentHeader h1 {

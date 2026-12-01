@@ -31,8 +31,11 @@ class SearchHistoryTest < ApplicationSystemTestCase
     heading = find("th.history-actions-heading").evaluate_script("this.getBoundingClientRect().left + parseFloat(getComputedStyle(this).paddingLeft)").round
     group = first(".history-actions__group").evaluate_script("this.getBoundingClientRect().left").round
     assert_in_delta heading, group, 1, "the Actions heading starts at #{heading}px, its icons at #{group}px"
-    assert_selector "td.filters .applied-filter .filter-value", text: /\Ayes\z/i, count: 3 # drawn in capitals
-    assert_selector "td.filters .applied-filter .filter-name", text: /with digital asset/i, count: 3 # this filter shows its name
+    assert_selector "td.filters .applied-filter .filter-value", text: /\Awith a digital asset\z/i, count: 3 # drawn in capitals
+    # Every pill shows only its value: the filter's name is in the page for screen readers but takes no room on screen
+    widths = page.evaluate_script("[...document.querySelectorAll('td.filters .applied-filter .filter-name')].map((n) => n.getBoundingClientRect().width)")
+    assert_equal 3, widths.size
+    assert widths.all? { |width| width <= 1 }, "a filter's name shows on screen: #{widths}"
   end
 
   test "each row has Save, Share and Delete icon buttons, at least 24px square, named for their search" do

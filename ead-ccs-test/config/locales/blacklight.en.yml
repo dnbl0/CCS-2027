@@ -34,6 +34,10 @@ en:
         label: '%{count}<span class="visually-hidden"><span class="per-page__results"> results</span> per page</span>'
         button_label: "%{count}"
         button_label_html: "%{count}"
+      # The on/off switch at the top of the results (NexusCcs::DigitalAssetSwitchComponent); the hint is for screen readers
+      digital_asset_switch:
+        label: With a digital asset
+        hint: The results update as soon as you turn this on or off.
       # A search that found nothing (catalog/_zero_results), after the static site's no-results page
       zero_results:
         title: No results found and no suggestions are available for this search phrase.

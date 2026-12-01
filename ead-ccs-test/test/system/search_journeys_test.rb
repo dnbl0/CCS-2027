@@ -15,9 +15,15 @@ class SearchJourneysTest < ApplicationSystemTestCase
     end
 
     assert_current_path(%r{\A/catalog\?.*q=skull})
-    assert_selector ".filter-has_digital_asset", text: /with digital asset:?\s*yes/i # applied by default, its name shown (drawn in capitals)
-    find(".filter-has_digital_asset a.remove").click
-    assert_no_selector ".filter-has_digital_asset"
+    assert_current_path(/has_digital_asset/) # on by default (SearchDefaults)
+    # Off: the switch beside sort where the search finds records with a digital asset; the pill on an empty page, which has no toolbar
+    if page.has_selector?("#digital-asset-switch", wait: 1)
+      find("#digital-asset-switch[aria-checked=true]").click
+    else
+      find(".no-results__filters .filter-has_digital_asset a.remove").click
+    end
+    assert_current_path(/any_assets=1/)
+    assert_selector "#digital-asset-switch[aria-checked=false]"
     assert_selector ".result-card", minimum: 12
     assert_selector ".documents-masonry"
   end

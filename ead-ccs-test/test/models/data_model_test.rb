@@ -69,13 +69,13 @@ class DataModelTest < ActiveSupport::TestCase
     end
   end
 
-  test "With Digital Asset (the project owners' row after #23, CCS-41's filter): Yes / No, after Digital Asset Format Type" do
+  test "With Digital Asset (the project owners' row after #23, CCS-41's filter): with or without a digital asset, after Digital Asset Format Type" do
     filter = DataModel.filters.last
     assert_equal [ 24, "Media type", "With Digital Asset", "has_digital_asset", "has_digital_asset_bsi" ], [ filter.seq, filter.section, filter.name, filter.key, filter.solr ]
 
     facet = config.facet_fields["has_digital_asset"]
     assert_equal "With Digital Asset", facet.label
-    assert_equal({ "with" => "Yes", "without" => "No" }, facet.query.to_h { |key, option| [ key.to_s, option[:label] ] })
+    assert_equal({ "with" => "With a digital asset", "without" => "Without a digital asset" }, facet.query.to_h { |key, option| [ key.to_s, option[:label] ] })
     assert_equal [ "has_digital_asset_bsi:true", "-has_digital_asset_bsi:true" ], facet.query.values.map { |option| option[:fq] }
     assert_equal "media_type", facet.group
 
@@ -83,9 +83,9 @@ class DataModelTest < ActiveSupport::TestCase
     assert_equal %w[digital_asset_format_ssim colour_ssim has_digital_asset free_reuse], order.last(4) # the open-licence switch sits under it
   end
 
-  test "a filter's choice is named in full where its value is shown alone" do
-    assert_equal "With Digital Asset: Yes", CatalogConfig::Facets.digital_asset_choice("with")
-    assert_equal "With Digital Asset: No", CatalogConfig::Facets.digital_asset_choice("without")
+  test "a filter's choice says what it is where its value is shown alone (pills show only the value, as on CCS-Static)" do
+    assert_equal "With a digital asset", CatalogConfig::Facets.digital_asset_choice("with")
+    assert_equal "Without a digital asset", CatalogConfig::Facets.digital_asset_choice("without")
     assert_nil CatalogConfig::Facets.digital_asset_choice("other")
   end
 

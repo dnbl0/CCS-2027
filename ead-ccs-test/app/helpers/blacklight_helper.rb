@@ -7,7 +7,8 @@ module BlacklightHelper
   # Blacklight's fixed-width container.
   # How many filters (facets, not values) the search has applied: "Search filters (2)".
   def applied_filter_count
-    search_state.filters.count { |filter| filter.values.any? }
+    # "With a digital asset" is a setting (the switch at the top of the results, DigitalAssetSwitch), not counted as a filter
+    search_state.filters.count { |filter| filter.key != DigitalAssetSwitch::FIELD && filter.values.any? }
   end
 
   def container_classes

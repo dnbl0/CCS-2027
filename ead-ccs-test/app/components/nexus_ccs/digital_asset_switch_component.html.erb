@@ -1,0 +1,10 @@
+<div class="asset-switch">
+  <%= form_with url: helpers.search_action_path, method: :get, class: "asset-switch__form", data: { turbo: false, controller: "return-focus", action: "submit->return-focus#remember" } do %>
+    <%= render Blacklight::HiddenSearchStateComponent.new(params: toggled_params) %>
+    <button type="submit" id="digital-asset-switch" class="asset-switch__button" role="switch" aria-checked="<%= on? %>" aria-describedby="<%= HINT_ID %>" data-return-focus-target="control">
+      <span class="asset-switch__track" aria-hidden="true"><span class="asset-switch__thumb"></span></span>
+      <span class="asset-switch__label"><%= t("blacklight.search.digital_asset_switch.label") %></span>
+    </button>
+    <span class="visually-hidden" id="<%= HINT_ID %>"><%= t("blacklight.search.digital_asset_switch.hint") %></span>
+  <% end %>
+</div>
