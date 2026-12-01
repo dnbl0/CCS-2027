@@ -56,7 +56,7 @@ class BooleanSearchTest < ApplicationSystemTestCase
   test "match all needs every field filled in to match, match any needs one" do
     search_advanced(title: "skull", subject: NOMATCH, op: "must")
     assert_current_path(/op=must/)
-    assert_selector ".results-empty"
+    assert_selector ".no-results"
 
     search_advanced(title: "skull", subject: NOMATCH, op: "should")
     assert_current_path(/op=should/)

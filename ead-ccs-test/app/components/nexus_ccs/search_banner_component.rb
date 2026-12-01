@@ -29,6 +29,15 @@ module NexusCcs
       { controller: "select-dropdown", "select-dropdown-selector-value": "select.search-field" }
     end
 
+    # A search that found nothing: the band is the static site's no-results search (Figma "section/no-results"), light grey
+    # with only the form; no title and no count
+    def no_results?
+      response = helpers.instance_variable_get(:@response)
+      return false unless response && helpers.controller_name == "catalog" && helpers.action_name == "index"
+
+      response.total.to_i.zero? && helpers.has_search_parameters?
+    end
+
     def summary
       total = helpers.instance_variable_get(:@response)&.total
       return if total.nil? || !helpers.has_search_parameters?

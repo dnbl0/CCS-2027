@@ -5,6 +5,10 @@ module NexusCcs
   # drawer opened by FilterToggleComponent (controllers/filter_drawer_controller.js). Registered as
   # config.index.sidebar_component; the facet groups are Blacklight's own.
   class FilterSidebarComponent < Blacklight::Search::SidebarComponent
+    # A search that found nothing has no sidebar: the page is one column, and the filters still applied are pills above the
+    # message (catalog/_zero_results), as on the static site
+    def render? = !(response.empty? && helpers.has_search_parameters?)
+
     def applied_count
       helpers.applied_filter_count
     end

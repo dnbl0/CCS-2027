@@ -5,14 +5,25 @@ module NexusCcs
   # results toolbar (catalog/_sort_and_per_page), so Blacklight's own copy in the page header, which
   # builds this component without `inline:`, renders nothing. The "Start over" button is not used: pills
   # remove one thing each, and the sidebar has "Clear all".
+  # With filters_only: (a search that found nothing, catalog/_zero_results) it is the static site's "Filters" row: the filters
+  # alone, after a "Filters" label, with no count; the words are in the search box above.
   class ConstraintsComponent < Blacklight::ConstraintsComponent
-    def initialize(search_state:, inline: false, **)
-      super(search_state: search_state, start_over_component: nil, classes: "constraints-container", **)
-      @inline = inline
+    FILTERS_LABEL_ID = "no-results-filters-label"
+
+    def initialize(search_state:, inline: false, filters_only: false, **)
+      classes = filters_only ? "constraints-container no-results__filters" : "constraints-container"
+      super(search_state: search_state, start_over_component: nil, classes: classes, **)
+      @inline = inline || filters_only
+      @filters_only = filters_only
     end
 
     def render?
       @inline
+    end
+
+    def wrapper_attributes
+      attributes = { id: @id, class: @classes }
+      @filters_only ? attributes.merge(role: "group", "aria-labelledby": FILTERS_LABEL_ID) : attributes
     end
 
     def total

@@ -49,11 +49,12 @@ class SearchAidsTest < ApplicationSystemTestCase
       assert_selector ".applied-filter", minimum: 1
     end
 
-    test "an empty page offers related categories, with no axe violations, at #{name}" do
+    test "an empty page shows its filters as pills and what to try, with no axe violations, at #{name}" do
       page.current_window.resize_to(width, 900)
-      visit "/catalog?q=skull&search_field=all_fields&f%5Bhas_digital_asset%5D%5B%5D=with"
+      visit "/catalog?q=zzzqxqxnomatch&search_field=all_fields&f%5Bhas_digital_asset%5D%5B%5D=with"
 
-      assert_selector ".results-empty__related a", minimum: 1
+      assert_selector ".no-results__filters .applied-filter", minimum: 1
+      assert_selector ".no-results__list li", count: 3
       assert_no_selector ".quick-filters"
       no_sideways_scroll
       shot("empty-#{name}")

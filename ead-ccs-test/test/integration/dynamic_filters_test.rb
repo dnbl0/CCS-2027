@@ -68,12 +68,11 @@ class DynamicFiltersTest < ActionDispatch::IntegrationTest
     assert_empty status.text.strip, "the message is put in the status after the page shows, so it is announced"
   end
 
-  test "the status counts several filters and a single result" do
+  test "the status counts several filters, and a search that finds nothing has no sidebar to announce" do
     needs_solr
     two = sidebar(BASE.merge(f: { collection_ssim: [ "Medical History Museum" ], object_type_ssim: [ "photograph" ] }))
     assert_match(/results, 2 filters applied\z/, two["data-filter-state-message-value"])
 
-    none = sidebar(q: "zzzzqqqq", any_assets: "1")
-    assert_equal "0 results, no filters applied", none["data-filter-state-message-value"]
+    assert_nil sidebar(q: "zzzzqqqq", any_assets: "1")
   end
 end

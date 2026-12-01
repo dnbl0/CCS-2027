@@ -6,8 +6,9 @@ class ResultsDiagnosticsTest < ActiveSupport::TestCase
 
   def removals(params) = ResultsDiagnostics.removals(params, facets)
 
-  test "it applies below ten results, to a search or filters, not to a bare page" do
-    assert ResultsDiagnostics.applies?(total: 0, params: { "q" => "skull" })
+  test "it applies from one to nine results, to a search or filters, not to a bare page or a search that found nothing" do
+    assert ResultsDiagnostics.applies?(total: 1, params: { "q" => "skull" })
+    assert_not ResultsDiagnostics.applies?(total: 0, params: { "q" => "skull" })
     assert ResultsDiagnostics.applies?(total: 9, params: { "f" => { "collection_ssim" => [ "Grainger Museum" ] } })
     assert ResultsDiagnostics.applies?(total: 3, params: { "clause" => { "0" => { "query" => "x" } } })
     assert_not ResultsDiagnostics.applies?(total: 10, params: { "q" => "skull" })
