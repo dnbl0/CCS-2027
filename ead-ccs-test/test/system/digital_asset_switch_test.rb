@@ -22,8 +22,11 @@ class DigitalAssetSwitchSystemTest < ApplicationSystemTestCase
 
     find("#digital-asset-switch").send_keys(:space)
     assert_current_path(/has_digital_asset/)
-    if page.has_selector?("#digital-asset-switch", wait: 1)
-      assert_selector "#digital-asset-switch[aria-checked=true]"
+    # Wait for the new page: the switch on, or (an index with no digital assets, CI's) the empty page's pill. The old page's
+    # switch can still be there for a moment after the address changes.
+    on = "#digital-asset-switch[aria-checked=true]"
+    assert_selector "#{on}, .no-results__filters .filter-has_digital_asset"
+    if page.has_selector?(on, wait: 0)
       assert focused_switch?, "focus is back on the switch after the page reloads"
       find("#digital-asset-switch").send_keys(:space)
     else
