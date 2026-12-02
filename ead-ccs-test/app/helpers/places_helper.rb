@@ -71,9 +71,11 @@ module PlacesHelper
       record_picture = heroes[record_ids[index]] || fallback&.call(item)
       # its own picture unless its record is known to be restricted or sensitive (then no picture at all), as on the record page
       own = (item.try(:image)&.url unless withheld.include?(record_ids[index]))
-      image = own || (record_picture && DamImage.sized(AssetVersion.url(record_picture), 900))
+      sized = record_picture && DamImage.sized(AssetVersion.url(record_picture), 900)
+      image = own || sized
       HomeSections::Tile.new(title: item.title, text: text.call(item), path: item.path, image: image,
-                             lead: false, cta: nil, external: false, width: nil, height: nil)
+                             lead: false, cta: nil, external: false, width: nil, height: nil,
+                             fallback: (sized if own))
     end
   end
 

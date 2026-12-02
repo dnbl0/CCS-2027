@@ -30,7 +30,10 @@ class PageConsistencyTest < ActionDispatch::IntegrationTest
 
       assert_response :success, path
       assert_select "h1", text: h1
-      assert_select "title", text: /\A#{Regexp.escape(h1)}\b/, message: "#{path}: the <title> starts with the h1"
+      # the title pattern (PageTitlesTest) names the site after the page, so an h1 ending in the site's name is not repeated:
+      # "About Collections Navigator" is "About — Collections Navigator — University of Melbourne"
+      start = h1.delete_suffix(" Collections Navigator")
+      assert_select "title", text: /\A#{Regexp.escape(start)}\b/, message: "#{path}: the <title> starts with the h1"
     end
   end
 

@@ -49,7 +49,7 @@ form.advanced .advanced-facet-limits .facet-label-and-count label { align-items:
 
 /* 5. Zoom and compare: the space round an image is neutral, not navy bars (the record's band is already dark) */
 .compare-pane__stage { background: var(--ccs-surface-subtle); border: 1px solid var(--ccs-border-default); }
-.record--classic .deep-zoom__stage { background: #1a1a1a; }
+.record--classic .deep-zoom__stage { background: var(--palette-grey-10); }
 .compare-pane__controls { gap: var(--ccs-space-3); margin-top: var(--ccs-space-3); }
 .compare-pane__buttons { gap: var(--ccs-space-2); }
 .compare-pane__header, .compare-pane__details { margin-bottom: var(--ccs-space-3); }

@@ -4,7 +4,10 @@
 # (Collage), from which ExploreComponent takes a picture for its tile in the mosaic (NexusCcs::MosaicComponent), and a line on what it
 # holds. The collections themselves are the University's listing (HomeCollections, config/home_collections.yml).
 module HomeSections
-  Tile = Data.define(:title, :text, :path, :image, :lead, :cta, :external, :width, :height)
+  # fallback: a picture to show if `image` will not load (a story's own picture, from a site that may refuse it: its record's), or nil
+  Tile = Data.define(:title, :text, :path, :image, :lead, :cta, :external, :width, :height, :fallback) do
+    def initialize(fallback: nil, **) = super
+  end
 
   # A card of several pictures (after Google Arts & Culture's multi-picture cards): a few records that may be shown (Showcase:
   # licensed, not sensitive), each picture whole
