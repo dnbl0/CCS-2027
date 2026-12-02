@@ -45,6 +45,13 @@ class PathPrefixTest < ActionDispatch::IntegrationTest
     assert_equal "http://www.example.com/2027/help", css_select("link[rel=canonical]").first&.[]("href")
   end
 
+  test "a picture this server holds is addressed inside the sub site, and the address still names its file" do
+    address = AssetVersion.url("/digital-assets/thumbs/a.jpg")
+    assert_equal "/2027/digital-assets/thumbs/a.jpg", address.split("?").first
+    assert_equal "/digital-assets/thumbs/a.jpg", AssetVersion.path(address)
+    assert_equal "https://unimelbourne.widen.net/x.jpg", AssetVersion.url("https://unimelbourne.widen.net/x.jpg") # another host: left alone
+  end
+
   test "Request to view links to the sub site's request form" do
     assert_equal "/2027/access-requests/new?document_id=emu_mc-1", AccessPolicy.request_path(SolrDocument.new(id: "emu_mc-1"))
   end
