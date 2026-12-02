@@ -22,19 +22,22 @@ module AssetVersion
   module_function
 
   # path: "/digital-assets/large/a.jpg" (a nil or blank path gives the same back). root: where public/ is.
+  # The address is inside the site's prefix when it is the /2027 sub site (SitePrefix): the files are served by the app it mounts.
   def url(path, root: Rails.public_path, now: Time.now)
     return path unless local?(path)
 
     base, query = path.split("?", 2)
     token = token_for(base, root, now)
-    return path unless token
+    return SitePrefix.path(path) unless token
 
-    "#{base}?#{[ query.presence, "#{PARAM}=#{token}" ].compact.join("&")}"
+    SitePrefix.path("#{base}?#{[ query.presence, "#{PARAM}=#{token}" ].compact.join("&")}")
   end
 
-  # The address without the token, for reading the file it names
+  # The address without the token (and without the sub site's prefix), for reading the file it names
   def path(path)
-    path&.split("?", 2)&.first
+    base = path&.split("?", 2)&.first
+    root = SitePrefix.root
+    root.empty? || !base&.start_with?("#{root}/") ? base : base.delete_prefix(root)
   end
 
   # Whether a query string carries a token

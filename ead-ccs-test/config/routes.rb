@@ -1,5 +1,12 @@
 # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 Rails.application.routes.draw do
+  # Hyphenated addresses (docs/ia-audit-handover.md): the visitor's own pages answer at /saved-searches, /search-history, /my-data and
+  # /access-requests; the old underscored ones answer 301 with the query kept. Before Blacklight's engine, so its /search_history redirects.
+  %w[saved_searches search_history my_data].each do |old|
+    get old, as: "legacy_#{old}", to: redirect(status: 301) { |_params, request| [ "#{old.tr('_', '-')}", request.query_string.presence ].compact.join("?") }
+  end
+  get "access_requests/new", as: :legacy_access_request, to: redirect(status: 301) { |_params, request| [ "access-requests/new", request.query_string.presence ].compact.join("?") }
+  get "search-history", to: "search_history#index", as: :search_history_page
   concern :range_searchable, BlacklightRangeLimit::Routes::RangeSearchable.new
   mount Blacklight::Engine => "/"
   root to: "pages#home"
@@ -39,9 +46,9 @@ Rails.application.routes.draw do
           get "citations"
         end
       end
-      resources :saved_searches, only: [ :index, :create, :destroy ]
+      resources :saved_searches, only: [ :index, :create, :destroy ], path: "saved-searches"
       # Delete my data (CCS-148): what the site holds against the visitor's cookie, shown, then removed
-      resource :my_data, only: [ :show, :destroy ], controller: "my_data", path: "my_data"
+      resource :my_data, only: [ :show, :destroy ], controller: "my_data", path: "my-data"
       # Bulk download of the selected records' digital assets (CCS-167): review what will be sent, then the zip
       post "downloads/review", to: "bulk_downloads#review", as: :review_bulk_download
       post "downloads", to: "bulk_downloads#create", as: :bulk_download
@@ -54,7 +61,7 @@ Rails.application.routes.draw do
   end
 
   # Asking for access to a record (CCS-69): the form, and the confirmation only the requester's own session can open
-  resources :access_requests, only: [ :new, :create, :show ]
+  resources :access_requests, only: [ :new, :create, :show ], path: "access-requests"
 
   # The October trial record pages (/stock/:id, /branded-stock/:id) are gone: an old link opens the record's own page
   get "stock/:id(/citation)", to: redirect("catalog/%{id}", status: 301), constraints: { id: %r{[^/]+} }
@@ -63,9 +70,9 @@ Rails.application.routes.draw do
   # Browse collections is gone (the sitemap keeps Blacklight's own pages): its address goes to the collection cards on the home
   # page, and each old collection landing page goes to the results filtered to that collection.
   # Take one search out of the history (Blacklight draws /search_history and /search_history/clear)
-  delete "search_history/:id", to: "search_history#destroy", as: :search_history_entry, constraints: { id: /\d+/ }
+  delete "search-history/:id", to: "search_history#destroy", as: :search_history_entry, constraints: { id: /\d+/ }
 
-  get "collections", to: redirect("#browse-collections", status: 301)
+  get "collections", to: redirect("browse/collections", status: 301)
   get "collections/:slug", to: redirect(status: 301) { |params, _request|
     "catalog?#{NexusCcs::SiteNavigation.whole_collection_query(params[:slug]).to_query}"
   }, constraints: ->(request) { NexusCcs::SiteNavigation.facet_value(request.path_parameters[:slug]) }
@@ -80,14 +87,46 @@ Rails.application.routes.draw do
   get "browse", to: "browse#index", as: :browse
   # Category picture pages, collection and named collection pages, themes and stories (docs/categories-themes-stories.md). Every
   # list of records on them opens the search page (/catalog) with filters.
-  get "browse/categories", to: "categories#index", as: :categories
-  get "browse/categories/:slug", to: "categories#show", as: :category, constraints: { slug: /[a-z-]+/ }
+  # One Browse (the IA fixes, 24 Nov 2026, docs/ia-audit-handover.md): every way in lives under /browse. Browse by category merged into
+  # /browse; a category's "See all" page is /browse/<its name>; its duplicates (object types, regions, eras) open the one page for each.
+  # The Explore pages moved here from /explore. Every old address answers 301 with its query kept.
+  get "browse/categories", to: redirect("browse", status: 301)
+  get "browse/categories/:slug", to: redirect(status: 301) { |params, request|
+    target = { "object-types" => "browse/object-types", "regions" => "browse/places", "eras" => "browse/time" }[params[:slug]] || "browse/#{params[:slug]}"
+    [ target, request.query_string.presence ].compact.join("?")
+  }, constraints: { slug: /[a-z-]+/ }
+  # Every page under /browse is one template (browse/hub; 25 Nov 2026): its plain address is its All view. Time, places and colours have a
+  # third view, their explorer, at the same address when asked for (?view=timeline or a ?century=, ?view=map, ?view=spectrum or a ?colour=)
+  get "browse/:slug", to: "browse#show", as: :category, constraints: { slug: /classifications|materials|collections|named-collections/ }
+  get "browse/time", to: "explore#time", constraints: ->(request) { request.query_parameters["view"] == "timeline" || request.query_parameters.key?("century") }
+  get "browse/time", to: "browse#show", defaults: { slug: "periods" }, as: :explore_time
+  get "browse/places", to: "explore#places", constraints: ->(request) { request.query_parameters["view"] == "map" }
+  get "browse/places", to: "browse#show", defaults: { slug: "places" }, as: :explore_places
+  get "browse/colours", to: "colours#index", constraints: ->(request) { request.query_parameters["view"] == "spectrum" || request.query_parameters.key?("colour") }
+  get "browse/colours", to: "browse#show", defaults: { slug: "colours" }, as: :explore_colours
+  get "browse/periods", to: redirect(status: 301) { |_params, request| [ "browse/time", request.query_string.presence ].compact.join("?") }
+  %w[time places colours].each do |page|
+    get "explore/#{page}", to: redirect(status: 301) { |_params, request| [ "browse/#{page}", request.query_string.presence ].compact.join("?") }
+  end
   get "browse/:kind/:slug", to: "collection_landings#show", as: :collection_landing,
                             constraints: { kind: /collections|named-collections/, slug: /[a-z0-9-]+/ }
-  get "themes", to: "themes#index", as: :themes
-  get "themes/:slug", to: "themes#show", as: :theme, constraints: { slug: /[a-z0-9-]+/ }
-  get "stories", to: "stories#index", as: :stories
-  get "stories/:slug", to: "stories#show", as: :story, constraints: { slug: /[a-z0-9-]+/ }
+  # Stories, themes and Discover sit under Browse (Dean, 26 Nov 2026): one Stories page holds the stories and the themes (after the
+  # National Gallery of Art's Stories), each story and theme has its own page; the old addresses answer 301 with their query kept
+  get "browse/stories", to: "stories#index", as: :stories
+  get "browse/stories/:slug", to: "stories#show", as: :story, constraints: { slug: /[a-z0-9-]+/ }
+  get "browse/themes", to: redirect("browse/stories#themes", status: 301), as: :themes
+  get "browse/themes/:slug", to: "themes#show", as: :theme, constraints: { slug: /[a-z0-9-]+/ }
+  get "browse/discover", to: "discover#index", as: :discover
+  get "browse/discover/frame", to: "discover#frame", as: :discover_frame
+  { "stories" => "browse/stories", "discover" => "browse/discover" }.each do |old, now|
+    get old, to: redirect(status: 301) { |_params, request| [ "#{now}", request.query_string.presence ].compact.join("?") }, as: "legacy_#{old}"
+  end
+  get "themes", to: redirect("browse/stories#themes", status: 301), as: :legacy_themes
+  get "stories/:slug", to: redirect(status: 301) { |params, request| [ "browse/stories/#{params[:slug]}", request.query_string.presence ].compact.join("?") },
+                       as: :legacy_story, constraints: { slug: /[a-z0-9-]+/ }
+  get "themes/:slug", to: redirect(status: 301) { |params, request| [ "browse/themes/#{params[:slug]}", request.query_string.presence ].compact.join("?") },
+                      as: :legacy_theme, constraints: { slug: /[a-z0-9-]+/ }
+  get "discover/frame", to: redirect("browse/discover/frame", status: 301), as: :legacy_discover_frame
   get "browse/:slug", to: "browse#show", as: :browse_hub
   # Accessibility statement and privacy notice (CCS-148); placeholder wording until the University approves it
   get "accessibility", to: "pages#accessibility", as: :accessibility
@@ -141,16 +180,11 @@ Rails.application.routes.draw do
 
   # Discovery (docs/similar-and-trending.md): the Featured and trending page, the short version the home page loads into a lazy
   # frame, and a record's Similar records (also a lazy frame, on the record page)
-  get "discover", to: "discover#index", as: :discover
-  get "discover/frame", to: "discover#frame", as: :discover_frame
   get "catalog/:id/similar", to: "similar#show", as: :similar, constraints: { id: %r{[^/]+} }, format: false
   # Colour (docs/colour-and-clean-up.md): browse by colour, and a record's "Looks similar" (a lazy frame on the record page)
-  get "explore/colours", to: "colours#index", as: :explore_colours
   get "catalog/:id/looks-similar", to: "looks_similar#show", as: :looks_similar, constraints: { id: %r{[^/]+} }, format: false
 
   # Explore by time and by place (docs/time-and-place.md): lists that open the search with a filter
-  get "explore/time", to: "explore#time", as: :explore_time
-  get "explore/places", to: "explore#places", as: :explore_places
 
   # Entity pages (BrowseEntitiesController), under the browse index pages (BrowseController): one maker, place or subject, one century or decade
   scope "/browse", controller: "browse_entities" do

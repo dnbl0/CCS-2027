@@ -1,0 +1,45 @@
+# The home page's sections (the homepage redesign, 2026-11: HomeSectionComponent, MosaicComponent, PlacePreviewComponent)
+en:
+  home:
+    records:
+      one: "1 record"
+      other: "%{number} records"
+    external: "(the museum's website)"
+    collections:
+      away: "On the University's website"
+      heading: "Explore the collections"
+      intro: "No search term needed. Start from a collection, a record type, a place or a time."
+      see_all: "See all collections"
+      label: "The University's museums"
+      cta: "Explore the collection"
+    # The collections within the University of Melbourne Art Collection (config/home_collections.yml). Placeholder wording.
+    art_collection:
+      heading: "University of Melbourne Art Collection"
+      intro: "A major university art collection featuring Australian and international works spanning painting, sculpture and works on paper. These are the collections within it."
+      see_all: "Explore the collection"
+      label: "Collections within the University of Melbourne Art Collection"
+    ways:
+      heading: "What do you want to explore?"
+      intro: "Four more ways into the collections."
+      label: "Ways to explore the collections"
+      places: "Places"
+      time: "Time"
+      colour: "Colour"
+      stories: "Stories"
+    look_closer:
+      heading: "Guess the work from the pieces"
+      answer: "Find out what it is"
+    kinds:
+      heading: "Classifications"
+      intro: "From prints and paintings to scientific instruments: the kinds of record the collections group them by."
+    places:
+      intro: "Where the records were made, from Melbourne to the other side of the world."
+      explore: "Explore every record from %{place}"
+      discover: "Discover this place"
+      records: "Records from %{place}"
+    periods:
+      intro: "The centuries the records come from."
+      kind: "Period"
+      cta: "Explore the period"
+    on_this_day:
+      see_all: "See all records with pictures"

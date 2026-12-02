@@ -48,12 +48,10 @@ en:
       with_images: "Only records with images"
       advanced_search: "Advanced search"
       help: "Help"
-      saved: "My saved items"
+      saved: "Saved"
       menu: "Menu"
       close: "Close"
     breadcrumb:
-      label: "Breadcrumb"
-      home: "Home"
       site: "Collections Navigator"
     skip_link: "Skip to main content"
     show_more: "Show more"

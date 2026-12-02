@@ -16,7 +16,7 @@ class BrowseEntitiesController < CatalogController
 
   RELATED_LIMIT = 8
 
-  helper_method :related_entities, :refine
+  helper_method :related_entities, :refine, :collection_picture
 
   def entity
     @kind = Browse::Kind.find(params[:kind]) || raise(ActionController::RoutingError, "Not Found")
@@ -26,8 +26,11 @@ class BrowseEntitiesController < CatalogController
 
     @result = Browse::Profile.call(fq: @entry.fq, page: params[:page])
     wrap_response(@result)
+    @pictures = Browse::FacetPictures.for(@entry.fq, avoid: @result.documents.map(&:id))
     @search_query = @entry.search_query
     use_meta Browse::Meta.entity(@entry, @result), [ [ t("browse.title"), browse_path ], [ @kind.plural, browse_hub_path(@kind.key) ], [ @entry.name, nil ] ]
+    # Every entity's page, after Google Arts & Culture's place pages (browse_entities/showcase)
+    render "browse_entities/showcase"
   end
 
   def period
@@ -38,11 +41,13 @@ class BrowseEntitiesController < CatalogController
     raise ActionController::RoutingError, "Not Found" if @result.total.zero?
 
     wrap_response(@result)
+    @pictures = Browse::FacetPictures.for(@period.fq, avoid: @result.documents.map(&:id))
 
     @search_query = @period.search_query
-    trail = [ [ t("browse.title"), browse_path ], [ t("browse.periods"), browse_hub_path("periods") ] ]
+    trail = [ [ t("browse.title"), browse_path ], [ BrowseHubs.find("periods").title, explore_time_path ] ] # the Time page, by its own name
     trail << [ @period.parent.label, browse_period_path(slug: @period.parent.slug) ] if @period.parent
     use_meta Browse::Meta.period(@period, @result.total), trail + [ [ @period.label, nil ] ]
+    render "browse_entities/showcase"
   end
 
   # Blacklight uses #search_action_url for the header's search box
@@ -83,4 +88,10 @@ class BrowseEntitiesController < CatalogController
 
   # The same records, narrowed to one more value of a field (the page's main collections, object types)
   def refine(query, field, value) = query.deep_merge(f: { field => [ value ] })
+
+  # A collection's picture for the place page's collection cards: the home page's Explore tile for it (ExploreEntryPoints), or nil
+  def collection_picture(name)
+    @collection_pictures ||= ExploreEntryPoints.overview.collections.to_h { |tile| [ tile.label, (tile.image if NexusCcs::ExploreCardComponent.image?(tile)) ] }
+    @collection_pictures[name]
+  end
 end

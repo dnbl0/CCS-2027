@@ -2,12 +2,16 @@
 # PLACEHOLDER wording, for the collections team to review.
 en:
   colours:
-    title: "Explore by colour"
     description: "Find records by the colours in their images. The colours are worked out by a computer from each image, so they are a guide, not a description."
     heading: "Colours"
-    intro: "Choose a colour to see the records whose images have a lot of it."
+    list_label: "Colours, in the order of the spectrum"
+    previous: "Previous colour: %{name}"
+    next: "Next colour: %{name}"
+    strip_label: "Colours"
+    see_all: "See them all in the search"
     empty: "No colours are available yet."
-    unavailable: "The colours cannot be shown just now. Please try again later."
+    the_colours: "The colours"
+    its_records: "The %{name} records"
     filter: "Colour"
     names:
       red: "Red"

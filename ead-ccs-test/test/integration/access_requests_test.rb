@@ -20,7 +20,7 @@ class AccessRequestsTest < ActionDispatch::IntegrationTest
   end
 
   def submit(overrides = {}, document_id: DOC, extra: {})
-    post "/access_requests", params: { document_id: document_id, access_request: PARAMS.merge(overrides) }.merge(extra)
+    post "/access-requests", params: { document_id: document_id, access_request: PARAMS.merge(overrides) }.merge(extra)
   end
 
   test "the form names the record and what is requested, with labelled, described fields" do
@@ -45,7 +45,7 @@ class AccessRequestsTest < ActionDispatch::IntegrationTest
   test "a view-only record is asked for as a download" do
     needs_solr
     @tier = :view_only
-    get "/access_requests/new", params: { document_id: DOC }
+    get "/access-requests/new", params: { document_id: DOC }
 
     assert_select "dd", text: "A copy of this record to download"
   end
@@ -53,16 +53,16 @@ class AccessRequestsTest < ActionDispatch::IntegrationTest
   test "an open record has nothing to request, so the visitor goes to it" do
     needs_solr
     @tier = :open
-    get "/access_requests/new", params: { document_id: DOC }
+    get "/access-requests/new", params: { document_id: DOC }
 
     assert_redirected_to "/catalog/#{DOC}"
   end
 
   test "an unknown or missing record is a 404" do
     needs_solr
-    get "/access_requests/new", params: { document_id: "no-such-record-xyz" }
+    get "/access-requests/new", params: { document_id: "no-such-record-xyz" }
     assert_response :not_found
-    get "/access_requests/new"
+    get "/access-requests/new"
     assert_response :not_found
     submit({}, document_id: "no-such-record-xyz")
     assert_response :not_found
@@ -81,7 +81,7 @@ class AccessRequestsTest < ActionDispatch::IntegrationTest
     assert_not_equal "Forged title", request.document_title
     assert request.document_title.present?
     assert_match(/UoM ID emu-umc-9044\z/, request.document_identifier)
-    assert_redirected_to "/access_requests/#{request.id}"
+    assert_redirected_to "/access-requests/#{request.id}"
 
     follow_redirect!
     assert_response :success
@@ -113,11 +113,11 @@ class AccessRequestsTest < ActionDispatch::IntegrationTest
     needs_solr
     other = AccessRequest.create!(document_id: DOC, document_title: "T", request_type: "view", name: "Fake", email: "a@example.invalid", purpose: "p")
 
-    get "/access_requests/#{other.id}"
+    get "/access-requests/#{other.id}"
     assert_response :not_found
 
     submit
-    get "/access_requests/#{other.id}"
+    get "/access-requests/#{other.id}"
     assert_response :not_found
   end
 
@@ -145,7 +145,7 @@ class AccessRequestsTest < ActionDispatch::IntegrationTest
 
   test "a request with no access_request parameters is a bad request, not an error" do
     needs_solr
-    post "/access_requests", params: { document_id: DOC }
+    post "/access-requests", params: { document_id: DOC }
     assert_response :bad_request
   end
 end

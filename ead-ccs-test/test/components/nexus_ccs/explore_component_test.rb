@@ -21,85 +21,85 @@ class ExploreComponentTest < ViewComponent::TestCase
 
   def empty_overview(collections = []) = ExploreEntryPoints::Overview.new(collections, [], [], [], [], [], [])
 
-  test "an h2, then a tile for each collection: the whole tile is one link with the h3, and no record count" do
+  test "the home sections in order, each heading on the left with its See all link; no Visit section" do
     render_inline NexusCcs::ExploreComponent.new(overview: overview)
 
-    assert_selector "section.explore[aria-labelledby=explore-title] h2#explore-title", text: "Explore the collections"
-    assert_selector "ul.explore__tiles[aria-label='Browse by collection'] li.explore__tile", count: 3
-    assert_selector "li.explore__tile > a.explore__tile-link h3.explore__tile-title", text: "University Art Collection"
-    assert_no_selector ".explore__tile-count"
-    assert_selector "a.explore__tile-link[href*='f%5Bcollection_ssim%5D%5B%5D=University+Art+Collection'][href*='any_assets=1']"
-    assert_selector "li.explore__tile--tint-2"
+    headings = page.all("section.home-section h2").map(&:text)
+    # "What do you want to explore?" (pictures of places, time and colours) is there only when the index gives it pictures
+    assert_equal [ "Explore the collections", "Classifications", "Places", "Time" ], headings - [ "What do you want to explore?" ]
+    assert_selector "section.explore .home-section__head a.home-section__link[href='/browse/collections']", text: "See all collections"
+    assert_selector "section.explore-kinds a.home-section__link[href='/browse/classifications']", text: "See all classifications"
+    assert_selector "section.home-places a.home-section__link[href='/browse/places']", text: "See all places"
+    assert_selector "section.explore-periods a.home-section__link[href='/browse/time']", text: "See all periods"
+    assert_no_selector "section.home-visit"
   end
 
-  test "a tile with no picture is the designed face: a tint and a letter hidden from assistive technology, and no img at all" do
+  # No category values: as with no index, no collection has a page here (LandingHelper#landing_path_for)
+  def without_category_values
+    Categories.singleton_class.alias_method :__real_values, :values
+    Categories.define_singleton_method(:values) { |_dimension| [] }
+    yield
+  ensure
+    Categories.singleton_class.alias_method :values, :__real_values
+    Categories.singleton_class.remove_method :__real_values
+  end
+
+  test "Explore the collections and the University of Melbourne Art Collection: the University's simple listing, its titles and pictures" do
+    without_category_values { render_inline NexusCcs::ExploreComponent.new(overview: overview(image: IMAGE, indigenous_image: IMAGE)) }
+
+    museums = page.all("section.explore ul.simple-listing.simple-listing--four > li.simple-listing__item")
+    assert_equal HomeCollections.museums.size + HomeCollections.art_collection.size, museums.size # the Art Collection's are in the section too
+    assert_equal "Architecture, Building and Planning Library Rare Material Collection", museums.first.find("h3").text
+    assert_selector "section.explore li.simple-listing__item:first-child img.simple-listing__img[alt=''][src*='museumsandcollections.unimelb.edu.au']"
+    # no index here, so no collection page: the collection's page on the University's sites, said under its title
+    assert_selector "section.explore h3 a.simple-listing__link[href='https://medicalhistorymuseum.mdhs.unimelb.edu.au/home'][aria-describedby]", text: "Medical History Museum"
+    assert_selector "section.explore li.simple-listing__item p.simple-listing__away", text: "On the University's website", minimum: 1
+    assert_selector "section.explore .home-art-collection h3#home-art-collection-heading", text: "University of Melbourne Art Collection"
+    art = page.all("section.explore .home-art-collection ul.simple-listing > li h4").map(&:text)
+    assert_equal HomeCollections.art_collection.map(&:title), art
+    assert_includes art, "Gerard Herbst Poster Collection"
+    assert_no_selector ".explore-card__cta" # no call to action on any card
+  end
+
+  test "Classifications and Time (on bands of colour) and Places as the same fanned stacks of cards (Dean, 2 Dec 2026: one pattern)" do
     render_inline NexusCcs::ExploreComponent.new(overview: overview)
 
-    assert_no_selector "img"
-    assert_selector ".explore__face[aria-hidden=true] .explore__monogram", text: "UA"
-    assert_no_selector ".explore__face--image"
+    assert_selector "section.explore-kinds.home-section--tinted[style*='--section-background-color'] h2", text: "Classifications"
+    assert_selector "section.explore-kinds ul.stack[data-controller=stack] li.stack__item article.stack__card", count: 2
+    assert_selector "section.explore-kinds li.stack__item.is-centre[data-away='0']", text: "Paintings" # the middle card starts at the centre
+    assert_selector "section.explore-kinds li.stack__item[data-away='1']", text: "Prints and drawings"
+    assert_selector "section.explore-kinds .stack__card h3 a.stack__link[href*='f_inclusive%5Bclassification_ssim%5D%5B%5D=prints'][href*='f_inclusive%5Bclassification_ssim%5D%5B%5D=drawings']", text: "Prints and drawings"
+    # a line on what the page holds where the number of records was (none here: the test has no index to describe them from)
+    assert_no_selector "section.explore-kinds, section.home-places, section.explore-periods", text: /\d records/
+    assert_selector "section.home-places ul.stack:not(.stack--bare) .stack__card h3 a.stack__link", text: "Australia" # its own page, or its records where it has none
+    # Time: the same stack, a card for each period in time order, opening the period's own page
+    assert_selector "section.explore-periods.home-section--tinted ul.stack[data-controller=stack] li.stack__item article.stack__card", count: overview.period_tiles.size
+    assert_selector "section.explore-periods .stack__card h3 a.stack__link[href='/browse/periods/1900-1999']", text: "1900s"
+    assert_no_selector ".card-carousel" # the carousel is gone
+    assert_no_selector ".explore-card--collage, .place-spot" # the shelf of collages and the place tabs are gone
   end
 
-  test "a tile with an example image shows it whole, lazy, sized, with an empty alt because the title is the link text" do
-    render_inline NexusCcs::ExploreComponent.new(overview: overview(image: IMAGE))
+  test "today's Look closer picture counts as used, so no Time card, stack or way in shows it again (at any size)" do
+    component = NexusCcs::ExploreComponent.new(overview: overview)
+    pick = HomeLookCloser::Pick.new(id: "emu-9", title: "A bronze lyre", maker: nil, image: "https://dam.example/images/0000_013_1_pf.jpg?w=1600",
+                                    tint: nil, crops: [])
+    component.instance_variable_set(:@look_closer, pick)
 
-    assert_selector "img.explore__image", count: 1
-    assert_selector "li.explore__tile--tint-1 img.explore__image[alt=''][loading=lazy][width='400'][height='300'][src*='0000_013_1_pf.jpg']"
-    assert_selector "li.explore__tile--tint-1 a h3", text: "University Art Collection"
+    assert_not component.fresh?("https://dam.example/images/0000_013_1_pf.jpg?w=1000")
+    assert component.fresh?("https://dam.example/images/another.jpg")
   end
 
-  test "the Indigenous Collections tile is text only even when it is given an image" do
-    render_inline NexusCcs::ExploreComponent.new(overview: overview(indigenous_image: IMAGE))
+  test "with no Look closer today, every picture is free" do
+    component = NexusCcs::ExploreComponent.new(overview: overview)
+    component.instance_variable_set(:@look_closer, nil)
 
-    assert_no_selector "img"
-    assert_selector "li.explore__tile--tint-2 .explore__monogram", text: "IC"
+    assert component.fresh?("https://dam.example/images/0000_013_1_pf.jpg")
   end
 
-  test "an image path that is not a local file is not drawn" do
-    remote = IMAGE.with(path: "https://example.org/x.jpg")
-    render_inline NexusCcs::ExploreComponent.new(overview: overview(image: remote))
+  test "with no record types, places or times, those sections are left out without leaving a heading behind" do
+    render_inline NexusCcs::ExploreComponent.new(overview: empty_overview([ tile("University Art Collection", 1, 1) ]))
 
-    assert_no_selector "img"
-  end
-
-  test "Record types, Places and Time are each their own section of result cards in its own layout (bento, rail, strip), with a See all link; a type with several values is an any-of filter" do
-    render_inline NexusCcs::ExploreComponent.new(overview: overview)
-
-    assert_selector "section.explore-kinds[aria-labelledby=explore-kinds] h2#explore-kinds", text: "Record types"
-    assert_selector "section.explore-kinds .card-layout--bento li.card-layout__item article.result-card", count: 2
-    assert_selector "section.explore-places .card-layout--rail"
-    assert_selector "section.explore-periods .card-layout--strip"
-    assert_selector "article.result-card h3.document-title-heading a[href*='f%5Bclassification_ssim%5D%5B%5D=paintings']", text: "Paintings"
-    assert_selector "article.result-card h3 a[href*='f_inclusive%5Bclassification_ssim%5D%5B%5D=prints'][href*='f_inclusive%5Bclassification_ssim%5D%5B%5D=drawings']", text: "Prints and drawings"
-    assert_selector "section.explore-kinds a.explore__all[href='/browse/object-types']", text: "See all object types"
-    assert_selector "section.explore-places h2#explore-places", text: "Places"
-    assert_selector "section.explore-places article.result-card h3 a[href*='f%5Bproduction_place_ssim%5D%5B%5D=Australia']", text: "Australia"
-    assert_selector "section.explore-places a.explore__all[href='/browse/places']", text: "See all places"
-    assert_selector "section.explore-periods h2#explore-periods", text: "Time"
-    assert_selector "section.explore-periods article.result-card h3 a[href*='range%5Bdate_start_isi%5D%5Bbegin%5D=1900']", text: "1900s"
-    assert_selector "a.explore__all[href='/browse/periods']", text: "See all periods"
-  end
-
-  test "a tile with a description shows it under its name" do
-    kinds = [ ExploreEntryPoints::Link.new("Paintings", 5, Browse.search_query("classification_ssim", [ "paintings" ])) ]
-    tiles = [ ExploreEntryPoints::Tile.new(label: "Paintings", count: 5, query: kinds.first.query, image: nil, tint: 1, intro: "Held in University Art Collection.") ]
-    render_inline NexusCcs::ExploreComponent.new(overview: ExploreEntryPoints::Overview.new([], kinds, [], [], tiles, [], []))
-
-    assert_selector "section.explore-kinds .explore-card__intro", text: "Held in University Art Collection."
-  end
-
-  test "nothing renders without anything to show" do
-    render_inline NexusCcs::ExploreComponent.new(overview: empty_overview)
-
-    assert_no_selector "section"
-  end
-
-  test "with only some groups, the others are left out without leaving a heading behind" do
-    render_inline NexusCcs::ExploreComponent.new(overview: empty_overview(overview.collections))
-
-    assert_selector "li.explore__tile", count: 3
-    assert_no_selector "h2", text: "Record types"
-    assert_no_selector "h2", text: "Places"
-    assert_no_selector ".result-card"
+    assert_selector "section.explore h2", text: "Explore the collections"
+    assert_no_selector "section.explore-kinds, section.home-places, section.explore-periods"
   end
 end

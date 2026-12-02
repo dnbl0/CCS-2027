@@ -22,10 +22,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   # Waits for a condition instead of for a fixed time (audit T15): a fixed sleep is too short on a busy runner and wasted time
   # on a quiet one. Polls the block every 50 ms and fails with `what` if it is still false after `timeout` seconds.
+  # `what` may be a lambda, read only on failure (to say what was still pending).
   def wait_until(what, timeout: Capybara.default_max_wait_time)
     deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout
     until yield
-      flunk "Timed out after #{timeout}s waiting for #{what}" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+      flunk "Timed out after #{timeout}s waiting for #{what.respond_to?(:call) ? what.call : what}" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
       sleep 0.05
     end
   end
@@ -33,13 +34,22 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Every finite CSS transition and animation on the page (tooltip fades, slide-outs, chevron turns) has finished. Endless
   # ones (a loading spinner) are ignored, or this would never return.
   def wait_for_animations
-    wait_until("animations to finish") do
-      page.evaluate_script(<<~JS)
-        document.getAnimations().every(function (a) {
-          return a.playState !== "running" || a.effect.getComputedTiming().endTime === Infinity;
-        })
-      JS
-    end
+    wait_until(-> { "animations to finish (still running: #{running_animations.join(', ')})" }) { running_animations.empty? }
+  end
+
+  # The finite animations and transitions still moving something: name and element. An endless one (a spinner) never finishes; one
+  # still waiting out its delay has not started; and a picture's six-second "show it anyway" (image-reveal-late,
+  # components/image_reveal.css) only fades in a picture that never loaded: none of them moves the page.
+  def running_animations
+    page.evaluate_script(<<~JS)
+      document.getAnimations().filter(function (a) {
+        var timing = a.effect.getComputedTiming();
+        return a.playState === "running" && timing.endTime !== Infinity && timing.progress !== null && a.animationName !== "image-reveal-late";
+      }).map(function (a) {
+        var el = a.effect.target;
+        return (a.animationName || a.transitionProperty) + " on " + (el ? (el.id ? "#" + el.id : el.tagName.toLowerCase() + "." + String(el.className).split(" ")[0]) : "?");
+      })
+    JS
   end
 
   # The page has settled: no request in flight, no animation running, and two frames painted since, so a layout that was going

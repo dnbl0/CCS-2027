@@ -1,0 +1,4 @@
+<%# A Browse page whose list Solr cannot give and nothing is kept (503): the same template, with a way to the search %>
+<%= render layout: "browse/template", locals: { hub: @hub, title: @hub.title } do %>
+  <%= unavailable_note("The list of #{@hub.title.downcase}", search: search_action_path(any_assets: "1", search_field: "all_fields")) %>
+<% end %>

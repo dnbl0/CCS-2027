@@ -62,7 +62,7 @@ class RecordRemovalTest < ActionDispatch::IntegrationTest
     assert_filtered capture_solr { RelatedObjects.for(document) }, "RelatedObjects"
     assert_filtered capture_solr { RecordSummaries.fetch(q: "*:*") }, "RecordSummaries"
     assert_filtered capture_solr { get "/catalog/emu-other-1/similar" }, "/similar"
-    assert_filtered capture_solr { get "/discover" }, "/discover"
+    assert_filtered capture_solr { get "/browse/discover" }, "/browse/discover"
   end
 
   test "an entity page's profile asks Solr with the filter" do
@@ -124,7 +124,7 @@ class RecordRemovalTest < ActionDispatch::IntegrationTest
     assert_gone "/catalog/#{ID}/manifest.json"
     assert_gone "/catalog/#{ID}/sensitivity", method: :post, params: { choice: "view" }
     assert_gone "/compare/items", method: :post, params: { id: ID }
-    assert_gone "/access_requests/new?document_id=#{ID}"
+    assert_gone "/access-requests/new?document_id=#{ID}"
   end
 
   test "the embed answers 410 inside the frame, with no title and no image" do

@@ -23,16 +23,40 @@ class ColoursSystemTest < ApplicationSystemTestCase
   test "the colour page at a desktop and a phone width: every colour named (no counts), accessible, no sideways scroll" do
     [ [ 1400, 900 ], [ 390, 844 ], [ 320, 700 ] ].each do |width, height|
       page.current_window.resize_to(width, height)
-      visit "/explore/colours"
+      visit "/browse/colours?view=spectrum"
 
-      assert_selector "h1", text: "Explore by colour"
-      assert_selector "a.colours__link", count: 12
-      assert_selector "a.colours__link", exact_text: "White" # the name only: no count
+      assert_selector "h1", text: "Colours"
+      assert_selector "nav.explore-strip a.explore-strip__swatch", count: 12
+      assert_selector "main a[href*='colour=']:not([aria-hidden]):not(.explore-strip__swatch)", count: 12
+      assert_no_text(/\d[\d,]* records?/) # names only: the site shows no counts
       assert_not sideways_scroll?, "no sideways scroll at #{width}px"
       assert_accessible
     end
-    click_link "Red"
-    assert_current_path(/colour_ssim/)
+    # choosing a colour swaps the wall in place (a Turbo frame) and the address follows
+    page.current_window.resize_to(1400, 900)
+    visit "/browse/colours?view=spectrum"
+    find("a.explore-strip__swatch.colours__swatch--teal").click
+    assert_selector "h2#picture-wall-heading", text: "Teal"
+    assert_selector "a.explore-strip__swatch.colours__swatch--teal[aria-current=page]"
+    assert_current_path "/browse/colours?colour=teal"
+    # the pictures come in gracefully: hidden on their frame's colour until loaded, then shown (none left hidden once loaded). An index
+    # with no pictures (CI's) has a wall of names only, so there is nothing to reveal.
+    assert page.evaluate_script("[...document.querySelectorAll('.picture-wall__link img')].every(img => img.classList.contains('is-revealed') || !img.complete)")
+    pictures = page.evaluate_script("document.querySelectorAll('.picture-wall__link img').length").positive?
+    pictures && page.document.synchronize(10) do
+      loaded = page.evaluate_script("[...document.querySelectorAll('.picture-wall__link img.is-revealed')].map(img => getComputedStyle(img).opacity)")
+      raise Capybara::ExpectationNotMet, "no picture revealed yet" if loaded.empty? || loaded.any? { |opacity| opacity.to_f < 1 }
+    end
+    assert_match(/\ATeal — Spectrum — Colours/, page.evaluate_script("document.title"), "the tab's title follows the colour")
+    assert page.evaluate_script("document.activeElement.matches('.colours__swatch--teal')"), "focus stays on the chosen swatch"
+    # Turbo marks the frame and the page busy until the new wall is in and the visit is recorded: axe waits for both
+    assert_selector "turbo-frame#colour-explorer[complete]:not([aria-busy])", visible: :all
+    assert_no_selector "html[aria-busy]", visible: :all
+    assert_accessible
+    page.current_window.resize_to(390, 844)
+    visit "/browse/colours?colour=white"
+    assert_not sideways_scroll?
+    assert_operator page.evaluate_script("document.querySelector('.explore-strip__list').scrollLeft"), :>, 0, "the chosen colour scrolled into the strip's middle"
   end
 
   test "Looks similar loads after More like this, with the record page's cards, accessible at a phone width" do

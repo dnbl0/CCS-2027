@@ -16,6 +16,26 @@ module SitePrefix
     "#{root}#{href}"
   end
 
+  # Route helpers for links built outside a request (models such as BrowseHubs, Browse, Stories): Rails' url_helpers know nothing of
+  # the sub site there, so each *_path gets the prefix as its script_name. In a view, Rails' own helpers take it from the request.
+  def routes = (@routes ||= Routes.new)
+
+  class Routes
+    def method_missing(name, *args, &)
+      helpers = Rails.application.routes.url_helpers
+      return super unless helpers.respond_to?(name)
+
+      root = SitePrefix.root
+      if name.to_s.end_with?("_path") && !root.empty?
+        options = args.last.is_a?(Hash) ? args.pop : {}
+        args << options.merge(script_name: root)
+      end
+      helpers.public_send(name, *args, &)
+    end
+
+    def respond_to_missing?(name, include_private = false) = Rails.application.routes.url_helpers.respond_to?(name) || super
+  end
+
   # The session cookie's name and path. Both apps sit on one host, so the sub site's cookie has its own name (the 2026 site's
   # session would otherwise be replaced, and its saved records lost) and is sent only to the sub site's pages.
   def session_cookie(root)

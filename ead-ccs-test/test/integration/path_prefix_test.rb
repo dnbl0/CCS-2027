@@ -45,14 +45,22 @@ class PathPrefixTest < ActionDispatch::IntegrationTest
     assert_equal "http://www.example.com/2027/help", css_select("link[rel=canonical]").first&.[]("href")
   end
 
+  test "a picture this server holds is addressed inside the sub site, and the address still names its file" do
+    address = AssetVersion.url("/digital-assets/thumbs/a.jpg")
+    assert_equal "/2027/digital-assets/thumbs/a.jpg", address.split("?").first
+    assert_equal "/digital-assets/thumbs/a.jpg", AssetVersion.path(address)
+    assert_equal "https://unimelbourne.widen.net/x.jpg", AssetVersion.url("https://unimelbourne.widen.net/x.jpg") # another host: left alone
+  end
+
   test "Request to view links to the sub site's request form" do
-    assert_equal "/2027/access_requests/new?document_id=emu_mc-1", AccessPolicy.request_path(SolrDocument.new(id: "emu_mc-1"))
+    assert_equal "/2027/access-requests/new?document_id=emu_mc-1", AccessPolicy.request_path(SolrDocument.new(id: "emu_mc-1"))
   end
 
   test "old addresses redirect inside the sub site" do
     { "/contact" => "#{PREFIX}/help#contact-us", "/help/indigenous-data" => "#{PREFIX}/help#indigenous",
       "/help/search-tips" => "#{PREFIX}/catalog/advanced#advanced-search-tips-title", "/stock/abc" => "#{PREFIX}/catalog/abc",
-      "/collections" => "#{PREFIX}#browse-collections" }.each do |old, new|
+      "/collections" => "#{PREFIX}/browse/collections", "/explore/places" => "#{PREFIX}/browse/places",
+      "/stories/csirac-collection" => "#{PREFIX}/browse/stories/csirac-collection", "/access_requests/new" => "#{PREFIX}/access-requests/new" }.each do |old, new|
       get_prefixed old
       assert_response :moved_permanently
       assert_equal new, URI(response.location).then { |u| [ u.path, u.fragment ].compact.join("#") }, old

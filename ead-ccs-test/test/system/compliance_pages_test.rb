@@ -4,7 +4,7 @@ require "application_system_test_case"
 class CompliancePagesTest < ApplicationSystemTestCase
   setup { page.driver.set_cookie("country_acknowledged", "1") }
 
-  { "accessibility statement" => "/accessibility", "privacy notice" => "/privacy", "Delete my data (nothing held)" => "/my_data" }.each do |name, path|
+  { "accessibility statement" => "/accessibility", "privacy notice" => "/privacy", "Delete my data (nothing held)" => "/my-data" }.each do |name, path|
     test "the #{name} has no axe violations (WCAG 2.2 AA and best practice), one h1 and a skip link target" do
       visit path
 
@@ -16,13 +16,15 @@ class CompliancePagesTest < ApplicationSystemTestCase
 
   test "the footer's two statements open the pages" do
     visit "/help"
-    within(".site-footer__links") { click_link "Accessibility of this site" }
+    # the footer's "This site" column (the site's own pages; "The University" column is the University's)
+    this_site = ".site-footer__main div:has(> h2.site-footer__label) .site-footer__links"
+    within(first(this_site)) { click_link "Accessibility of this site" }
     assert_selector "h1", text: "Accessibility of Collections Navigator"
-    within(".site-footer__links") { click_link "Privacy and data on this site" }
+    within(first(this_site)) { click_link "Privacy and data on this site" }
     assert_selector "h1", text: "Privacy and data on Collections Navigator"
   end
 
-  test "a visitor with saved items sees them listed, confirms with the button, and ends with nothing held" do
+  test "a visitor with saved records sees them listed, confirms with the button, and ends with nothing held" do
     visit "/lists/new"
     fill_in "List name", with: "Teaching"
     click_button "Create list"

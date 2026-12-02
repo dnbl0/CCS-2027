@@ -11,7 +11,7 @@ module Browse
   # The span is read from the address, so a period needs no lookup; an address that is not one of these is not a period.
   Period = Data.define(:first, :last, :kind) do
     def slug = kind == :before ? "before-#{Periods::FIRST_CENTURY}" : "#{first}-#{last}"
-    def path = Rails.application.routes.url_helpers.browse_period_path(slug: slug)
+    def path = SitePrefix.routes.browse_period_path(slug: slug)
     def label = kind == :before ? I18n.t("browse.period.before", year: Periods::FIRST_CENTURY) : "#{first}–#{last}"
     def span = label
     def fq = kind == :before ? "#{Periods::FIELD}:[* TO #{last}]" : "#{Periods::FIELD}:[#{first} TO #{last}]"

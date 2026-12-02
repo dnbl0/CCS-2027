@@ -42,7 +42,7 @@ class BrowseEntitiesTest < ActionDispatch::IntegrationTest
   # The value lists are BrowseHubs' (its cache holds them for a day), so the entity pages need no request for them
   def seed_lists
     HUB_VALUES.each { |slug, values| Rails.cache.write("browse_hubs/v1/#{slug}", values.to_a, expires_in: 1.day) }
-    Rails.cache.write("browse_hubs/v1/periods", [ [ "Before 1000", 15, -10_000, 999 ], [ "1900–1909", 130, 1900, 1909 ], [ "1890–1899", 600, 1890, 1899 ] ], expires_in: 1.day)
+    Rails.cache.write("browse_hubs/v1/periods/v2", [ [ "Before 1000", 15, -10_000, 999 ], [ "1800–1899", 600, 1800, 1899 ], [ "1900–1999", 130, 1900, 1999 ] ], expires_in: 1.day)
   end
 
   def browse(path, **options)
@@ -65,15 +65,18 @@ class BrowseEntitiesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Bunny, Rupert"
     assert_select "title", /Bunny, Rupert — Maker/
-    assert_select ".browse-facts dt", text: "Dates on records"
-    assert_select ".browse-facts dd", text: "29 September 1864 – 25-May-47"
-    assert_select ".browse-facts dd", text: "1816 to 2019"
-    assert_select ".result-card", count: 1
+    assert_select ".place-page__facts dt", text: "Dates on records"
+    assert_select ".place-page__facts dd", text: "29 September 1864 – 25-May-47"
+    assert_select ".place-page__summary", "Records dated 1816 to 2019." # no number of records: the site shows no counts
+    assert_select ".card-layout--mosaic li.mosaic-flow__item", count: 1 # the one record that may be shown
     assert_select "a.btn[href*='f%5Bcreator_ssim%5D%5B%5D=Bunny%2C+Rupert']", text: "See all records"
-    assert_select ".browse-related a", text: "Australia"
-    assert_select ".browse-related a", text: "Tiny, Tim"
-    assert_select ".browse-related a", text: "Unknown", count: 0
-    assert_select ".browse-related a[href='/browse/periods/1900-1999']"
+    # the ways in and what is related: a tile in the page's mosaic where the value has a picture, otherwise a link after it; with its count
+    ways_in = ".place-section .mosaic-flow .explore-card__link, .place-section .place-facets__plain a"
+    assert_select ways_in, text: /\AAustralia/ # a related place
+    assert_select ".place-section", text: /\d+ records?/, count: 0 # no counts
+    assert_select ways_in, text: /\ATiny, Tim/
+    assert_select ways_in, text: /\AUnknown/, count: 0
+    assert_select ".place-section a[href='/browse/periods/1900-1999']"
   end
 
   test "an entity with a stale slug goes to its address, and an unknown or malformed one is a 404" do
@@ -86,6 +89,25 @@ class BrowseEntitiesTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     browse "/browse/places/nothing"
     assert_response :not_found
+  end
+
+  test "a place has its own page, after Google Arts & Culture's place pages: its pictures, what it holds, the collections, the ways in and its records as the mosaic" do
+    browse entity_path("places", "Australia")
+
+    assert_response :success
+    assert_select "main.place-page h1", "Australia"
+    assert_select ".place-page__summary", "Records dated 1816 to 2019."
+    # the strip shows only pictures nothing else on the page shows: its one open record is in Discover, so there is no strip (no repeat)
+    assert_select ".place-page__strip", count: 0
+    assert_select ".card-layout .object-card", count: 1
+    assert_select "a.btn[href*='production_place_ssim']", "See all records"
+    assert_select "section h2", "Collections"
+    link = css_select(".place-collections h3 a").first
+    assert_equal "University Art Collection", link.text
+    assert_match %r{\A/browse/collections/|collection_ssim}, link["href"] # the collection's own page, or its records in the search
+    assert_select ".place-section", text: /Painting/ # a kind of record (a tile, or a link where it has no picture)
+    assert_select "section .card-layout--mosaic ul.mosaic-flow[data-controller=mosaic] li .object-card, section .card-layout--mosaic ul.mosaic-flow li article"
+    assert_select "main.browse-main", count: 0 # not the makers' and subjects' profile
   end
 
   test "a variant spelling leads to the entity's page, which names the commonest spelling" do
@@ -119,7 +141,7 @@ class BrowseEntitiesTest < ActionDispatch::IntegrationTest
     browse entity_path("makers", "Bunny, Rupert"), docs: [ OPEN, WITHHELD, SENSITIVE ], total: 3
 
     assert_response :success
-    assert_select ".result-card", count: 1
+    assert_select ".card-layout .object-card", count: 1 # the records (the ways in are tiles of their own)
     assert_includes response.body, "open-one.jpg"
     %w[withheld-two sensitive-three Withheld\ secret Sensitive\ secret].each { |leak| assert_not_includes response.body, leak }
     assert_select ".browse-note", /not previewed/
@@ -157,7 +179,7 @@ class BrowseEntitiesTest < ActionDispatch::IntegrationTest
     with_env_indexing do
       browse entity_path("makers", "Bunny, Rupert")
       assert_select "link[rel=canonical][href$=?]", entity_path("makers", "Bunny, Rupert")
-      assert_select "meta[name=description][content^='Records in the University']" # no count in the description
+      assert_select "meta[name=description][content^='Records in the University']" # no count
       assert_select "meta[name=robots]", count: 1 do |tag|
         assert_no_match(/noindex/, tag.first["content"])
       end
@@ -176,26 +198,30 @@ class BrowseEntitiesTest < ActionDispatch::IntegrationTest
     end
 
     assert_includes paths, "/browse"
-    assert_includes paths, "/browse/periods"
+    assert_not_includes paths, "/browse/periods" # it redirects to the time page, listed with the Explore pages (DiscoverySitemap)
     assert_includes paths, entity_path("makers", "Bunny, Rupert")
-    assert_includes paths, "/browse/periods/1900-1909"
-    assert_includes paths, "/browse/periods/1900-1999" # the century of a listed decade
+    assert_includes paths, "/browse/periods/1900-1999" # the one time scheme lists centuries; their decades are on their pages
     assert_not_includes paths, entity_path("makers", "Tiny, Tim")
     assert_equal paths.uniq, paths
   end
 
   # --- Budgets ---
 
-  # A maker's page also asks for its related makers (Browse::Creator.related), kept for six hours: two requests the first time, one after
+  # A maker's page also asks for its related makers (Browse::Creator.related), kept for six hours, and for a picture of each of its ways
+  # in (Browse::FacetPictures: its own records, and the collection's for the values those do not show), kept for a day: up to four
+  # requests the first time, one after
   test "with the value lists cached an entity page makes one Solr request" do
     with_seeded_menu_cache do
       seed_lists
       with_canned_search(answer) do |seen|
         get entity_path("makers", "Bunny, Rupert")
-        assert_operator seen.size, :<=, 2
+        assert_operator seen.size, :<=, 4
         seen.clear
         get entity_path("makers", "Bunny, Rupert")
         assert_equal 1, seen.size
+        seen.clear
+        get "/browse/periods/1900-1999"
+        assert_operator seen.size, :<=, 3 # its records, and the first time its pictures for the ways in
         seen.clear
         get "/browse/periods/1900-1999"
         assert_equal 1, seen.size

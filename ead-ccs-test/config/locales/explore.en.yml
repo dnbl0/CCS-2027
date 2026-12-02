@@ -2,13 +2,8 @@ en:
   # The home page's "Explore the collections" section (NexusCcs::ExploreComponent, ExploreEntryPoints).
   # Placeholder wording: the collections team has not approved it.
   explore:
-    title: "Explore the collections"
-    intro: "No search term needed. Start from a collection, a record type, a place or a time."
-    collections:
-      label: "Browse by collection"
     kinds:
-      heading: "Record types"
-      see_all: "See all object types"
+      see_all: "See all classifications"
     place_time:
       places: "Places"
       periods: "Time"

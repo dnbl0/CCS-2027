@@ -1,0 +1,420 @@
+/*
+ * The home page's sections, after the homepage redesign wireframe (2026-11, "Collections Navigator Homepage Redesign"; docs/card-layouts.md).
+ * The layouts are the wireframe's; the look is the site's own (its tokens, the tiles' radius and navy scrim from card_tiles.css).
+ * No picture is cropped (Dean, 2026-11-23): the picture sections are justified rows sized by each picture's shape; the shelf and the
+ * places fit their pictures whole.
+ *
+ * - HomeSectionComponent: heading and intro on the left, "See all" on the right (under them on a phone).
+ * - MosaicComponent: every picture section (collections, named collections, record types, places, time, on this day, recently viewed)
+ *   as the site's tile in lane masonry, each section led by its first tile, two lanes wide.
+ */
+
+/* ---- Section frame ---- */
+.home-section__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ccs-space-3) var(--ccs-space-6); margin-block-end: var(--ccs-space-8); }
+
+.home-section__titles { display: flex; flex-direction: column; gap: var(--ccs-space-2); min-width: 0; max-width: 46rem; }
+
+body.page-home .home-section__heading { margin: 0; text-align: start; }
+
+.home-section__intro { margin: 0; color: var(--ccs-text-secondary); font-size: var(--ccs-font-size-md); text-wrap: pretty; }
+
+.home-section__link { flex: none; min-height: 44px; align-items: center; font-weight: var(--ccs-font-weight-semibold); }
+
+/* ---- Cover card: the picture fills it, the name sits on the navy scrim ---- */
+/* The tile variant of the site's card (result card / explore card): the picture fills the space above, the name (and for the lead,
+   its line and call to action) below on white; the whole card is the link (the title's link covers it) */
+.explore-card--tile { position: relative; width: 100%; }
+
+.explore-card--tile .document-title-heading { margin: 0; font-size: var(--ccs-font-size-lg); line-height: 1.3; text-wrap: pretty; }
+
+.explore-card--tile .explore-card__link::after { content: ""; position: absolute; inset: 0; }
+
+.explore-card--tile:focus-within { outline: 3px solid var(--ccs-focus-ring); outline-offset: 3px; }
+
+.explore-card--tile .explore-card__link:focus-visible { outline: none; }
+
+.explore-card--lead .document-title-heading { font-size: var(--ccs-font-size-2xl); line-height: 1.25; text-wrap: balance; }
+
+.explore-card--lead .explore-card__intro { max-width: 60ch; font-size: var(--ccs-font-size-md); line-height: 1.5; }
+
+.explore-card__cta {
+  display: inline-flex; align-items: center; gap: var(--ccs-space-2); min-height: 44px; margin: 0 0 var(--ccs-space-3); color: var(--ccs-text-link);
+  font-weight: var(--ccs-font-weight-semibold);
+}
+
+.explore-card--tile:hover .explore-card__cta { text-decoration: underline; }
+
+.explore-card__cta::after {
+  content: ""; width: 24px; height: 24px; flex: none; background: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17.15 12.75H4V11.25H17.15L10.95 5.05L12 4L20 12L12 20L10.95 18.95L17.15 12.75Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ---- Justified rows: each card as wide as its picture's shape at the row's height, so no picture is cropped ----
+   Research (2026-11-23): the justified-rows pattern (Flickr, Google Photos; CSS-Tricks "Adaptive Photo Layout with Flexbox") keeps every
+   picture whole in every browser; native masonry (display: grid-lanes) is in Safari 26.4 only, and column masonry reads down the
+   columns, out of order for a keyboard or screen reader. Each item's flex-grow and flex-basis are its shape (--a, width over height),
+   so in a full row every picture has the same height and the row is exactly the width. The ::after spacer takes the last row's spare
+   room, so a short last row keeps the row height rather than stretching. --row-h is the target picture height. */
+.justified { --row-h: 13rem; display: flex; flex-wrap: wrap; gap: var(--ccs-space-4); margin: 0; padding: 0; list-style: none; }
+
+.justified::after { content: ""; flex: 100 1 0; }
+
+/* A last row that is mostly full stretches to the width (justified_controller.js decides, from the cards' widths) */
+.justified.justified--fill::after { display: none; }
+
+/* min-width keeps a card readable: a very narrow picture (a poster) gets a slightly taller picture rather than a column of one word */
+.justified > .justified__item { --a: 1.333; display: flex; flex: var(--a) 1 calc(var(--a) * var(--row-h)); min-width: min(100%, 12rem); }
+
+.justified > .justified__item > * { width: 100%; }
+
+.justified .object-card__media { aspect-ratio: var(--a); }
+
+.justified .result-card__media { position: static; display: block; flex: none; width: 100%; height: auto; aspect-ratio: var(--a); min-height: 0; background: var(--ccs-surface-subtle); }
+
+/* Fitted, not cropped: before a picture's shape is known (no JavaScript) it sits whole inside the fallback shape */
+.justified .result-card__media img { position: static; display: block; width: 100%; height: 100%; object-fit: contain; }
+
+@media (min-width: 600px) { .justified { --row-h: 15rem; } }
+
+@media (min-width: 1200px) { .justified { --row-h: 17rem; } }
+
+/* The museums' banners are wide (about 2:1), so their rows are lower: two or three banners to a row on a desktop */
+.explore .justified, .home-visit .justified { --row-h: 11rem; }
+
+@media (min-width: 1200px) { .explore .justified, .home-visit .justified { --row-h: 13rem; } }
+
+/* On this day: smaller pictures, more to a row */
+@media (min-width: 1200px) { .home-on-this-day .justified { --row-h: 14rem; } }
+
+/* ---- Fluid mosaic: lane masonry, tiles of different heights (the lead two lanes wide), no holes, none cropped (mosaic_controller.js) ----
+   After Google Arts & Culture's mixed-size picture layouts (looked at 2026-11-23, described in our own words): their tiles crop the
+   pictures to fixed cells; here the cell follows the picture instead. The controller gives each tile its columns (from the picture's
+   shape) and its rows (from its height), packed where the columns are lowest. Without JavaScript: an even grid of the same cards. */
+.mosaic-flow { --mosaic-gap: var(--ccs-space-4); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--mosaic-gap); align-items: start; margin: 0; padding: 0; list-style: none; }
+
+/* Laid out (mosaic_controller.js): lane masonry, each tile placed by the controller at its lane, so no tile leaves a gap under another */
+.mosaic-flow.is-ready { position: relative; display: block; }
+
+.mosaic-flow.is-ready > .mosaic-flow__item { position: absolute; }
+
+.mosaic-flow > .mosaic-flow__item { --a: 1.333; display: flex; min-width: 0; }
+
+.mosaic-flow > .mosaic-flow__item > * { width: 100%; align-self: start; }
+
+.mosaic-flow .result-card__media,
+.mosaic-flow .object-card__media { position: static; display: block; flex: none; width: 100%; height: auto; aspect-ratio: var(--a); min-height: 0; background: var(--ccs-surface-subtle); }
+
+.mosaic-flow .result-card__media img,
+.mosaic-flow .object-card__image { position: static; display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* ---- Shelf: pictures whole at one height, as wide as their shape, the name under each ---- */
+.card-layout--shelf { position: relative; }
+
+.card-layout--shelf .card-layout__list { display: flex; gap: var(--ccs-space-5); margin: 0; padding: var(--ccs-space-1) 0 var(--ccs-space-3); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; list-style: none; }
+
+.card-layout--shelf .card-layout__list:focus-visible { outline: 3px solid var(--ccs-focus-ring); outline-offset: 2px; }
+
+.card-layout--shelf .card-layout__item { flex: none; max-width: min(36rem, 85vw); scroll-snap-align: start; container-type: normal; }
+
+/* The card is as wide as its picture (min-content), so the name and description wrap under the picture rather than widening it */
+.card-layout--shelf .explore-card { position: relative; display: flex; flex-direction: column; gap: var(--ccs-space-3); width: min-content; min-width: 14rem; height: auto; border: 0; background: none; box-shadow: none; }
+
+/* The picture has a fixed height (not 100% of the box), so its width follows its shape and the card's min-content is the picture's */
+.card-layout--shelf .result-card__media { display: block; flex: none; width: auto; height: auto; aspect-ratio: auto; overflow: hidden; border-radius: var(--ccs-tile-radius); background: var(--ccs-surface-subtle); }
+
+.card-layout--shelf .result-card__media img { position: static; display: block; width: auto; min-width: 14rem; max-width: min(36rem, 85vw); height: 18rem; background: var(--ccs-surface-subtle); object-fit: contain; }
+
+.card-layout--shelf .result-card__content { padding: 0; }
+
+.card-layout--shelf .document-title-heading { margin: 0; font-size: var(--ccs-font-size-lg); line-height: 1.3; }
+
+.card-layout--shelf .explore-card__link { color: var(--ccs-text-heading, var(--ccs-navy-1100)); text-decoration: none; }
+
+.card-layout--shelf .explore-card__link::after { content: ""; position: absolute; inset: 0; border-radius: var(--ccs-tile-radius); }
+
+.card-layout--shelf .explore-card:hover .explore-card__link { text-decoration: underline; }
+
+.card-layout--shelf .explore-card:focus-within { outline: 3px solid var(--ccs-focus-ring); outline-offset: 3px; border-radius: var(--ccs-tile-radius); }
+
+.card-layout--shelf .explore-card__link:focus-visible { outline: none; }
+
+.card-layout--shelf .explore-card__intro { margin: var(--ccs-space-1) 0 0; color: var(--ccs-text-secondary); font-size: var(--ccs-font-size-sm); }
+
+.card-layout--shelf .card-rail__button { top: 9rem; }
+
+@media (max-width: 599px) { .card-layout--shelf .result-card__media img { height: 14rem; } .card-layout--shelf .card-rail__button { top: 7rem; } }
+
+/* ---- The Places page (browse/places; after Google Arts & Culture's Places, looked at 2026-11-23) ----
+   The places as the home page's mosaic (each picture whole, the name and count under it); a sticky toolbar with the live search; the
+   views, regions and A–Z list. */
+.places-page { padding: var(--ccs-space-8) var(--ccs-space-4) var(--ccs-space-10, 4rem); }
+
+.places-page__inner { max-width: var(--layout-page, 90rem); margin-inline: auto; }
+
+.places-page__head { display: flex; flex-direction: column; align-items: center; gap: var(--ccs-space-3); margin-block-end: var(--ccs-space-6); text-align: center; }
+
+.places-page__title { margin: 0; color: var(--ccs-text-heading, var(--ccs-navy-1100)); font-family: var(--ccs-font-heading); font-size: var(--ccs-font-size-5xl); font-weight: 400; line-height: 1.1; }
+
+.places-page__intro { max-width: 60ch; margin: 0; color: var(--ccs-text-secondary); font-size: var(--ccs-font-size-lg); text-wrap: pretty; }
+
+/* The toolbar stays in view while the page scrolls: the search, then (in the frame) the views, the regions and the map */
+.places-toolbar { position: sticky; top: 0; z-index: 5; margin: 0 calc(-1 * var(--ccs-space-4)) var(--ccs-space-4); padding: var(--ccs-space-3) var(--ccs-space-4); background: var(--ccs-white); box-shadow: 0 1px 0 var(--color-border-grey-91); }
+.places-toolbar--rule { position: static; padding-block: 0; }
+
+.places-search { max-width: 40rem; margin-inline: auto; }
+
+.places-search__label { display: block; margin-block-end: var(--ccs-space-1); font-weight: var(--ccs-font-weight-semibold); }
+
+.places-search__row { display: flex; gap: var(--ccs-space-2); }
+
+.places-search__input { min-height: 48px; font-size: var(--ccs-font-size-lg); }
+
+.places-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ccs-space-3); margin-block: var(--ccs-space-4); }
+
+.places-views { display: flex; gap: var(--ccs-space-2); }
+
+.places-views__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--ccs-space-5); border: 1px solid var(--color-border-grey-91); border-radius: 999px; color: var(--ccs-text-heading, var(--ccs-navy-1100)); font-weight: var(--ccs-font-weight-semibold); text-decoration: none; }
+
+.places-views__link:hover { border-color: var(--ccs-border-strong); }
+
+.places-views__link[aria-current="page"] { border-color: var(--ccs-surface-brand); background: var(--ccs-surface-brand); color: var(--ccs-white); }
+
+.places-views__link:focus-visible, .places-chip:focus-visible, .places-letters__link:focus-visible, .places-list__link:focus-visible { outline: 3px solid var(--ccs-focus-ring); outline-offset: 2px; }
+
+/* Regions: chips with how many places each */
+.places-regions__list { display: flex; flex-wrap: wrap; gap: var(--ccs-space-2); margin: 0 0 var(--ccs-space-6); padding: 0; list-style: none; }
+
+.places-chip { display: inline-flex; align-items: center; gap: var(--ccs-space-2); min-height: 44px; padding: 0 var(--ccs-space-4); background: var(--ccs-surface-subtle); color: var(--ccs-text-heading, var(--ccs-navy-1100)); font-weight: var(--ccs-font-weight-semibold); text-decoration: none; }
+
+.places-chip:hover { background: var(--ccs-neutral-200, #e5e5e5); }
+
+.places-chip[aria-current="true"] { background: var(--ccs-text-heading, var(--ccs-navy-1100)); color: var(--ccs-white); }
+
+.places-list__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ccs-space-2) var(--ccs-space-4); margin-block-end: var(--ccs-space-4); }
+
+.places-list__head .places-page__heading { margin: 0; }
+
+turbo-frame#places-results { display: block; }
+
+turbo-frame#places-results[aria-busy="true"] { opacity: 0.6; transition: opacity 0.15s; }
+
+.places-page__more { display: flex; justify-content: center; margin-block-start: var(--ccs-space-8); }
+
+/* A–Z: the letters across the top, the places in columns */
+.places-letters__list { display: flex; flex-wrap: wrap; gap: var(--ccs-space-1); margin: 0 0 var(--ccs-space-5); padding: 0; list-style: none; }
+
+.places-letters__link { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 var(--ccs-space-2); color: var(--ccs-text-link); font-weight: var(--ccs-font-weight-semibold); text-decoration: none; }
+
+.places-letters__link:hover { background: var(--ccs-surface-subtle); }
+
+.places-letters__link[aria-current="page"] { background: var(--ccs-surface-brand); color: var(--ccs-white); }
+
+.places-page__heading { margin: 0 0 var(--ccs-space-4); font-family: var(--ccs-font-heading); font-size: var(--ccs-font-size-3xl); font-weight: 400; }
+
+.places-list { columns: 16rem auto; column-gap: var(--ccs-space-8); margin: 0; padding: 0; list-style: none; }
+
+.places-list li { break-inside: avoid; }
+
+.places-list__link { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ccs-space-3); min-height: 44px; padding: var(--ccs-space-2) 0; border-block-end: 1px solid var(--color-border-grey-91); color: var(--ccs-text-link); text-decoration: none; }
+
+.places-list__link:hover .places-list__name { text-decoration: underline; }
+
+.places-list__name { font-weight: var(--ccs-font-weight-semibold); }
+
+@media (prefers-reduced-motion: reduce) { turbo-frame#places-results[aria-busy="true"] { transition: none; } }
+
+/* ---- A place's own page (browse_entities/place; after Google Arts & Culture's place pages, looked at 2026-11-23) ----
+   A strip of the place's own pictures (each whole, one justified row) where Google Arts & Culture has a cropped banner; the name centred
+   under it; then the collections, the ways in, "Discover this place" as the fluid mosaic, and related places. */
+.place-page { padding-block-end: var(--ccs-space-10, 4rem); }
+
+/* One row that never wraps: each picture as wide as its shape, so all share one height and the row fills the width */
+.place-page__strip { flex-wrap: nowrap; gap: 4px; overflow: hidden; background: var(--ccs-surface-subtle); }
+
+.place-page__strip::after { display: none; }
+
+.place-page__strip > .justified__item { flex: var(--a) 1 0; min-width: 0; }
+
+.place-page__strip-image { display: block; width: 100%; height: auto; aspect-ratio: var(--a); object-fit: contain; }
+
+.place-page__inner { max-width: var(--layout-page, 90rem); margin-inline: auto; padding-inline: var(--ccs-space-4); }
+
+.place-page__head { display: flex; flex-direction: column; align-items: center; gap: var(--ccs-space-3); padding-block: var(--ccs-space-8) var(--ccs-space-6); text-align: center; }
+
+.place-page__kind { margin: 0; color: var(--ccs-text-secondary); font-weight: var(--ccs-font-weight-semibold); }
+
+.place-page__title { margin: 0; color: var(--ccs-text-heading, var(--ccs-navy-1100)); font-family: var(--ccs-font-heading); font-size: var(--ccs-font-size-5xl); font-weight: 400; line-height: 1.1; text-wrap: balance; }
+
+.place-page__summary { max-width: 60ch; margin: 0; color: var(--ccs-text-secondary); font-size: var(--ccs-font-size-lg); }
+
+.place-page__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--ccs-space-3) var(--ccs-space-6); margin-block-start: var(--ccs-space-2); }
+
+.place-page__actions .arrow-link { min-height: 44px; align-items: center; font-weight: var(--ccs-font-weight-semibold); }
+
+.place-page__advisory { max-width: 60rem; margin: 0 auto var(--ccs-space-6); }
+
+.place-section { padding-block: var(--ccs-space-6); border-block-start: 1px solid var(--color-border-grey-91); }
+
+.place-section__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ccs-space-2) var(--ccs-space-4); }
+
+.place-section__heading { margin: 0 0 var(--ccs-space-4); color: var(--ccs-text-heading, var(--ccs-navy-1100)); font-family: var(--ccs-font-heading); font-size: var(--ccs-font-size-3xl); font-weight: 400; }
+
+.place-section__heading--small { font-size: var(--ccs-font-size-2xl); }
+
+.place-section__note { margin: 0; color: var(--ccs-text-secondary); }
+
+.place-section--facets { display: grid; gap: var(--ccs-space-6); grid-template-columns: minmax(0, 1fr); }
+
+@media (min-width: 900px) { .place-section--facets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.place-chips { display: flex; flex-wrap: wrap; gap: var(--ccs-space-2); margin: 0; padding: 0; list-style: none; }
+
+.place-chips .places-chip:focus-visible { outline: 3px solid var(--ccs-focus-ring); outline-offset: 2px; }
+
+/* The collections: a rail of the site's cards, each picture whole on its mount */
+.place-collections { display: flex; gap: var(--ccs-space-4); margin: 0; padding: var(--ccs-space-1) 0 var(--ccs-space-3); overflow-x: auto; scrollbar-width: thin; list-style: none; }
+
+.place-collections__item { flex: 0 0 min(80%, 16rem); display: flex; }
+
+.place-collection { position: relative; width: 100%; }
+
+.place-collection__media { display: grid; place-items: center; height: 10rem; background: var(--ccs-surface-subtle); }
+
+.place-collection__media img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+
+.place-collection .explore-card__link::after { content: ""; position: absolute; inset: 0; }
+
+.place-collection:focus-within { outline: 3px solid var(--ccs-focus-ring); outline-offset: 3px; }
+
+.place-collection .explore-card__link:focus-visible { outline: none; }
+
+/* A maker's dates, nationality and roles under the name (browse_entities/showcase) */
+.place-page__facts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ccs-space-2) var(--ccs-space-6); margin: 0; }
+
+.place-page__facts > div { display: flex; gap: var(--ccs-space-2); }
+
+.place-page__facts dt { color: var(--ccs-text-secondary); font-weight: 400; }
+
+.place-page__facts dd { margin: 0; font-weight: var(--ccs-font-weight-semibold); }
+
+.place-page__intro { max-width: 62ch; margin: 0; font-size: var(--ccs-font-size-md); line-height: 1.6; text-wrap: pretty; }
+
+/* The Browse page's timeline and map links, centred under the head */
+.places-nav--centred { justify-content: center; }
+
+/* Sections inside a Browse list page sit on the page's own width (no section padding of their own) */
+.places-page .home-section { background: none; }
+
+.places-page .home-section .ccs-section__inner { padding-inline: 0; }
+
+/* The timeline's and the map's head (explore/time, explore/places): the Browse pages' head, above their own tools */
+.places-page--head { padding-block-end: 0; }
+
+/* A tile a narrowing list hides (Explore by place's cards) */
+.mosaic-flow > .mosaic-flow__item[hidden] { display: none; }
+
+/* An entity page's values with no picture anywhere: after the mosaic, a quiet line of links (browse_entities/_facet_tiles) */
+.place-facets__plain { display: flex; flex-direction: column; gap: var(--ccs-space-2); margin-top: var(--ccs-space-5); }
+.place-facets__plain-label { margin: 0; color: var(--ccs-text-secondary); font-size: var(--ccs-font-size-sm); }
+
+/* The University's simple listing (NexusCcs::SimpleListingComponent; museumsandcollections.unimelb.edu.au/collections, measured
+   2026-11-24): four to a row, 24px apart; a 16:10 picture filling its frame, 24px, then the title, 24px semibold, underlined. The title's
+   link covers the item (the picture is part of the target); the focus ring goes round the whole item. */
+.simple-listing { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 991.98px) { .simple-listing { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) { .simple-listing { grid-template-columns: minmax(0, 1fr); } }
+.simple-listing__item { position: relative; min-width: 0; }
+.simple-listing__img { display: block; width: 100%; aspect-ratio: 16 / 10; margin: 0 0 24px; object-fit: contain; background: var(--ccs-surface-subtle); }
+.simple-listing__heading { margin: 0; font-family: var(--ccs-font-family-sans); font-size: 1.5rem; font-weight: var(--ccs-font-weight-semibold); line-height: 1.2; }
+.simple-listing__link { color: var(--ccs-text-link); text-decoration: underline; text-underline-offset: 0.12em; }
+.simple-listing__away { margin: var(--ccs-space-2) 0 0; color: var(--ccs-text-secondary); font-size: var(--ccs-font-size-sm); }
+.simple-listing__link::after { content: ""; position: absolute; inset: 0; }
+.simple-listing__item:hover .simple-listing__link { color: var(--ccs-text-link-hover); text-decoration-thickness: 2px; }
+.simple-listing__link:focus-visible { outline: none; }
+.simple-listing__link:focus-visible::after { outline: 3px solid var(--ccs-focus-ring); outline-offset: 4px; }
+
+/* Explore the collections' second group: the collections within the University of Melbourne Art Collection, under their own heading */
+.home-art-collection { margin-top: var(--ccs-space-8); }
+.home-art-collection__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ccs-space-3) var(--ccs-space-6); margin-bottom: var(--ccs-space-6); }
+.home-art-collection__heading { margin: 0; font-family: var(--ccs-font-heading); font-size: var(--ccs-font-size-2xl); font-weight: 400; }
+.home-art-collection__intro { max-width: 60ch; margin: var(--ccs-space-2) 0 0; color: var(--ccs-text-secondary); }
+.home-art-collection__link { min-height: 44px; align-items: center; }
+
+/* A fanned stack of cards (NexusCcs::StackComponent, stack_controller.js; after Google Arts & Culture's "SimpleStack", 2026-11-24). From a
+   tablet up, a fan drawn by CSS alone (no shift when the page loads): each card keeps its place along the row (--i of --n, overlapping its
+   neighbours), and its steps from the centre (data-away) set its size (100%, 86%, 78%, 72%), depth and dimness; the script only moves the
+   centre. On a phone a row of the same cards that scrolls sideways, the next card peeking past the edge. A card: a tall picture filling its
+   frame, then its title and line on white; the whole card is the link. */
+.stack-frame { container-type: inline-size; }
+.stack { display: flex; gap: var(--ccs-space-4); margin: 0; padding: 0 0 var(--ccs-space-2); overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; }
+.stack__item { flex: 0 0 min(78%, 18rem); scroll-snap-align: start; }
+
+.stack__card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--ccs-radius-md); background: var(--ccs-surface-default); box-shadow: var(--ccs-shadow-md); }
+.stack__media { aspect-ratio: 757 / 817; overflow: hidden; background: var(--ccs-surface-subtle); } /* overflow: its picture never stretches it */
+.stack__media img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.stack__body { display: flex; flex-direction: column; gap: var(--ccs-space-1); height: 7.5rem; padding: 19px var(--ccs-space-4) var(--ccs-space-4); overflow: hidden; }
+.stack__title { margin: 0; font-family: var(--ccs-font-family-sans); font-size: var(--ccs-font-size-lg); font-weight: var(--ccs-font-weight-semibold); line-height: 1.25; }
+.stack__link { color: var(--ccs-text-primary); text-decoration: none; }
+.stack__link::after { content: ""; position: absolute; inset: 0; z-index: 2; }
+.stack__item:hover .stack__link { text-decoration: underline; }
+.stack__link:focus-visible { outline: none; }
+.stack__link:focus-visible::after { outline: 3px solid var(--ccs-focus-ring); outline-offset: -3px; }
+.stack__text { margin: 0; color: var(--ccs-text-secondary); font-size: var(--ccs-font-size-sm); line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.stack__shade { position: absolute; inset: 0; z-index: 1; background: var(--ccs-text-primary); opacity: 0; pointer-events: none; transition: opacity 500ms cubic-bezier(0.19, 1, 0.22, 1); }
+
+@container (min-width: 48rem) {
+  .stack {
+    --card: min(380px, calc(100cqw / (1 + (var(--n) - 1) * 0.6)));
+    --step: min(calc(var(--card) * 0.6), calc((100cqw - var(--card)) / max(var(--n) - 1, 1)));
+    --start: calc((100cqw - var(--card) - var(--step) * (var(--n) - 1)) / 2);
+    position: relative; display: block; height: calc(var(--card) * 817 / 757 + 7.5rem); overflow: visible; padding: 0;
+  }
+  .stack__item {
+    --scale: 1; --shade: 0;
+    position: absolute; top: 0; left: 0; width: var(--card); z-index: calc(10 - var(--away-z, 0));
+    /* its place along the row, pushed outward from the centre by half the width it loses in shrinking, so a slice of every card shows
+       beside the centre one (as Google Arts & Culture's: the cards left of the centre move left, those right of it move right) */
+    transform: translateX(calc(var(--start) + var(--i) * var(--step) + var(--side, 0) * (1 - var(--scale)) * var(--card) * 0.5)) scale(var(--scale));
+    transform-origin: 50% 50%;
+    transition: transform 500ms cubic-bezier(0.19, 1, 0.22, 1); /* Google Arts & Culture's: long and gentle, settling slowly */
+  }
+  .stack__item[data-side="-1"] { --side: -1; }
+  .stack__item[data-side="1"] { --side: 1; }
+  .stack__item[data-away="1"] { --scale: 0.861; --shade: 0.1; --away-z: 1; }
+  .stack__item[data-away="2"] { --scale: 0.78; --shade: 0.2; --away-z: 2; }
+  .stack__item[data-away="3"] { --scale: 0.723; --shade: 0.3; --away-z: 3; }
+  .stack__item[data-away="4"] { --scale: 0.68; --shade: 0.35; --away-z: 4; }
+  .stack__shade { opacity: var(--shade); }
+}
+@media (prefers-reduced-motion: reduce) { .stack__item, .stack__shade { transition: none; } }
+
+/* Google's picture-only stack ("What do you want explore?"): nearly square pictures (844 by 817) with nothing under them; the card's name
+   sits on a white label in the picture's lower corner, so it reads on any picture */
+.stack--bare .stack__media { aspect-ratio: 844 / 817; }
+.stack--bare .stack__body { position: absolute; inset: auto auto var(--ccs-space-4) var(--ccs-space-4); height: auto; padding: var(--ccs-space-2) var(--ccs-space-3); border-radius: var(--ccs-radius-sm); background: var(--ccs-surface-default); }
+@container (min-width: 48rem) {
+  .stack--bare { height: calc(var(--card) * 817 / 844); }
+  /* a card right of the centre shows only its right-hand slice: its label goes in that corner, where it can be read */
+  .stack--bare .stack__item[data-side="1"] .stack__body { left: auto; right: var(--ccs-space-4); }
+}
+
+/* A home section on a band of colour (Google Arts & Culture's sections with a --section-background-color: Object types) */
+body.page-home main > .ccs-section.home-section.home-section--tinted:not(.ccs-section--hero) { background: var(--section-background-color); }
+
+/* Browse by category (categories/index) on the home page's sections: full-width sections whose backgrounds take turns, white and grey,
+   and those with a band of colour (CategoriesHelper::CATEGORY_LAYOUTS) on it */
+body.page-categories main.categories-page > .ccs-section.home-section { background: var(--ccs-surface-default); }
+body.page-categories main.categories-page > .ccs-section.home-section:nth-of-type(even) { background: var(--ccs-surface-subtle); }
+body.page-categories main.categories-page > .ccs-section.home-section.home-section--tinted { background: var(--section-background-color); }
+
+/* The Browse page's last section, the ways in that are not lists of values (browse/index): plain cards, two to four to a row, each one a
+   link with its line */
+.browse-more__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--ccs-space-4); margin: 0; padding: 0; list-style: none; }
+.browse-more__item { position: relative; padding: var(--ccs-space-5); border: 1px solid var(--ccs-border-default); border-radius: var(--ccs-radius-md); background: var(--ccs-surface-default); }
+.browse-more__item:hover { border-color: var(--ccs-border-strong); }
+.browse-more__title { margin: 0 0 var(--ccs-space-2); font-family: var(--ccs-font-family-sans); font-size: var(--ccs-font-size-lg); font-weight: var(--ccs-font-weight-semibold); }
+.browse-more__link { color: var(--ccs-text-link); }
+.browse-more__link::after { content: ""; position: absolute; inset: 0; }
+.browse-more__link:focus-visible { outline: none; }
+.browse-more__link:focus-visible::after { outline: 3px solid var(--ccs-focus-ring); outline-offset: 2px; border-radius: var(--ccs-radius-md); }
+.browse-more__text { margin: 0; color: var(--ccs-text-secondary); }

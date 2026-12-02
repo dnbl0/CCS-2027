@@ -1,7 +1,7 @@
 require "test_helper"
 require_relative "../support/discovery_records"
 
-# Explore by colour (/explore/colours), the Colour filter and the record page's "Looks similar" (docs/colour-and-clean-up.md).
+# Explore by colour (/browse/colours), the Colour filter and the record page's "Looks similar" (docs/colour-and-clean-up.md).
 # Solr is stood in for, so these run in the CI job that has no core.
 class ColoursTest < ActionDispatch::IntegrationTest
   include DiscoveryRecords
@@ -14,29 +14,76 @@ class ColoursTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the colour page lists each colour by name, with no count, linking to the results filtered by it" do
-    with_seeded_menu_cache { with_canned_search(colour_counts("blue" => 12, "red" => 1_234, "white" => 3)) { get "/explore/colours" } }
+  def colour_page(counts, records: [])
+    lambda do |params|
+      response = canned_response(params[:rows].to_i.zero? ? [] : records, total: counts.values.sum)
+      response["facet_counts"]["facet_fields"]["colour_ssim"] = counts.flat_map { |name, count| [ name, count ] }
+      response
+    end
+  end
+
+  test "the colour page: a strip of the colours, each named, in the palette's order; each colour's card opens its wall" do
+    with_seeded_menu_cache { with_canned_search(colour_counts("blue" => 12, "red" => 1_234, "white" => 3)) { get "/browse/colours?view=spectrum" } }
 
     assert_response :success
-    assert_select "title", /Explore by colour/
-    assert_select "h1", "Explore by colour"
-    assert_select "ul.colours__list > li", 3
-    assert_select "ul.colours__list li:first-child a.colours__link[href=?]", "/catalog?f%5Bcolour_ssim%5D%5B%5D=red" do
-      assert_select ".colours__swatch.colours__swatch--red[aria-hidden=true]"
-      assert_select ".colours__name", "Red"
-      assert_select ".colours__count", count: 0 # the colour's name only, no count
+    assert_select "title", /\ASpectrum — Colours — /
+    assert_select "h1", "Colours" # the one Browse template; the spectrum is its third view
+    assert_select "nav.places-views a.places-views__link[aria-current=page][href$='view=spectrum']", "Spectrum"
+    assert_select "turbo-frame#colour-explorer[data-turbo-action=advance] nav.explore-strip[aria-label=Colours]" do
+      labels = css_select("a.explore-strip__swatch").map { |swatch| swatch["aria-label"] }
+      assert_equal %w[Red Blue White], labels # names only: the site shows no counts
+      assert_select "a.explore-strip__swatch.colours__swatch--red[href=?][title=?]", "/browse/colours?colour=red", "Red"
+      assert_select "a[aria-current]", 0, "no colour chosen yet"
     end
-    assert_equal %w[Red Blue White], css_select(".colours__name").map { |name| name.text.strip }
+    assert_select "h2#colours-heading", "Colours"
+    # a card for each colour, in the strip's order, its name the link to its wall and its number of records under it; the canned Solr
+    # has no pictures, so the cards show the colour itself
+    assert_equal %w[Red Blue White], css_select("ul.colour-cards li.colour-card h3 a.colour-card__link").map { |link| link.text.squish }
+    assert_select "li.colour-card:first-child a.colour-card__link[href='/browse/colours?colour=red']"
+    assert_select ".colour-card__count", 0
+    assert_select "li.colour-card:first-child .colour-card__pictures.colours__swatch--red[aria-hidden=true]"
+  end
+
+  test "a chosen colour: its swatch marked, then its records as a wall of squares, those mostly that colour first, and a way to all of them" do
+    records = [ open_record("emu-b", colour_ssim: %w[white teal]), open_record("emu-a", colour_ssim: %w[teal white], colour_palette_ssm: %w[#0497d1 #ffffff]),
+                sensitive_record("emu-s", colour_ssim: %w[teal]) ]
+    with_seeded_menu_cache { with_canned_search(colour_page({ "teal" => 43, "red" => 5 }, records: records)) { get "/browse/colours?colour=teal" } }
+
+    assert_response :success
+    assert_select "title", /\ATeal — Spectrum — Colours — /
+    assert_select "a.explore-strip__swatch[aria-current=page]", 1
+    assert_select "a.explore-strip__swatch.colours__swatch--teal[aria-current=page]"
+    assert_select "section.picture-wall[aria-labelledby=picture-wall-heading]" do
+      assert_select "h2#picture-wall-heading", "Teal"
+      # the colour before and after it in the strip, staying on this page
+      assert_select "a.picture-wall__step[aria-label='Previous colour: Red'][href='/browse/colours?colour=red']:not([data-turbo-frame])", text: "← Red"
+      assert_select "a.picture-wall__step[aria-label^='Next']", 0 # teal is last here (the spectrum's order)
+      # while a picture loads, its frame shows the picture's own main colour
+      assert_select "a.picture-wall__link[href='/catalog/emu-a'][style='--tint: #0497d1']"
+      assert_select ".picture-wall__count", 0
+      assert_select ".picture-wall__links a[data-turbo-frame=_top][href=?]", "/catalog?f%5Bcolour_ssim%5D%5B%5D=teal", text: "See them all in the search"
+      assert_equal %w[/catalog/emu-a /catalog/emu-b], css_select("a.picture-wall__link").map { |link| link["href"] }, "mostly teal first; no sensitive record"
+      assert_select "a.picture-wall__link[data-turbo-frame=_top] img[alt='']", 2
+      assert_select "a.picture-wall__link .picture-wall__title", "Title of emu-a"
+      assert_select "span.picture-wall__band.colours__swatch--teal[aria-hidden=true]"
+    end
+  end
+
+  test "a colour the index does not have is no choice: the page as it is before a colour is chosen" do
+    with_seeded_menu_cache { with_canned_search(colour_counts("red" => 5)) { get "/browse/colours?colour=mauve" } }
+    assert_response :success
+    assert_select "section.picture-wall", 0
+    assert_select "h2#colours-heading", "Colours"
   end
 
   test "with no colours yet, or Solr down, the page says so" do
-    with_seeded_menu_cache { with_canned_search(colour_counts({})) { get "/explore/colours" } }
+    with_seeded_menu_cache { with_canned_search(colour_counts({})) { get "/browse/colours?view=spectrum" } }
     assert_select ".colours__empty", "No colours are available yet."
 
     # Solr down, whether or not a core is running (CI's system job has one)
-    with_seeded_menu_cache { with_canned_search(->(_params) { raise Blacklight::Exceptions::ECONNREFUSED, "down" }) { get "/explore/colours" } }
+    with_seeded_menu_cache { with_canned_search(->(_params) { raise Blacklight::Exceptions::ECONNREFUSED, "down" }) { get "/browse/colours?view=spectrum" } }
     assert_response :service_unavailable
-    assert_select ".colours__empty", /cannot be shown just now/
+    assert_select ".unavailable-note", "The colours cannot be shown right now. Please try again in a few minutes." # the one sentence
   end
 
   test "the Colour filter sits under Digital Asset Format Type, names its values, and is not on the Advanced search form" do

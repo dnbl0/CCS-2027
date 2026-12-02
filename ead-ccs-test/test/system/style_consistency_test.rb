@@ -41,10 +41,12 @@ class StyleConsistencyTest < ApplicationSystemTestCase
     end
   end
 
-  test "the cookie notice is a white strip in the body font" do
+  # The redesign's cookie notice (25 Nov 2026): a slim navy bar fixed to the foot of the window, in the body font
+  test "the cookie notice is a slim navy bar at the foot of the window, in the body font" do
     visit "/help"
 
-    assert_equal "rgb(255, 255, 255)", page.evaluate_script("getComputedStyle(document.querySelector('.cookie-notice')).backgroundColor")
+    assert_equal "rgb(0, 15, 70)", page.evaluate_script("getComputedStyle(document.querySelector('.cookie-notice')).backgroundColor")
+    assert_equal "fixed", page.evaluate_script("getComputedStyle(document.querySelector('.cookie-notice')).position")
     assert_includes page.evaluate_script("getComputedStyle(document.querySelector('.cookie-notice')).fontFamily"), "Source Sans 3"
   end
 

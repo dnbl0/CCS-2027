@@ -3,7 +3,7 @@ require "test_helper"
 # What every page of the site shares (the design consistency pass): the saved-records link is in the page once, a page's
 # <title> starts with its h1 (in sentence case), and the Advanced search page has the same hero as the others.
 class PageConsistencyTest < ActionDispatch::IntegrationTest
-  PAGES = %w[/ /browse /browse/makers /discover /help /about /accessibility /privacy /selection /bookmarks /my_data /lists/new /catalog/advanced].freeze
+  PAGES = %w[/ /browse /browse/makers /discover /help /about /accessibility /privacy /selection /bookmarks /my-data /lists/new /catalog/advanced].freeze
   # Pages with an h1 of their own that is the start of the <title> (the home page and /discover have a longer h1 or title)
   TITLED = { "/help" => "Help and support", "/about" => "About Collections Navigator", "/browse" => "Browse the collections", "/catalog/advanced" => "Advanced search",
              "/selection" => "Selected records" }.freeze
@@ -30,7 +30,10 @@ class PageConsistencyTest < ActionDispatch::IntegrationTest
 
       assert_response :success, path
       assert_select "h1", text: h1
-      assert_select "title", text: /\A#{Regexp.escape(h1)}\b/, message: "#{path}: the <title> starts with the h1"
+      # the title pattern (PageTitlesTest) names the site after the page, so an h1 ending in the site's name is not repeated:
+      # "About Collections Navigator" is "About — Collections Navigator — University of Melbourne"
+      start = h1.delete_suffix(" Collections Navigator")
+      assert_select "title", text: /\A#{Regexp.escape(start)}\b/, message: "#{path}: the <title> starts with the h1"
     end
   end
 
@@ -40,6 +43,6 @@ class PageConsistencyTest < ActionDispatch::IntegrationTest
 
     assert_select ".page-banner h1", text: "Advanced search"
     assert_select ".page-banner .page-banner__desc", text: /./
-    assert_select "nav.breadcrumb-bar li, .breadcrumb-bar li", text: "Advanced search"
+    assert_select "nav.page-breadcrumbs li", text: "Advanced search"
   end
 end

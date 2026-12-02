@@ -26,53 +26,116 @@ class ExplorePagesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the timeline is a list of periods that open the search with the year range, with decades and eras" do
-    visit("/explore/time") { seed("timeline/all", timeline) }
+  test "the timeline: a strip of the centuries, each the same width and named, the periods as tiles opening their own pages, the eras folded" do
+    visit("/browse/time?view=timeline") { seed("timeline/all", timeline) }
 
     assert_response :success
-    assert_select "h1", "Explore by time"
-    assert_select "ol.timeline li", 2
-    assert_select "a.timeline__link[href*='range%5Bdate_start_isi%5D%5Bbegin%5D=1900'][href*='range%5Bdate_start_isi%5D%5Bend%5D=1999']", text: "1900–1999" # a name, no count
-    assert_select "a.timeline__link[href*='range%5Bdate_start_isi%5D%5Bend%5D=-3001']", text: /Before 3000 BCE/
-    assert_select "a.timeline__link img[alt='']", 1
-    assert_select "a.timeline__zoom[href='/explore/time?century=1900']", text: /Decades of 1900–1999/
-    assert_select ".explore-chips a[href*='f%5Bdate_era_ssim%5D%5B%5D=20th+century']", text: /20th century/
+    assert_select "title", /\ATimeline — Time — /
+    assert_select "h1", "Time" # the one Browse template: its title, then the views as tabs, the timeline the third
+    assert_select "nav.places-views a.places-views__link", count: 3
+    assert_select "nav.places-views a.places-views__link[aria-current=page][href$='view=timeline']", "Timeline"
+    assert_select "nav.places-views a.places-views__link[href='/browse/time']", "All"
+    assert_select "turbo-frame#time-explorer[target=_top][data-turbo-action=advance] nav.explore-strip--time[aria-label=Centuries]" do
+      items = css_select("a.explore-strip__period")
+      assert_equal [ "Earlier (Before 3000 BCE)", "1900s (1900–1999)" ], items.map { |item| item["aria-label"] }
+      assert_equal %w[Earlier 1900s], items.map { |item| item.text.squish }, "the name shown is the start of the name read out"
+      # a century swaps in place (the link names the frame); the earliest period, not a century, opens its records
+      assert_select "a.explore-strip__period[href='/browse/time?century=1900'][data-turbo-frame=time-explorer]"
+      assert_select "a.explore-strip__period[href*='range%5Bdate_start_isi%5D%5Bend%5D=-3001']:not([data-turbo-frame])"
+      assert_select "a[aria-current]", 0, "no century chosen yet"
+      assert_select ".explore-strip__bar", 0 # no bars: they showed how many records (the site shows no counts)
+    end
+    assert_select ".explore-strip__note", "Choose a century to see its records."
+    # the periods, earliest first: a century from 1000 opens its own page (its decades are there), an earlier one its records in the search
+    assert_select ".time-explorer__periods a[href='/browse/periods/1900-1999']", text: /\A1900–1999/
+    assert_select ".time-explorer__periods a[href*='range%5Bdate_start_isi%5D%5Bend%5D=-3001']", text: /\ABefore 3000 BCE/
+    assert_select ".time-explorer__periods .mosaic-flow img[alt='']", 1 # the period with a picture is a tile; the other is a link after
+    assert_select ".time-explorer__periods", text: /\d records?/, count: 0 # no counts
+    assert_select "details.time-explorer__eras summary", "Eras as catalogued"
+    assert_select "details.time-explorer__eras a[href*='f%5Bdate_era_ssim%5D%5B%5D=20th+century']", text: /20th century/
   end
 
-  test "a century's decades, with the way back; a century that is not one shows every century" do
-    visit("/explore/time?century=1900") { seed("timeline/1900", timeline(century: 1900)) }
+  test "a chosen century: marked in the strip, its records as a wall of squares, its decades, and the way back; a century not in the strip is no choice" do
+    wall = [ PictureWall::Record.new(id: "emu-1", title: "A print", src: "https://example.org/1.jpg", tint: "#97b2be") ]
+    visit("/browse/time?century=1900") do
+      seed("timeline/all", timeline)
+      seed("timeline/1900", timeline(century: 1900))
+      Rails.cache.write(SuppressedRecord.cache_key("picture_wall/v2/time/1900"), wall.map { |record| record.to_h.transform_keys(&:to_s) }, expires_in: 1.hour)
+    end
+    assert_select "title", /\A1900–1999 — Timeline — Time — /
+    assert_select "h1", "Time"
+    assert_select "a.explore-strip__period[aria-current=page][data-explore-strip-target=chosen]", "1900s"
+    assert_select "section.picture-wall" do
+      assert_select "h2#picture-wall-heading", "1900–1999"
+      assert_select ".picture-wall__count", 0
+      assert_select ".picture-wall__links a[href='/browse/periods/1900-1999']", "See them all in the search"
+      assert_select "a.picture-wall__link[href='/catalog/emu-1'] .picture-wall__title", "A print"
+    end
     assert_select "h2", "Decades of 1900–1999"
-    assert_select "a[href='/explore/time']", text: "All centuries"
-    assert_select "a.timeline__zoom", 0
+    assert_select ".time-explorer__periods a[href='/browse/periods/1920-1929']", text: /\A1920–1929/
+    assert_select "a[href$='view=timeline'][data-turbo-frame=time-explorer]", text: "All centuries"
+    assert_select "details.time-explorer__eras", 0
 
-    visit("/explore/time?century=1950") { seed("timeline/all", timeline) }
+    visit("/browse/time?century=1950") { seed("timeline/all", timeline) }
+    assert_select "h2", "Centuries"
+    visit("/browse/time?century=1200") { seed("timeline/all", timeline) }
+    assert_select "section.picture-wall", 0
     assert_select "h2", "Centuries"
   end
 
-  test "the places page: an opt-in map with the same places in lists of regions and countries" do
-    marker = P::Marker.new(path: "Oceania|Australia|Victoria|Melbourne", lat: -37.81, lon: 144.96, count: 10)
-    country = P::Node.new(path: "Oceania|Australia", count: 12, children: [ marker ])
-    result = P::Result.new(markers: [ marker ], regions: [ P::Node.new(path: "Oceania", count: 12, children: [ country ]) ], plain_regions: [], top_places: [])
-    visit("/explore/places") { seed("places", result) }
+  test "the places page: picture cards beside an opt-in map, region chips, a name box, and every place in lists" do
+    melbourne = P::Marker.new(path: "Oceania|Australia|Victoria|Melbourne", lat: -37.81, lon: 144.96, count: 10)
+    paris = P::Marker.new(path: "Europe|France|Île-de-France|Paris", lat: 48.85, lon: 2.35, count: 4)
+    country = P::Node.new(path: "Oceania|Australia", count: 12, children: [ melbourne ])
+    english = P::Node.new(path: "English", count: 3, children: []) # not a region: a stray value of the hierarchy, offered as no chip
+    result = P::Result.new(markers: [ melbourne, paris ], regions: [ P::Node.new(path: "Oceania", count: 12, children: [ country ]), english ], plain_regions: [], top_places: [])
+    cards = [ { "label" => "Melbourne", "count" => 8, "total" => 9, "image" => { "id" => "r1", "title" => "A tram", "path" => "https://unimelbourne.widen.net/content/a/jpeg/a.jpeg?w=1000&u=x", "width" => 800, "height" => 600 } } ]
+    visit("/browse/places?view=map") do
+      seed("places", result)
+      Rails.cache.write(SuppressedRecord.cache_key("browse_cards/v4/places/map/v1"), cards, expires_in: 1.day)
+    end
 
     assert_response :success
-    assert_select "button[aria-expanded='false'][aria-controls='place-map']", "Show the map"
-    assert_select "#place-map[hidden]"
-    assert_select "[data-place-map-attribution-value*='openstreetmap.org/copyright']"
-    assert_select "[data-place-map-tiles-value='https://tile.openstreetmap.org/{z}/{x}/{y}.png']"
-    assert_select ".explore-map__credit a[href='https://www.openstreetmap.org/copyright']"
-    assert_select "h3 a[href*='f%5Bplace_hierarchy_ssim%5D%5B%5D=Oceania']", "Oceania"
-    assert_select "a.browse__link[href*='Oceania%7CAustralia']", text: "Australia"
-    assert_select "details summary", "Places in Australia" # no count
-    assert_select "details a[href*='Oceania%7CAustralia%7CVictoria%7CMelbourne']", text: /Melbourne/
+    assert_select "h1", "Places"
+    assert_select "nav.places-views a.places-views__link[aria-current=page][href$='view=map']", "Map"
+    assert_select ".place-explorer__chip", 2 # Everywhere and Oceania
+    assert_select ".place-explorer__chip[aria-pressed='true']", "Everywhere"
+    assert_select ".place-explorer__chip[data-region='English']", 0
+    assert_select "input[type='search']#place-explorer-find"
+    # the card: its own page and where it is (no number of records)
+    assert_select "li[data-key='0'] .place-tile" do
+      assert_select "h3 a.place-tile__link[href^='/browse/places/']", "Melbourne"
+      assert_select ".place-tile__where", "Victoria, Australia"
+      assert_select ".place-tile__count", 0
+      assert_select ".place-tile__media img[alt=''][src*='w=600']"
+    end
+    assert_select "svg.place-explorer__dots[aria-hidden='true']" # the map's preview, drawn from the page's own data
+    assert_select "button.place-explorer__switch", "Show map"
+    assert_select ".place-explorer__status[role='status']", "Places with pictures" # no count
+    # the map: nothing asked of the tile server until the visitor presses Show the map
+    assert_select ".place-explorer__consent button", "Show the map"
+    assert_select ".place-explorer__stage[hidden] #place-map"
+    assert_select "[data-place-explorer-attribution-value*='openstreetmap.org/copyright']"
+    assert_select "[data-place-explorer-tiles-value='https://tile.openstreetmap.org/{z}/{x}/{y}.png']"
+    markers = JSON.parse(css_select("[data-place-explorer-markers-value]").first["data-place-explorer-markers-value"])
+    assert_equal [ "Melbourne", "Paris" ], markers.map { |marker| marker["label"] }
+    assert_equal [ true, false ], markers.map { |marker| marker["card"] }
+    assert_equal [ "Oceania", "Europe" ], markers.map { |marker| marker["region"] }
+    assert_match %r{\A/browse/places/}, markers.first["href"]
+    assert_includes markers.last["href"], "place_hierarchy_ssim"
     assert_no_match(/tile\.openstreetmap\.org[^"]*"\s*(src|href)=/, response.body)
     assert_select "link[href*='leaflet']"
+    # every region, country and place, as lists (the same job without the map)
+    assert_select "details.place-explorer__all summary", "Every place, by region and country"
+    assert_select "h3 a[href*='f%5Bplace_hierarchy_ssim%5D%5B%5D=Oceania']", "Oceania"
+    assert_select "a.browse__link[href*='Oceania%7CAustralia']", text: "Australia" # no count
+    assert_select "details details summary", "Places in Australia"
   end
 
   test "before any place is located: no map, the regions and the commonest places" do
     result = P::Result.new(markers: [], regions: [], plain_regions: [ P::Entry.new("region_ssim", "Oceania", 5) ],
                            top_places: [ P::Entry.new("production_place_ssim", "Melbourne", 3) ])
-    visit("/explore/places") { seed("places", result) }
+    visit("/browse/places?view=map") { seed("places", result) }
 
     assert_select "button", text: "Show the map", count: 0
     assert_select "link[href*='leaflet']", 0
@@ -83,9 +146,9 @@ class ExplorePagesTest < ActionDispatch::IntegrationTest
   test "Solr down and nothing kept: a plain 503 with a way to the search" do
     with_seeded_menu_cache do
       with_solr_down do
-        get "/explore/time"
+        get "/browse/time", params: { view: "timeline" }
         assert_response :service_unavailable
-        get "/explore/places"
+        get "/browse/places", params: { view: "map" }
         assert_response :service_unavailable
       end
     end

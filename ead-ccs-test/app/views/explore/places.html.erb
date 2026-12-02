@@ -1,54 +1,125 @@
-<%# Explore by place (Explore::Places). The map is opt-in: nothing is asked of the tile server until the visitor presses Show the map.
-    The lists of regions, countries and places beside it do the same job without the map. %>
-<% content_for :body_class, "page-browse page-explore" %>
-<% content_for :title, "#{t('explore_pages.places.title')} — Collections Navigator — University of Melbourne" %>
+<%# Places' third view, the map (?view=map), inside the one Browse template (browse/_template; Explore::Places, Explore::PlaceCards;
+    after Airbnb's search with a map, 2026-11): the places as picture cards beside a map whose pins carry each place's number of records (place_explorer_controller.js). Region chips and a name box narrow both; once the
+    map is shown the list follows it. The map is opt-in: nothing is asked of the tile server until the visitor presses Show the map (the
+    choice is then remembered in their browser). Under the cards, every region, country and place as lists, which do the same job without
+    the map or without JavaScript. %>
 <% content_for :head, stylesheet_link_tag("vendor/leaflet", media: "all") if @places&.map? %>
-<%= render NexusCcs::PageBreadcrumbsComponent.new(trail: [ [ "Browse", browse_path ], [ t("explore_pages.places.title"), nil ] ]) %>
-<%= render NexusCcs::PageBannerComponent.new(title: t("explore_pages.places.title"), description: t("explore_pages.places.intro")) %>
-<main class="browse explore" id="main-content">
-  <div class="browse__inner">
+<% hub = BrowseHubs.find("places") %>
+<%= render layout: "browse/template", locals: { hub: hub, title: "#{t('browse.hub.explorers.map')} — #{hub.title}" } do %>
+  <div class="places-nav"><%= render "browse/views", hub: hub, view: :explorer %></div>
+  <div class="place-explorer-wrap">
     <% if @places.nil? %>
-      <p class="browse__unavailable"><%= t("explore_pages.unavailable_html", link: link_to(t("explore_pages.search_all"), search_action_path(any_assets: "1", search_field: "all_fields"))) %></p>
+      <%= unavailable_note(search: search_action_path(any_assets: "1", search_field: "all_fields")) %>
     <% elsif @places.map? %>
-      <div class="explore-places">
-        <section class="explore-places__map" aria-labelledby="map-heading" data-controller="place-map"
-                 data-place-map-markers-value="<%= @places.markers.map { |marker| { label: marker.label, lat: marker.lat, lon: marker.lon, count: marker.count, href: search_action_path(marker.search_query) } }.to_json %>"
-                 data-place-map-tiles-value="<%= Explore::MapTiles.url %>"
-                 data-place-map-attribution-value="<%= String.new(sanitize(Explore::MapTiles.attribution, tags: %w[a], attributes: %w[href])) %>"
-                 data-place-map-show-label-value="<%= t('explore_pages.places.show_map') %>" data-place-map-hide-label-value="<%= t('explore_pages.places.hide_map') %>">
-          <h2 class="browse__heading" id="map-heading"><%= t("explore_pages.places.map") %></h2>
-          <p id="map-note"><%= t("explore_pages.places.map_note", count: number_with_delimiter(@places.markers.size)) %></p>
-          <button type="button" class="btn btn-primary explore-map__toggle" aria-expanded="false" aria-controls="place-map"
-                  data-place-map-target="button" data-action="place-map#toggle"><%= t("explore_pages.places.show_map") %></button>
-          <div class="explore-map" id="place-map" role="region" aria-label="<%= t('explore_pages.places.map_label') %>" aria-describedby="map-note" hidden data-place-map-target="map"></div>
-          <p class="explore-map__credit"><%= t("explore_pages.places.credit") %> <%= sanitize(Explore::MapTiles.attribution, tags: %w[a], attributes: %w[href]) %></p>
-        </section>
+      <% words = t("explore_pages.places.explorer") %>
+      <% continents = Geo::Hierarchy::CONTINENTS.values.uniq %>
+      <div class="place-explorer" data-controller="place-explorer"
+           data-place-explorer-markers-value="<%= place_explorer_markers(@places, @cards).to_json %>"
+           data-place-explorer-tiles-value="<%= Explore::MapTiles.url %>"
+           data-place-explorer-attribution-value="<%= String.new(sanitize(Explore::MapTiles.attribution, tags: %w[a], attributes: %w[href])) %>"
+           data-place-explorer-words-value="<%= words.slice(:shown_one, :shown_other, :in_view, :in_region, :matching, :explore, :see_records, :group, :more, :show_more, :switch_map, :switch_list).to_json %>">
+        <%# The head (the template has the title): the regions as chips and the name box (Airbnb's search bar and categories) %>
+        <div class="place-explorer__head">
+          <div class="place-explorer__tools" data-js-only>
+            <div class="place-explorer__chips" role="group" aria-label="<%= words[:regions] %>">
+              <button type="button" class="place-explorer__chip" aria-pressed="true" data-place-explorer-target="chip" data-region="" data-action="place-explorer#choose"><%= words[:everywhere] %></button>
+              <% @places.regions.select { |region| continents.include?(region.label) }.each do |region| %>
+                <button type="button" class="place-explorer__chip" aria-pressed="false" data-place-explorer-target="chip" data-region="<%= region.label %>" data-action="place-explorer#choose"><%= region.label %></button>
+              <% end %>
+            </div>
+            <div class="place-explorer__find">
+              <label for="place-explorer-find" class="visually-hidden"><%= words[:find] %></label>
+              <svg class="place-explorer__find-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+              <input type="search" id="place-explorer-find" class="place-explorer__input" autocomplete="off" placeholder="<%= words[:find] %>"
+                     data-place-explorer-target="query" data-action="input->place-explorer#find">
+            </div>
+          </div>
+        </div>
 
-        <section class="explore-places__lists" aria-labelledby="regions-heading">
-          <h2 class="browse__heading" id="regions-heading"><%= t("explore_pages.places.lists") %></h2>
-          <% @places.regions.each do |region| %>
-            <h3 class="explore-places__region">
-              <%= link_to search_action_path(region.search_query) do %><%= region.label %><% end %>
+        <div class="place-explorer__split">
+          <%# The map: on a wide screen it stays in view on the right; on a phone the list comes first and the floating button swaps the two %>
+          <section class="place-explorer__map" aria-labelledby="map-heading" data-js-only>
+            <h2 class="visually-hidden" id="map-heading"><%= t("explore_pages.places.map") %></h2>
+            <div class="place-explorer__consent" data-place-explorer-target="consent">
+              <%# A preview drawn from the site's own data (each place a dot where it is): nothing is asked of the tile server for it %>
+              <svg class="place-explorer__dots" viewBox="0 10 360 140" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" data-place-explorer-target="dots"></svg>
+              <div class="place-explorer__consent-card">
+              <p class="place-explorer__consent-heading"><%= t("explore_pages.places.explorer.consent_heading") %></p>
+              <p class="place-explorer__consent-note"><%= words[:consent_note] %></p>
+              <button type="button" class="btn btn-primary" data-place-explorer-target="showButton" data-action="place-explorer#show"><%= t("explore_pages.places.show_map") %></button>
+              </div>
+            </div>
+            <div class="place-explorer__stage" hidden data-place-explorer-target="stage">
+              <div class="place-explorer__frame">
+                <div class="explore-map place-explorer__canvas" id="place-map" role="region" aria-label="<%= t('explore_pages.places.map_label') %>" data-place-explorer-target="map"></div>
+                <label class="place-explorer__follow">
+                  <input type="checkbox" class="form-check-input" checked data-place-explorer-target="follow" data-action="change->place-explorer#refresh">
+                  <span><%= words[:follow] %></span>
+                </label>
+                <button type="button" class="place-explorer__close" data-action="place-explorer#hide"><%= t("explore_pages.places.hide_map") %></button>
+              </div>
+              <div class="place-explorer__foot">
+                <p class="explore-map__credit"><%= t("explore_pages.places.credit") %> <%= sanitize(Explore::MapTiles.attribution, tags: %w[a], attributes: %w[href]) %></p>
+              </div>
+            </div>
+          </section>
 
-            </h3>
-            <ul class="explore-places__countries">
-              <% region.children.each do |country| %>
-                <li>
-                  <%= link_to search_action_path(country.search_query), class: "browse__link" do %>
-                    <span class="browse__label"><%= country.label %></span>
-
-                  <% end %>
-                  <% if country.children.any? %>
-                    <details class="explore-places__places">
-                      <summary><%= t("explore_pages.places.places_in", country: country.label) %></summary>
-                      <%= render "explore/entries", entries: country.children %>
-                    </details>
-                  <% end %>
+          <section class="place-explorer__list" aria-labelledby="list-heading">
+            <h2 class="visually-hidden" id="list-heading"><%= words[:list] %></h2>
+            <p class="place-explorer__status" role="status" data-place-explorer-target="status"><%= t("explore_pages.places.explorer.shown") %></p>
+            <%# The cards, as Airbnb's: one shape for every picture (square), the picture whole on its pale mount, the name and its lines under it %>
+            <ul class="place-grid" data-place-explorer-target="list" aria-labelledby="list-heading">
+              <% @cards.each do |card| %>
+                <% image = NexusCcs::ExploreCardComponent.image?(card, remote: true) ? card.image : nil %>
+                <li class="place-grid__item" data-key="<%= card.key %>" data-place-explorer-target="card"
+                    data-action="mouseenter->place-explorer#mark mouseleave->place-explorer#unmark focusin->place-explorer#mark focusout->place-explorer#unmark">
+                  <article class="place-tile">
+                    <div class="place-tile__media">
+                      <% if image %><%= image_tag DamImage.sized(AssetVersion.url(image.path), 600), alt: "", loading: "lazy", decoding: "async", width: image.width, height: image.height %><% end %>
+                    </div>
+                    <h3 class="place-tile__name"><%= link_to card.label, card.path, class: "place-tile__link" %></h3>
+                    <% if card.where %><p class="place-tile__where"><%= card.where %></p><% end %>
+                  </article>
                 </li>
               <% end %>
             </ul>
-          <% end %>
-        </section>
+            <button type="button" class="place-explorer__show-more" hidden data-place-explorer-target="moreButton" data-action="place-explorer#showMore"></button>
+            <p class="place-explorer__empty" hidden data-place-explorer-target="empty"><%= words[:empty] %></p>
+            <%# The places in view that have no card (no picture to show): their names, most records first %>
+            <div class="place-explorer__more" hidden data-place-explorer-target="more">
+              <h3 class="place-explorer__more-heading" data-place-explorer-target="moreHeading"></h3>
+              <ul class="place-explorer__more-list" data-place-explorer-target="moreList"></ul>
+            </div>
+
+            <p class="place-explorer__az"><%= link_to t("explore_pages.places.all_places"), explore_places_path(view: "az"), class: "arrow-link arrow-link--icon" %></p>
+            <details class="place-explorer__all">
+              <summary><%= t("explore_pages.places.explorer.all") %></summary>
+              <% @places.regions.each do |region| %>
+                <h3 class="explore-places__region">
+                  <%= link_to search_action_path(region.search_query) do %><%= region.label %><% end %>
+                </h3>
+                <ul class="explore-places__countries">
+                  <% region.children.each do |country| %>
+                    <li>
+                      <%= link_to search_action_path(country.search_query), class: "browse__link" do %>
+                        <span class="browse__label"><%= country.label %></span>
+                      <% end %>
+                      <% if country.children.any? %>
+                        <details class="explore-places__places">
+                          <summary><%= t("explore_pages.places.places_in", country: country.label) %></summary>
+                          <%= render "explore/entries", entries: country.children %>
+                        </details>
+                      <% end %>
+                    </li>
+                  <% end %>
+                </ul>
+              <% end %>
+            </details>
+          </section>
+          <%# On a phone: the list or the map, swapped by a floating button (Airbnb's "Map" button), inside the split so it floats over
+              the list only, never over the regions and the name box above it %>
+          <button type="button" class="place-explorer__switch" data-js-only data-place-explorer-target="switch" data-action="place-explorer#switch"><%= words[:switch_map] %></button>
+        </div>
       </div>
     <% else %>
       <p class="explore__hint"><%= t("explore_pages.places.pending") %></p>
@@ -61,8 +132,7 @@
       <section class="explore__section" aria-labelledby="places-heading">
         <h2 class="browse__heading" id="places-heading"><%= t("explore_pages.places.top_places") %></h2>
         <%= render "explore/entries", entries: @places.top_places %>
-        <p><%= link_to t("explore_pages.places.all_places"), browse_hub_path("places") %></p>
       </section>
     <% end %>
   </div>
-</main>
+<% end %>

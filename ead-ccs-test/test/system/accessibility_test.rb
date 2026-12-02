@@ -26,7 +26,7 @@ class AccessibilityTest < ApplicationSystemTestCase
     assert_accessible tags: AXE_TAGS + WCAG22_TAGS
 
     visit story_path("csirac-collection")
-    assert_selector ".story-page__source"
+    assert_selector ".story__source"
     assert_accessible tags: AXE_TAGS + WCAG22_TAGS
   end
 

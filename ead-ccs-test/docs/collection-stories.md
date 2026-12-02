@@ -4,9 +4,9 @@ A record page shows a **Stories from the collection** section when one of the Un
 article about that object. The Grainger Museum's "From the collection" series (https://grainger.unimelb.edu.au/from-the-collection)
 is the first source. The University has approved linking to these articles.
 
-Collection stories are also listed on the site's **Stories** page (`/stories`) beside the stories written for this site
+Collection stories are also listed on the site's **Stories** page (`/browse/stories`) beside the stories written for this site
 (`content/stories/`, see [categories-themes-stories.md](categories-themes-stories.md)), and each one **opens on this site**, at
-`/stories/<slug>`, not on the website that first published it (the owner's request, 27 Nov 2026; decision 17 in
+`/browse/stories/<slug>`, not on the website that first published it (the owner's request, 27 Nov 2026; decision 17 in
 `docs/decisions-2027.md`). See "Read on this site" below.
 
 ## In plain language
@@ -31,7 +31,7 @@ stories, after the National Gallery of Art's article listings (nga.gov/stories/a
 
 In every story:
 
-- the headline is an h3 and the link of the whole story, to its page on this site (`/stories/<slug>`); it comes first in the reading order;
+- the headline is an h3 and the link of the whole story, to its page on this site (`/browse/stories/<slug>`); it comes first in the reading order;
 - the picture is shown whole (never cropped) in a 3:2 frame and lazy-loaded. Its `alt` is empty: the headline names the story.
 - **Which picture:** the story's own, from the collection's site. That site may refuse it (a Cloudflare check), so
   `story_image_controller.js` then shows the record's own picture of the object, and if there is none, the story becomes text only.
@@ -109,15 +109,14 @@ captions or text, for records of one collection in the index.
 
 ## Read on this site
 
-- **`/stories`**, after the British Museum's blog listing (britishmuseum.org/blog): the newest story large (picture left, text right
-  from 1024px; stacked below), then a grid of cards (three columns, two from 600px, one on a phone). Each card
-  (`NexusCcs::StoryCardComponent`) has the picture in a 16:9 frame, shown whole; "category / date"; the headline, which is the card's
-  one link; the summary; and "Read more" (hidden from screen readers: the headline is the link). A card with no picture has a rule
-  above it instead; no picture is invented. Newest first; Museums Victoria gives no dates, so its stories follow the dated ones, by
-  title. Styles: `stories_index.css`.
-- **`/stories/<slug>`**: category · author · date; the story's picture with its caption and credit (the record's picture when the
-  collection's site refuses it); the text; an "About this story" note naming who first published it and its licence; then
-  "Objects in this story" as record cards.
+- **`/browse/stories`** (Stories under Browse, after the National Gallery of Art's Stories page; `/stories` redirects there): the
+  newest story as the feature, then the other stories as cards, then the themes. Each card (`stories/_card`) shows the story's
+  category ("Grainger Museum", "Museums Victoria"), its title as the card's link, a line of summary and its date (by month for a
+  story first published elsewhere). Its picture is the story's own, else its record's (`PlacesHelper#discovery_tiles`); a record known
+  to be restricted or sensitive means no picture at all. Draft stories are not listed. Styles: `stories.css`.
+- **`/browse/stories/<slug>`**: the story as an article: category, title, author and date; the story's picture with its caption and
+  credit (the record's picture when the collection's site refuses it); the text; where it was first published and its licence; then
+  "Objects in this story" as record cards; and "You may also like".
 - **Museums Victoria** stories show their full text (CC BY, sanitised on the page; links to a story or object the site holds point
   to the site's own page).
 - **Grainger Museum** stories show their summary and "Read the full story on the Grainger Museum website": its site refuses

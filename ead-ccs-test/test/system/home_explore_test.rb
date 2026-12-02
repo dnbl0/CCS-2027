@@ -1,7 +1,7 @@
 require "application_system_test_case"
 
-# The home page's "Explore the collections" section (NexusCcs::ExploreComponent) in a real browser, at a desktop and a phone width: axe (WCAG 2.2 AA),
-# 44px targets, no sideways scroll, the disclosures (open from tablet width, closed on a phone), the length on a phone, and no layout shift.
+# The home page's sections (NexusCcs::ExploreComponent; the homepage redesign, 2026-11) in a real browser, at a desktop and a phone width:
+# axe (WCAG 2.2 AA), 44px targets, no sideways scroll, no cropped picture, the fluid mosaic, and no layout shift.
 # The numbers are given to the section (the cache), so the page does not depend on what the shared index holds.
 class HomeExploreSystemTest < ApplicationSystemTestCase
   PATH = "/digital-assets/thumbs/0000_013_1_pf.jpg"
@@ -33,9 +33,37 @@ class HomeExploreSystemTest < ApplicationSystemTestCase
 
   def keep(counts) = Rails.cache.write(ExploreEntryPoints::CACHE_KEY, counts, expires_in: 1.day)
 
+  # A card's title link covers the whole card (its ::after), so the card is its target, not the line of text
   def small_targets
-    page.evaluate_script("[...document.querySelectorAll('.explore a, .explore summary')].filter(e => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height < 44).map(e => e.textContent.trim())")
+    page.evaluate_script("[...document.querySelectorAll('main .home-section a, main .home-section summary')].filter(e => !e.matches('.explore-card__link, .object-card__link, .simple-listing__link, .stack__link, .cluster__link') && e.getAttribute('tabindex') !== '-1' && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height < 44).map(e => e.textContent.trim())")
   end
+
+  # No picture in the home sections is cropped: each is fitted (contain) or shown at its own shape. The University's listing of its
+  # collections (simple-listing) is the exception by design: its own site fills each 16:10 frame, and the home page follows it; so are
+  # Google Arts & Culture's cluster (On this day), whose cards are filled as Google's are.
+  def cropped_pictures
+    page.evaluate_script(<<~JS)
+      [...document.querySelectorAll('main .home-section img:not(.simple-listing__img, .cluster__image)')].filter(img => {
+        if (!img.naturalWidth || !img.getBoundingClientRect().width) return false
+        if (getComputedStyle(img).objectFit !== 'cover') return false
+        const r = img.getBoundingClientRect()
+        return Math.abs(r.width / r.height - img.naturalWidth / img.naturalHeight) > 0.02
+      }).map(img => img.src)
+    JS
+  end
+
+  # No two tiles of a mosaic overlap, and none leaves a hole: each tile's top meets the tile above it in its lane, or the top
+  def assert_no_overlaps
+    overlaps = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll('main .mosaic-flow.is-ready')].flatMap(list => {
+        const boxes = [...list.children].map(li => li.getBoundingClientRect()).filter(r => r.width)
+        return boxes.flatMap((a, i) => boxes.slice(i + 1).filter(b => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1).map(() => list.getAttribute('aria-label')))
+      })
+    JS
+    assert_empty overlaps, "tiles overlap"
+  end
+
+  def explore_boxes = page.evaluate_script("[...document.querySelectorAll('section.explore ul.simple-listing > li')].map(t => { const r = t.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] })")
 
   def sideways_scroll? = page.evaluate_script("document.documentElement.scrollWidth > document.documentElement.clientWidth")
 
@@ -49,57 +77,67 @@ class HomeExploreSystemTest < ApplicationSystemTestCase
     JS
   end
 
-  test "on a desktop: no axe violations (WCAG 2.2 AA), a mosaic of collection tiles led by a large one, targets of 44px, then a mosaic of cards in each of three sections" do
-    keep(counts)
+  test "on a desktop: no axe violations (WCAG 2.2 AA), the collections as the University's listing four to a row, the other sections one mosaic" do
+    keep(counts(with_image: true))
     page.current_window.resize_to(1440, 900)
     visit "/"
 
-    assert_selector "section.explore ul.explore__tiles > li.explore__tile", count: 6
+    assert_selector "section.explore ul.simple-listing > li.simple-listing__item", count: HomeCollections.museums.size + HomeCollections.art_collection.size
+    assert_selector "section.explore .home-art-collection ul.simple-listing > li.simple-listing__item", count: HomeCollections.art_collection.size
     assert_accessible(tags: AXE_TAGS + WCAG22_TAGS)
     assert_empty small_targets
     assert_not sideways_scroll?
-    boxes = page.evaluate_script("[...document.querySelectorAll('ul.explore__tiles > .explore__tile')].map(t => { const r = t.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width)] })")
-    assert_operator boxes[0][1], :>, boxes[1][1] * 1.8, "the first collection tile is the large one (explore.css)"
-    assert_equal boxes[0][0], boxes[1][0], "the next tiles start beside it"
-    assert_operator boxes.last[0], :>, boxes[0][0], "the tiles wrap onto a second row"
-    assert_selector ".explore-kinds .card-layout--bento, .explore-places .card-layout--rail, .explore-periods .card-layout--strip", count: 3
-    assert_selector ".explore-places article.result-card h3 a", text: "Australia"
-    colours = page.evaluate_script("['hero','about','explore','explore-kinds','explore-places','explore-periods'].length && [...document.querySelectorAll('main > .ccs-section:not(.ccs-section--hero)')].map(s => getComputedStyle(s).backgroundColor)")
+    assert_empty cropped_pictures
+    boxes = explore_boxes
+    assert_equal 4, boxes.first(4).map(&:first).uniq.size, "four to a row"
+    assert_equal 1, boxes.first(4).map { |box| box[1] }.uniq.size, "the first four share a row"
+    assert_equal 1, boxes.map { |box| box[2] }.uniq.size, "every card the same width"
+    # places, time and on this day: the same tile in the same mosaic
+    # Object types: a fanned stack (the centre card in front and at full size)
+    assert_selector ".explore-kinds ul.stack > li.stack__item", minimum: 1, maximum: NexusCcs::ExploreComponent::KINDS_SHOWN
+    assert_equal "absolute", page.evaluate_script("getComputedStyle(document.querySelector('.stack__item')).position"), "a fan on a desktop"
+    first = find(".explore-kinds li.stack__item", match: :first)
+    first.hover
+    assert_selector ".explore-kinds li.stack__item.is-centre[data-away='0']", text: first.find("h3").text # pointing at a card makes it the centre
+    # Places: the same fan, without the band of colour; the close-ups band, when today's record can be shown, edge to edge
+    assert_selector ".home-places ul.stack > li.stack__item", minimum: 1, maximum: NexusCcs::ExploreComponent::PLACES_SHOWN if page.has_css?(".home-places", wait: 0)
+    if page.has_css?(".look-closer", wait: 0)
+      assert_equal 1440, page.evaluate_script("Math.round(document.querySelector('.look-closer').getBoundingClientRect().width)"), "the band runs edge to edge"
+    end
+    # Time: the same fanned stack as Classifications and Places (one pattern for the home page's sections)
+    assert_selector ".explore-periods ul.stack > li.stack__item", minimum: 1, maximum: NexusCcs::ExploreComponent::PERIODS_SHOWN if page.has_css?(".explore-periods", wait: 0)
+    # On this day: a cluster of different sizes in one block, each card the same height as the block's row or two
+    if page.has_css?(".home-on-this-day .cluster", wait: 0)
+      heights = page.evaluate_script("[...document.querySelectorAll('.home-on-this-day .cluster__item')].map(li => Math.round(li.getBoundingClientRect().height))")
+      assert_operator heights.uniq.size, :>, 1, "tall and short cards"
+    end
+    assert_no_selector ".explore-card--collage, .place-spot, .home-section .object-card, .explore-card__cta"
+    assert_no_overlaps
+    assert_no_selector ".home-visit, #home-ways-in"
+    colours = page.evaluate_script("[...document.querySelectorAll('main > .ccs-section:not(.ccs-section--hero), main > .look-closer')].map(s => getComputedStyle(s).backgroundColor)")
     assert_equal colours.each_cons(2).count { |a, b| a != b }, colours.size - 1, "the sections' backgrounds alternate"
-    assert_no_selector "section.explore img"
   end
 
-  test "on a phone: no axe violations, targets of 44px or more, no sideways scroll, every row of tiles shown" do
-    keep(counts)
+  test "on a phone: no axe violations, 44px targets, no sideways scroll, one card to a row" do
+    keep(counts(with_image: true))
     page.current_window.resize_to(390, PHONE_HEIGHT)
     visit "/"
 
-    assert_selector "section.explore ul.explore__tiles > li.explore__tile", count: 6
+    assert_selector "section.explore ul.simple-listing > li.simple-listing__item", count: HomeCollections.museums.size + HomeCollections.art_collection.size
     assert_accessible(tags: AXE_TAGS + WCAG22_TAGS)
     assert_empty small_targets
     assert_not sideways_scroll?
-    assert_selector ".explore-kinds .card-layout--bento, .explore-places .card-layout--rail, .explore-periods .card-layout--strip", count: 3
-    assert_selector ".explore-places article.result-card h3 a", text: "Australia"
+    assert_equal 1, explore_boxes.map(&:first).uniq.size, "every card starts at the left edge"
   end
 
-  test "with example images the section has no axe violations, the picture is shown whole on its tile and the Indigenous Collections tile is still text only" do
+  test "the whole card is the link: a click on a collection's picture lands on its title's link" do
     keep(counts(with_image: true))
+    page.current_window.resize_to(1440, 900)
     visit "/"
 
-    assert_selector "section.explore img.explore__image", count: 1
-    assert_selector "li.explore__tile:nth-child(1) img"
-    assert_no_selector "li.explore__tile:nth-child(5) img"
-    assert_equal "contain", page.evaluate_script("getComputedStyle(document.querySelector('.explore__image')).objectFit") # shown whole, never cropped
-    assert_accessible(tags: AXE_TAGS + WCAG22_TAGS)
-  end
-
-  test "the whole tile is the link: the link fills the tile" do
-    keep(counts)
-    visit "/"
-
-    assert_selector ".explore__tile:nth-child(2) > a.explore__tile-link"
-    box = page.evaluate_script("(() => { const t = document.querySelector('.explore__tile:nth-child(2)').getBoundingClientRect(), l = document.querySelector('.explore__tile:nth-child(2) a').getBoundingClientRect(); return [t.width - l.width, t.height - l.height] })()")
-    assert_operator box.map(&:abs).max, :<=, 2
+    assert_selector "section.explore ul.simple-listing"
+    hit = page.evaluate_script("(() => { const t = document.querySelector('section.explore li:nth-child(2) img'); t.scrollIntoView({ block: 'center' }); const r = t.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e && (e.closest('a') || {}).className })()")
+    assert_equal "simple-listing__link", hit.to_s
   end
 
   test "the section causes no layout shift on desktop or phone, with or without pictures" do

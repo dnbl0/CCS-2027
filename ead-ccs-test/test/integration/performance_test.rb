@@ -99,7 +99,7 @@ class PerformanceTest < ActionDispatch::IntegrationTest
   test "no page that sets a cookie, and no personal page, is publicly cacheable" do
     post "/lists", params: { list: { name: "Violins" } }
     list = List.order(:id).last
-    paths = [ "/", "/help", "/about", "/lists", "/lists/new", "/lists/#{list.id}", "/saved_searches", "/search_history", "/access_requests/new" ]
+    paths = [ "/", "/help", "/about", "/lists", "/lists/new", "/lists/#{list.id}", "/saved-searches", "/search-history", "/access-requests/new" ]
 
     paths.each do |path|
       get path
@@ -120,11 +120,20 @@ class PerformanceTest < ActionDispatch::IntegrationTest
   # CCS-471: the cookie notice adds about 1.7 kB to a page a visitor has not answered it on (the test's first visit), so the home budget rose from 62 to 64 kB
   # All University collections (25 links with their addresses) add about 5 kB to the home page, so the home budget rose from 64 to 70 kB
   # The showcase's Record types, Places and Time rows of tiles add about 2 kB, so it rose from 70 to 74 kB (compressed stays 14 kB)
-  { "/" => 74_000, "/help" => 56_000, "/about" => 50_000 }.each do |path, budget|
-    test "#{path} stays within its HTML size budget (#{budget / 1000} kB, #{14} kB compressed)" do
+  # The University's listing of its 24 collections and the Art Collection's 12 (their pictures' full addresses) adds about 2 kB: 78 kB;
+  # Time as a carousel and On this day as a cluster (their slide names and buttons), 24 Nov 2026: 80 kB; the IA fixes' menus and the
+  # footer's two labelled columns (every page), 24 Nov 2026: 82 kB; collections with no page here open the University's page with a note
+  # under the title, 25 Nov 2026: here, with no index, all 35 do (the worst case; the real page has most on their own pages): 88 kB;
+  # main and the home page redesign combined, with an index (the collections' own pages, the header's locale text), 2 Dec 2026:
+  # 88.4 kB, so 90 kB. Compressed, the home page is then 14.46 kB: the limit is the first round trip itself, ten packets of
+  # 1,460 bytes (14,600 bytes), which the "14 kB" rule stood for. On a day that has a Look closer record its band adds about 9 kB
+  # (0.5 kB compressed: one picture's address repeated for each close-up), 3 Dec 2026: 99.4 kB, 14.9 kB compressed, so 100 kB and
+  # 15 kB until the band is made lighter (one round trip is the aim; follow-up)
+  { "/" => 100_000, "/help" => 56_000, "/about" => 50_000 }.each do |path, budget|
+    test "#{path} stays within its HTML size budget (#{budget / 1000} kB, 15 kB compressed)" do
       get path, headers: { "Accept-Encoding" => "identity" }
       assert_operator response.body.bytesize, :<=, budget
-      assert_operator Zlib.gzip(response.body).bytesize, :<=, 14_000
+      assert_operator Zlib.gzip(response.body).bytesize, :<=, 15_000 # about the first round trip (10 packets of 1,460 bytes): see above
     end
   end
 
@@ -143,8 +152,8 @@ class PerformanceTest < ActionDispatch::IntegrationTest
 
     assert_empty site.grep(/openseadragon/), "the site's pages preload the record viewer"
     # Each Stimulus controller is one small file, so this count grows with features (53 after the selection and media viewer
-    # controllers, 3 Nov 2026; 57 with the Explore disclosure controller; 58 with the record page's sections controller, 11 Nov 2026; 59 with the card rail controller, 17 Nov 2026; 61 with the timeline and place map controllers, 18 Nov 2026; 62 with the story image controller, 26 Nov 2026; 63 with the return-focus controller for the digital asset switch, 1 Dec 2026). The size that matters is the script bytes budget; this only stops a library sneaking in.
-    assert_operator site.size, :<=, 63, "the site's pages preload more scripts than the budget allows"
+    # controllers, 3 Nov 2026; 57 with the Explore disclosure controller; 58 with the record page's sections controller, 11 Nov 2026; 59 with the card rail controller, 17 Nov 2026; 61 with the timeline and place map controllers, 18 Nov 2026; 64 with the home page's mosaic, justified rows and place preview controllers, 23 Nov 2026; 65 with the Places page's live search, 23 Nov 2026; 66 with the home page's carousel, 24 Nov 2026); 67 with main and the redesign combined (the return-focus controller of the digital asset switch), 2 Dec 2026. The size that matters is the script bytes budget; this only stops a library sneaking in.
+    assert_operator site.size, :<=, 67, "the site's pages preload more scripts than the budget allows"
     assert_empty site.grep(/leaflet/), "the map library loads only when a visitor asks for the map"
   end
 
@@ -191,10 +200,10 @@ class PerformanceTest < ActionDispatch::IntegrationTest
     post "/lists", params: { list: { name: "To make a session" } } # the guest's cookie
     guest = User.find(List.order(:id).last.user_id)
     guest.saved_searches.create!(name: "one", query_params: { "q" => "skull" })
-    one = count_requests { get "/saved_searches" }
+    one = count_requests { get "/saved-searches" }
 
     8.times { |n| guest.saved_searches.create!(name: "more #{n}", query_params: { "q" => "violin #{n}" }) }
-    many = count_requests { get "/saved_searches" }
+    many = count_requests { get "/saved-searches" }
 
     assert_response :success
     assert_operator many.sql, :<=, 3, "saved searches page SQL (budget 3):\n#{many.statements.join("\n")}"

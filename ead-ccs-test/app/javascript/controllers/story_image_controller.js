@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// A story's picture (CollectionStoriesComponent, StoryCardComponent) comes from the collection's own website, which may refuse to serve it (the
+// A story's picture (CollectionStoriesComponent, the story page) comes from the collection's own website, which may refuse to serve it (the
 // University's sites answer some visitors with an "are you a robot" check). Rather than a broken-image icon, the story then shows
 // the record's own picture of the object (the fallback value) and, if that will not load either, becomes a text story.
 // Without JavaScript the browser shows whatever it can.

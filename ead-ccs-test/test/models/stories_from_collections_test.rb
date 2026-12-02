@@ -12,15 +12,15 @@ class StoriesFromCollectionsTest < ActiveSupport::TestCase
     "image_alt" => "A fiddle", "image_caption" => "The fiddle, front", "image_credit" => "Photographer: A. Person",
     "summary" => "A fiddle.", "site" => "Example Museum", "collection" => "Example Collection", "accession_numbers" => [ "00.0099" ],
     "record_ids" => [ "emu-1" ], "author" => "A. Curator", "licence" => "CC BY", "licence_url" => "https://creativecommons.org/licenses/by/4.0",
-    "body" => "<p>All about it <script>alert(1)</script><a href=\"/stories/other\" onclick=\"x()\">more</a>.</p>"
+    "body" => "<p>All about it <script>alert(1)</script><a href=\"/browse/stories/other\" onclick=\"x()\">more</a>.</p>"
   }.freeze
 
   def story(entry = ENTRY) = CollectionStories::Story.from(entry)
 
   test "a collection story has its own address on the site, from its slug or its title" do
-    assert_equal "/stories/hardanger-fiddle", story.path
-    assert_equal "/stories/a-fiddle", story(ENTRY.merge("slug" => "a-fiddle")).path
-    assert_equal "/stories/melba-sings-grainger-s-colonial-song", story(ENTRY.merge("title" => "Melba sings Grainger’s Colonial Song")).path
+    assert_equal "/browse/stories/hardanger-fiddle", story.path
+    assert_equal "/browse/stories/a-fiddle", story(ENTRY.merge("slug" => "a-fiddle")).path
+    assert_equal "/browse/stories/melba-sings-grainger-s-colonial-song", story(ENTRY.merge("title" => "Melba sings Grainger’s Colonial Song")).path
   end
 
   test "a Grainger story's date comes from its address, which names the month it was published" do
@@ -42,7 +42,7 @@ class StoriesFromCollectionsTest < ActiveSupport::TestCase
     assert_equal "https://museum.example/stories/fiddle", page.source.url
     assert_equal "CC BY", page.source.licence
     assert page.source.full_text
-    assert_match(%r{<a href="/stories/other">more</a>}, html)
+    assert_match(%r{<a href="/browse/stories/other">more</a>}, html)
     assert_no_match(/<script|onclick/, html)
   end
 
