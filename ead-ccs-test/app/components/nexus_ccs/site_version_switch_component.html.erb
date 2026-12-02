@@ -1,0 +1,7 @@
+<nav class="site-version" aria-label="Site version">
+  <ul>
+    <% versions.each do |version| %>
+      <li><%= link_to version.href, class: "site-version__link", aria: { current: (version.current ? "true" : nil) } do %><%= version.year %><span class="visually-hidden"> <%= version.kind %></span><% end %></li>
+    <% end %>
+  </ul>
+</nav>
