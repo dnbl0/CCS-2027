@@ -39,13 +39,7 @@ en:
       records: "Records from %{place}"
     periods:
       intro: "The centuries the records come from."
-      carousel: "The periods, earliest first"
       kind: "Period"
-      span: "%{first}–%{last}"
-      up_to: "Up to %{last}"
-      from: "%{first} to today"
       cta: "Explore the period"
-      previous: "Previous period"
-      next: "Next period"
     on_this_day:
       see_all: "See all records with pictures"

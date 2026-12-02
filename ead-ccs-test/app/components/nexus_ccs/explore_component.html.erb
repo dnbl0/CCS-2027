@@ -49,11 +49,11 @@
   <% end %>
 <% end %>
 
-<% if overview.period_tiles.any? %>
+<% if period_tiles.any? %>
   <%= render NexusCcs::HomeSectionComponent.new(id: "explore-periods", heading: t("explore.place_time.periods"), intro: t("home.periods.intro"),
-                                                link: t("explore.place_time.see_all_periods"), link_path: helpers.explore_time_path, extra_class: "explore-periods") do %>
-    <%# after the National Gallery of Art's "Now on view": a card for each period, its years as the bold line %>
-    <%= render NexusCcs::CardCarouselComponent.new(tiles: period_tiles, label: t("home.periods.carousel"), meta: period_spans,
-                                                   previous: t("home.periods.previous"), following: t("home.periods.next")) %>
+                                                link: t("explore.place_time.see_all_periods"), link_path: helpers.explore_time_path, extra_class: "explore-periods",
+                                                tint: "var(--ccs-explore-tint-2)") do %>
+    <%# the same stack of cards as Classifications and Places above: a period's picture, its name and what it holds %>
+    <%= render NexusCcs::StackComponent.new(tiles: period_tiles, label: t("explore.place_time.periods")) %>
   <% end %>
 <% end %>

@@ -11,6 +11,7 @@ module NexusCcs
   class ExploreComponent < ViewComponent::Base
     KINDS_SHOWN = 5 # object types in the home page's stack
     PLACES_SHOWN = 5 # places in the home page's stack
+    PERIODS_SHOWN = 5 # periods in the home page's stack (Dean, 2 Dec 2026: Time as the same stack of cards as the sections above)
     def initialize(overview: ExploreEntryPoints.overview)
       @overview = overview
     end
@@ -66,36 +67,30 @@ module NexusCcs
     end
 
     # Time as the same tiles: the period's picture (one no tile above has used, else none), its name and what it holds, the first leading
+    # Time as the same stack of cards as Classifications and Places: PERIODS_SHOWN periods, those with a picture no card above has used
+    # first, then others as cards without one (as a place with no picture is), shown in time order, each with its name and what it holds
     def period_tiles
-      @period_tiles ||= overview.period_tiles.each_with_index.map do |tile, index|
-        image = ExploreCardComponent.image?(tile, remote: true) ? DamImage.sized(AssetVersion.url(tile.image.path), 1000) : nil # a carousel slide: large
-        image = nil if image && !fresh?(image)
-        used_pictures << picture_key(image) if image
-        first, last = period_years(tile)
-        # its own page, as the Time page's tiles open (Browse::Periods), else its records in the search
-        path = Browse::Periods.for_span(first, last)&.path || helpers.search_action_path(tile.query)
-        HomeSections::Tile.new(title: tile.label, text: tile.intro.presence, path: path,
-                               image: image, lead: index.zero?, cta: nil, external: false, width: (tile.image.width if image), height: (tile.image.height if image))
+      @period_tiles ||= begin
+        candidates = overview.period_tiles.each_with_index.map do |tile, index|
+          image = ExploreCardComponent.image?(tile, remote: true) ? DamImage.sized(AssetVersion.url(tile.image.path), 600) : nil
+          [ tile, index, (image if image && fresh?(image)) ]
+        end
+        pictured, plain = candidates.partition { |_, _, image| image }
+        (pictured + plain).first(PERIODS_SHOWN).sort_by { |_, index, _| index }.map do |tile, _, image|
+          used_pictures << picture_key(image) if image
+          first, last = period_years(tile)
+          # its own page, as the Time page's tiles open (Browse::Periods), else its records in the search
+          path = Browse::Periods.for_span(first, last)&.path || helpers.search_action_path(tile.query)
+          HomeSections::Tile.new(title: tile.label, text: tile.intro.presence, path: path, image: image, lead: false, cta: nil, external: false,
+                                 width: nil, height: nil)
+        end
       end
     end
 
-    # Each period's years, the bold line of its card ("1800–1899", "Up to 1799", "2000 to today"), from its search's year range
     # A period tile's first and last years, from its search's year range
     def period_years(tile)
       range = tile.query.dig(:range, ExploreEntryPoints::DATE_FIELD) || tile.query.dig("range", ExploreEntryPoints::DATE_FIELD) || {}
       range.values_at(:begin, :end).zip(range.values_at("begin", "end")).map(&:compact).map(&:first).map { |year| year&.to_i }
-    end
-
-    def period_spans
-      overview.period_tiles.map do |tile|
-        first, last = period_years(tile)
-        first = nil if first.to_i <= -10_000 # the earliest period's open start
-        last = nil if last.to_i >= Time.zone.today.year # the latest period runs to this year
-        if first && last then t("home.periods.span", first: first, last: last)
-        elsif last then t("home.periods.up_to", last: last)
-        elsif first then t("home.periods.from", first: first)
-        end
-      end
     end
 
     # "What do you want to explore?": Explore by place, by time and by colour, and the stories, as Google's picture-only stack. Each takes a

@@ -61,7 +61,7 @@ class ExploreComponentTest < ViewComponent::TestCase
     assert_no_selector ".explore-card__cta" # no call to action on any card
   end
 
-  test "Classifications (on a band of colour) and Places as fanned stacks of cards; Time as the National Gallery of Art's card carousel" do
+  test "Classifications and Time (on bands of colour) and Places as the same fanned stacks of cards (Dean, 2 Dec 2026: one pattern)" do
     render_inline NexusCcs::ExploreComponent.new(overview: overview)
 
     assert_selector "section.explore-kinds.home-section--tinted[style*='--section-background-color'] h2", text: "Classifications"
@@ -72,14 +72,10 @@ class ExploreComponentTest < ViewComponent::TestCase
     # a line on what the page holds where the number of records was (none here: the test has no index to describe them from)
     assert_no_selector "section.explore-kinds, section.home-places, section.explore-periods", text: /\d records/
     assert_selector "section.home-places ul.stack:not(.stack--bare) .stack__card h3 a.stack__link", text: "Australia" # its own page, or its records where it has none
-    # Time: a slide for each period, in time order, named "1 of 2"; the buttons move it, the first starts marked disabled
-    carousel = "section.explore-periods [role=region][aria-roledescription=carousel][data-controller=carousel]"
-    assert_selector "#{carousel}.card-carousel div.card-carousel__slide[role=group][aria-roledescription=slide][aria-label='1 of #{overview.period_tiles.size}']"
-    assert_selector "#{carousel} .card-carousel__card h3 a.card-carousel__link[href='/browse/periods/1900-1999']", text: "1900s" # its own page
-    assert_selector "#{carousel} .card-carousel__card .card-carousel__meta", text: "1900–1999" # its years, the card's bold line
-    assert_selector "#{carousel} .card-carousel__status[aria-live=polite]", text: "1 of #{overview.period_tiles.size}"
-    assert_selector "#{carousel} button[aria-label='Previous period'][aria-disabled=true]"
-    assert_selector "#{carousel} button[aria-label='Next period']"
+    # Time: the same stack, a card for each period in time order, opening the period's own page
+    assert_selector "section.explore-periods.home-section--tinted ul.stack[data-controller=stack] li.stack__item article.stack__card", count: overview.period_tiles.size
+    assert_selector "section.explore-periods .stack__card h3 a.stack__link[href='/browse/periods/1900-1999']", text: "1900s"
+    assert_no_selector ".card-carousel" # the carousel is gone
     assert_no_selector ".explore-card--collage, .place-spot" # the shelf of collages and the place tabs are gone
   end
 
