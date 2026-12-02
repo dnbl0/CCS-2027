@@ -2,7 +2,7 @@ require "test_helper"
 
 class FacetValuesHelperTest < ActionView::TestCase
   test "the access tiers read as the record page words them" do
-    assert_equal "Open: view and download", access_tier_facet_label("open")
+    assert_equal "Open: view and reuse", access_tier_facet_label("open")
     assert_equal "View only", access_tier_facet_label("view_only")
     assert_equal "Available on request", access_tier_facet_label("request")
   end

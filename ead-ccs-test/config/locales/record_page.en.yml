@@ -14,11 +14,9 @@ en:
         ask: "Ask the collection team about this record"
         ask_new_tab: "(opens in a new tab)"
       access:
-        open: "Open: view and download"
+        open: "Open: view and reuse"
         view_only: "View only"
         request: "Available on request"
-        download: "Download image"
-        download_label: "Download image of %{title}"
       sections:
         key_facts: "Key facts"
         object_details: "Object details"

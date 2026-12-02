@@ -27,7 +27,6 @@
       <p class="saved-lists-note"><%= t("nexus_ccs.selection.order") %></p>
       <% if Rails.configuration.x.saved_records %>
         <%= render NexusCcs::SelectionListsComponent.new(documents: @documents) %>
-        <%= render NexusCcs::BulkSelectionComponent.new(documents: @documents, return_to: selection_path) %>
       <% end %>
       <h2 class="visually-hidden"><%= t("nexus_ccs.selection.records_heading") %></h2>
       <%= render NexusCcs::SelectionBarComponent.new(page_ids: @documents.map { |document| document.id.to_s }, return_to: selection_path, on_selection_page: true) %>

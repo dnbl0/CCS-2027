@@ -122,10 +122,10 @@ class RecordPageLayoutSystemTest < ApplicationSystemTestCase
     assert_equal "contain", image[2]
   end
 
-  test "an open record's toolbar has the access chip, the licence, labelled buttons and the one Download link; a view-only record has no download link anywhere" do
+  test "an open record's toolbar has the access chip, the licence and labelled buttons, and no download; nor has a view-only record" do
     open_record(VARIANTS.fetch("one image, open"), "desktop")
-    assert_selector ".digital-assets__toolbar .digital-assets__access", text: "Open: view and download"
-    assert_selector ".digital-assets__toolbar a.digital-assets__primary[download]", text: "Download image"
+    assert_selector ".digital-assets__toolbar .digital-assets__access", text: "Open: view and reuse"
+    assert_no_selector "a[download], .digital-assets a[href*='/digital-assets/']"
     assert_selector ".digital-assets__toolbar button", text: "Media information"
 
     open_record(VARIANTS.fetch("several images, view-only"), "desktop")
@@ -135,13 +135,13 @@ class RecordPageLayoutSystemTest < ApplicationSystemTestCase
   end
 
   WIDTHS.each_key do |width|
-    test "a record with one licensed and one unlicensed image at #{width} width shows the licensed one, says the other is withheld, and offers the download" do
+    test "a record with one licensed and one unlicensed image at #{width} width shows the licensed one and says the other is withheld" do
       open_record(VARIANTS.fetch("per-asset licences, one shown and one withheld"), width)
 
       assert_selector ".digital-assets__main img[src^='#{LARGE.first}']"
       assert_selector ".digital-assets .access-notice--partly-withheld", text: "1 other digital asset of this record is not shown here"
       assert_selector ".access-notice--partly-withheld a[href='/access-requests/new?document_id=emu-9044']", text: "Request access to it"
-      assert_selector ".digital-assets__toolbar a.digital-assets__primary[download]", text: "Download image"
+      assert_no_selector "a[download]"
       assert_selector ".digital-assets__licence", text: "CC BY"
       notice = page.evaluate_script("(() => { const r = document.querySelector('.access-notice--partly-withheld').getBoundingClientRect(); return [r.left >= 0, r.right <= window.innerWidth] })()")
       assert_equal [ true, true ], notice, "the notice fits the width"
@@ -204,8 +204,8 @@ class RecordPageLayoutSystemTest < ApplicationSystemTestCase
 
     assert stops.all? { |stop| stop["ring"] }, stops.reject { |stop| stop["ring"] }.inspect
     # the media band's buttons and toolbar, then the header (Copy), in that order
-    order = [ "Zoom and pan", "Media information", "Full screen", "Download image", "Copy" ].map { |label| texts.index { |text| text.include?(label) } }
+    order = [ "Zoom and pan", "Media information", "Full screen", "Copy" ].map { |label| texts.index { |text| text.include?(label) } }
     assert_equal order.compact.sort, order.compact, texts.inspect
-    assert_operator order.compact.size, :>=, 4, texts.inspect
+    assert_operator order.compact.size, :>=, 3, texts.inspect
   end
 end

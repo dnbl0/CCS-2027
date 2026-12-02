@@ -118,11 +118,11 @@ class RecordPageLayoutTest < ActiveSupport::TestCase
   end
 
   # --- media: the three tiers, in markup
-  test "an open record has a Download image link, the access chip, the licence, and the labelled media buttons in one toolbar" do
+  test "an open record has the access chip, the licence and the labelled media buttons in one toolbar, and no download" do
     render_media(IMAGES.merge("licence_type_ssim" => [ "Public domain - Copyright expired" ]))
 
-    assert_selector ".digital-assets__toolbar .digital-assets__access--open", text: "Open: view and download"
-    assert_selector ".digital-assets__toolbar a.digital-assets__primary[download][href='/digital-assets/large/a.jpg']", text: "Download image"
+    assert_selector ".digital-assets__toolbar .digital-assets__access--open", text: "Open: view and reuse"
+    assert_no_selector "a[download], a.digital-assets__primary"
     assert_selector ".digital-assets__toolbar button", text: "Full screen", visible: :all
     assert_no_selector ".digital-assets__stage ~ .digital-assets__stage"
   end

@@ -3,10 +3,10 @@
 module NexusCcs
   # A record's media on its page: the large image on the page itself, shown whole at its own shape (a row of thumbnails under it
   # when there are several), one slim toolbar under it (the access chip and licence, the "Media information" and "Full screen"
-  # buttons with text labels, and Download when the image shown is an open asset) and a "Media metadata" panel that opens under the
-  # toolbar. Renders nothing for a record without assets. What it shows follows AccessPolicy, asset by asset: the index holds only
-  # the assets a visitor may see (Dam::SolrWriter), and of those only an open one is offered to download (its thumbnail links to
-  # the file, its player keeps its download button, a PDF is listed); a view-only one is shown without any of that. A record
+  # buttons with text labels) and a "Media metadata" panel that opens under the toolbar. The site offers no downloads (Dean, 3 Dec 2026):
+  # no Download button, no link to an image's file, and players without a download control. Renders nothing for a record without
+  # assets. What it shows follows AccessPolicy, asset by asset: the index holds only the assets a visitor may see (Dam::SolrWriter),
+  # and of those only an open one's PDF is listed (it opens in the browser's reader); a view-only one is shown without it. A record
   # with some assets withheld says so under them, with a request link; a :request record shows none of the assets, only the
   # notice, the licence and the media metadata. A sensitive record's assets are
   # shown only after the visitor chooses to view them (SensitivityGateComponent). Registered, through NexusCcs::RecordEmbedComponent, as the show
@@ -33,9 +33,6 @@ module NexusCcs
     # visitor has not chosen to view a sensitive record (nothing is shown yet)
     def withheld_count = assets_shown? ? AccessPolicy.withheld_assets(@document) : 0
     def request_path = AccessPolicy.request_path(@document)
-
-    # May the image at this position (0 is the main one) be downloaded: is it an open asset (AccessPolicy.download_path?)
-    def image_downloadable?(index) = AccessPolicy.download_path?(@document, raw_large_paths[index])
 
     # A sensitive record's assets wait for the visitor's choice (Sensitivity, CCS-227): :ask, :declined or :viewing; nil for
     # any other record, and for one that is withheld anyway. Until the choice is "view", none of the assets is on the page.
@@ -83,9 +80,6 @@ module NexusCcs
 
 
     def access_chip = t("nexus_ccs.record_page.access.#{tier}")
-
-    # The one primary action: the main image, to download, when it is an open asset (never a view-only or withheld one: no path is in the markup)
-    def download_href = (main&.first if assets_shown? && image_downloadable?(0))
 
     # The image's width and height attributes (nothing when its size cannot be read), so the page holds its space while it loads
     def image_size(path)

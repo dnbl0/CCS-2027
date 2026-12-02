@@ -49,9 +49,6 @@ Rails.application.routes.draw do
       resources :saved_searches, only: [ :index, :create, :destroy ], path: "saved-searches"
       # Delete my data (CCS-148): what the site holds against the visitor's cookie, shown, then removed
       resource :my_data, only: [ :show, :destroy ], controller: "my_data", path: "my-data"
-      # Bulk download of the selected records' digital assets (CCS-167): review what will be sent, then the zip
-      post "downloads/review", to: "bulk_downloads#review", as: :review_bulk_download
-      post "downloads", to: "bulk_downloads#create", as: :bulk_download
       # Named lists (CCS-389); a list's records are added and removed at /lists/:list_id/items
       resources :lists do
         member { get "citations" }

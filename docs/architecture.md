@@ -49,9 +49,8 @@ comment saying what it decides; read that first.
 | `SearchDefaults` | what a results request gets before it is searched: home page, the advanced form again, or the default digital-asset filter ([ADR 0004](adr/0004-results-default-to-records-with-a-digital-asset.md)) | `CatalogController` |
 | `PageChrome` | breadcrumbs, banner and saved-bar position for each page | `ApplicationController` helpers, `HeaderComponent` |
 | `AccessPolicy` | what a visitor may do with a record's assets (`:open`, `:view_only`, `:request`), from its licence ([ADR 0007](adr/0007-access-policy-is-derived-from-the-licence.md)) | record page, results cards, downloads, SEO |
-| `Sensitivity` | whether a record's assets are sensitive, so the visitor is asked first; the visitor's choice lives in the session | record page, `BulkDownload`, SEO |
+| `Sensitivity` | whether a record's assets are sensitive, so the visitor is asked first; the visitor's choice lives in the session | record page, SEO |
 | `BotGuard` (`lib/middleware`), `BotControls`, `RobotsPolicy` | crawler blocks, rate limits ([ADR 0010](adr/0010-bot-guard-rate-limits-are-in-memory.md)) and what search engines may index | every request |
-| `BulkDownload`, `ZipWriter` | which selected records' files go into one zip, which are left out and why; nothing is zipped before the visitor has seen the plan | `BulkDownloadsController` |
 | `Citation` | APA, MLA, Chicago and Harvard citations for a record | citation pages and modals |
 | `SearchHistoryDays` | groups search history by Melbourne day | `/search_history` |
 | `List`, `ListItem`, `SavedSearch`, `User` | the visitor's lists and saved searches; `User` is the guest row ([ADR 0008](adr/0008-guest-users-without-login.md)) | `/lists`, `/saved_searches`, `/bookmarks` |

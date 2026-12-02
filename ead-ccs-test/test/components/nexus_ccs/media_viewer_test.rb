@@ -54,11 +54,11 @@ class MediaViewerComponentTest < ActiveSupport::TestCase
     assert_not_includes rendered_content, "/digital-assets/"
   end
 
-  test "a file with no viewer says it cannot be previewed, and offers the file only where it may be downloaded" do
+  test "a file with no viewer says it cannot be previewed, and never offers the file (the site offers no downloads)" do
     media = { "digital_media_ssim" => [ "model|model/gltf-binary|/m/skull.glb|Skull scan" ] }
     render_for(media)
     assert_selector ".digital-assets__unsupported", text: /3d model cannot be previewed here/i
-    assert_selector ".digital-assets__unsupported a[href='/m/skull.glb']", text: "Download Skull scan"
+    assert_no_selector "a[href='/m/skull.glb']"
 
     render_for(media.merge("licence_type_ssim" => [ "Copyright - Current" ]))
     assert_no_selector "a[href='/m/skull.glb']"
