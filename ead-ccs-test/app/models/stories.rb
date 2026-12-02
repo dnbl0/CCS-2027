@@ -27,7 +27,7 @@ module Stories
   # where a collection story was first published (Source); records: the ids of the records it is about; html: the body is HTML
   # (a collection story's), not Markdown; draft: not listed on /stories, though its address works.
   Story = Data.define(:slug, :title, :summary, :hero, :author, :date, :body, :category, :image, :source, :records, :html, :draft) do
-    def path = Rails.application.routes.url_helpers.story_path(slug)
+    def path = SitePrefix.routes.story_path(slug)
     # wording the collections team has not written yet: kept out of the sitemap until it is
     def placeholder? = title.include?("(placeholder)")
     def parts = Stories.parts(body, html: html)

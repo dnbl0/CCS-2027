@@ -14,20 +14,20 @@ module Browse
     def self.index = new(I18n.t("browse.title"), I18n.t("browse.description"), false, nil, [], [])
 
     def self.hub(hub)
-      new(hub.title, "#{hub.intro} #{I18n.t('browse.hub_description')}", false, nil, %w[letter page], [ [ I18n.t("browse.title"), "/browse" ] ])
+      new(hub.title, "#{hub.intro} #{I18n.t('browse.hub_description')}", false, nil, %w[letter page], [ [ I18n.t("browse.title"), SitePrefix.path("/browse") ] ])
     end
 
     def self.entity(entry, result)
       span = span_of(result)
       description = I18n.t(span ? "browse.entity.description_dates" : "browse.entity.description", count: ActiveSupport::NumberHelper.number_to_delimited(result.total), name: entry.name, span: span)
       new(entry.name, description, result.total < MIN_INDEXED_RECORDS, about_entity(entry, result), %w[page],
-          [ [ I18n.t("browse.title"), "/browse" ], [ entry.kind.plural, "/browse/#{entry.kind.key}" ] ])
+          [ [ I18n.t("browse.title"), SitePrefix.path("/browse") ], [ entry.kind.plural, SitePrefix.path("/browse/#{entry.kind.key}") ] ])
     end
 
     def self.period(period, total)
       new(period.label, I18n.t("browse.period.description", count: ActiveSupport::NumberHelper.number_to_delimited(total), span: period.span), total < MIN_INDEXED_RECORDS,
           { "@type" => "DefinedTerm", "name" => period.label }, %w[page],
-          [ [ I18n.t("browse.title"), "/browse" ], [ I18n.t("browse.periods"), "/browse/periods" ] ])
+          [ [ I18n.t("browse.title"), SitePrefix.path("/browse") ], [ I18n.t("browse.periods"), SitePrefix.path("/browse/periods") ] ])
     end
 
     def self.span_of(result)

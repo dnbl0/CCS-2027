@@ -10,7 +10,7 @@ module Themes
   DATE_FIELD = ExploreEntryPoints::DATE_FIELD
 
   Theme = Data.define(:slug, :title, :intro, :filters, :range, :hero) do
-    def path = Rails.application.routes.url_helpers.theme_path(slug)
+    def path = SitePrefix.routes.theme_path(slug)
     # wording the collections team has not written yet: kept out of the sitemap until it is
     def placeholder? = title.include?("(placeholder)")
 

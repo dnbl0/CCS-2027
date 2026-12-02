@@ -41,7 +41,7 @@ module Browse
   def self.path_for(kind_key, value)
     return if Browse.noise?(value) || Kind.find(kind_key).nil?
 
-    Rails.application.routes.url_helpers.browse_entity_path(kind: kind_key, slug: Slug.build(kind_key, value.to_s.strip))
+    SitePrefix.routes.browse_entity_path(kind: kind_key, slug: Slug.build(kind_key, value.to_s.strip))
   end
 
   # The query-string search of the records with these facet values (any of them), as the catalog understands it. The

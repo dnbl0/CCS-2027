@@ -42,6 +42,15 @@
 a.site-header__title:hover { color: var(--ccs-cyan-400); text-decoration: underline; }
 /* Phones: the open menu section's name (plain text) under the home link; display: flex above outranks [hidden] */
 .site-header__title[hidden] { display: none; }
+/* "2026 | 2027" by the title (SiteVersionSwitchComponent): the 2026 site and the 2027 prototype. It sits against the title, and the
+   menu is pushed to the far side. The site you are on is semibold and underlined (not colour alone, 1.4.1); the divider is a border,
+   not a "|" a screen reader would read out. Each link is 44px tall. */
+.site-version { margin-right: auto; }
+.site-version ul { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.site-version li + li { border-left: 1px solid var(--ccs-white); }
+.site-version__link { display: flex; align-items: center; min-height: 44px; padding: 0 var(--ccs-space-2); font-size: var(--ccs-font-size-sm); font-weight: var(--ccs-font-weight-regular); line-height: var(--ccs-line-height-tight); color: var(--ccs-white); text-decoration: none; white-space: nowrap; }
+.site-version__link[aria-current="true"] { font-weight: var(--ccs-font-weight-semibold); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.site-version__link:hover { color: var(--ccs-cyan-400); text-decoration: underline; }
 
 /* Primary navigation (links + dropdown triggers share the UniMelb interactive states) */
 .site-nav { display: flex; }
@@ -97,6 +106,13 @@ a.site-header__title:hover { color: var(--ccs-cyan-400); text-decoration: underl
   /* A section is open: the home link and the section's name stack in the 96px bar, two 44px rows; the link stays a link */
   .site-header__bar:has(.site-header__section:not([hidden])) { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
   .site-header__bar:has(.site-header__section:not([hidden])) a.site-header__title { font-weight: var(--ccs-font-weight-regular); }
+  /* The "2026 | 2027" switch is the title's second row, so the site name keeps the whole width (beside it, the name was cut to
+     "Collections Naviga…"). An open section's name takes that row instead: the switch steps aside until the menu closes. */
+  .site-header__bar:has(.site-version) { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+  .site-header__bar:has(.site-header__section:not([hidden])) .site-version { display: none; }
+  .site-version { margin-right: 0; }
+  .site-version__link { padding: 0 var(--ccs-space-2); }
+  .site-version li:first-child .site-version__link { padding-left: 0; }
 
   /* Menu button: 32px icon over a 14px label, like the UniMelb mobile header */
   .site-header__menu { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--ccs-space-1); width: 74px; height: 96px; padding: 0; border: 0; background: none; color: var(--ccs-white); font: inherit; font-size: var(--ccs-font-size-sm); line-height: 14px; cursor: pointer; }

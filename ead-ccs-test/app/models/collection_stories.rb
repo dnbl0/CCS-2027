@@ -35,7 +35,7 @@ class CollectionStories
     end
 
     # The story's page on this site
-    def path = Rails.application.routes.url_helpers.story_path(slug)
+    def path = SitePrefix.routes.story_path(slug)
 
     # Lower-case words joined by hyphens (Stories::SLUG), as scripts/museums-victoria/build_harvested_rows.py writes them
     def self.slug(text)

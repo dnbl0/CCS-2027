@@ -9,7 +9,7 @@ module Browse
   module SitemapPaths
     # Every Browse page at its own address (time, places and colours keep theirs); DiscoverySitemap lists the same few, so they are made one
     # (worked out when asked, not when the class loads: the routes may not be drawn yet)
-    def self.hub_paths = [ "/browse" ] + BrowseHubs.all.map(&:path)
+    def self.hub_paths = [ SitePrefix.path("/browse") ] + BrowseHubs.all.map(&:path)
 
     def self.paths
       entities = Kind.all.flat_map { |kind| Index.for(kind).entries.select { |entry| entry.count >= MIN_INDEXED_RECORDS }.map(&:path) }

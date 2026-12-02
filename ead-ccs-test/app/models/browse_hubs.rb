@@ -13,7 +13,7 @@ module BrowseHubs
   Hub = Data.define(:slug, :title, :singular, :field, :intro) do
     # Its address: time, places and colours keep theirs (/browse/time, /browse/places, /browse/colours); the rest are /browse/<slug>
     def path(**params)
-      routes = Rails.application.routes.url_helpers
+      routes = SitePrefix.routes
       params = params.compact_blank
       case slug
       when "periods" then routes.explore_time_path(params)
@@ -61,7 +61,7 @@ module BrowseHubs
   def self.value_path(hub, value)
     return if Browse.noise?(value)
 
-    routes = Rails.application.routes.url_helpers
+    routes = SitePrefix.routes
     case hub.slug
     when "makers", "places", "subjects" then Browse.path_for(hub.slug, value)
     when "collections", "named-collections" then routes.collection_landing_path(kind: hub.slug, slug: Browse::Slug.build(hub.slug, value.to_s))

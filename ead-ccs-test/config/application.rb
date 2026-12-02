@@ -18,6 +18,9 @@ require "rails/test_unit/railtie"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+# Loaded at boot, not autoloaded: the session cookie (config/initializers/session_store.rb) depends on it
+require_relative "../lib/site_prefix"
+
 module EadCcs
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
@@ -31,7 +34,7 @@ module EadCcs
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w[assets tasks middleware])
+    config.autoload_lib(ignore: %w[assets tasks middleware site_prefix.rb])
 
     # Configuration for the application, engines, and railties goes here.
     #

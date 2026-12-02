@@ -17,7 +17,7 @@ module Categories
     def intro = BrowseHubs.find(slug)&.intro || I18n.t("nexus_ccs.categories.dimensions.#{slug}.intro")
     # its one page (docs/ia-audit-handover.md): object types, regions and eras have a page of their own already
     def path
-      routes = Rails.application.routes.url_helpers
+      routes = SitePrefix.routes
       { "object-types" => routes.browse_hub_path("object-types"), "regions" => routes.explore_places_path, "eras" => routes.explore_time_path }[slug] || routes.category_path(slug)
     end
 

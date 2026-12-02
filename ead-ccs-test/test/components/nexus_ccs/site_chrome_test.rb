@@ -19,6 +19,24 @@ class SiteChromeTest < ActiveSupport::TestCase
     end
   end
 
+  test "as the /2027 sub site, the header has the 2026 | 2027 switch by the title: this prototype current, 2026 at the host's root" do
+    before = ActionController::Base.relative_url_root
+    ActionController::Base.relative_url_root = "/2027"
+    render_header
+
+    assert_selector ".site-header__bar .site-header__title + nav.site-version"
+    assert_selector ".site-version a[href='/2027/'][aria-current='true']", text: "2027"
+    assert_selector ".site-version a[href='/']:not([aria-current])", text: "2026"
+  ensure
+    ActionController::Base.relative_url_root = before
+  end
+
+  test "at the root of its own host (no 2026 site beside it) there is no switch" do
+    render_header
+
+    assert_no_selector ".site-version"
+  end
+
   test "header has the audience links, search toggle and a Search collections menu that links to the collection pages" do
     render_header
 

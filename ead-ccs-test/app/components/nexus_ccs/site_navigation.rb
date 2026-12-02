@@ -63,7 +63,7 @@ module NexusCcs
     # They sit in the footer's link column, so the legal row stays the University's short one.
     FOOTER_SITE = [
       Link.new("Search all records", "/catalog?search_field=all_fields"),
-      Link.new("Browse the collections", "/browse"),
+      Link.new("Browse the collections", SitePrefix.path("/browse")),
       Link.new("Help and support", "/help"),
       Link.new("About Collections Navigator", "/about"),
       Link.new("Accessibility of this site", "/accessibility"),

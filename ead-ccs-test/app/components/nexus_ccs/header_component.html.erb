@@ -27,6 +27,7 @@
 
     <div class="site-header__bar">
       <%= link_to t("nexus_ccs.breadcrumb.site"), root_path, class: "site-header__title", data: { site_header_target: "title" } %>
+      <%= render site_version_switch %>
       <%# Phones: an open menu section's name is shown under the home link as plain text, so the link is never renamed or hidden -%>
       <span class="site-header__title site-header__section" data-site-header-target="section" hidden></span>
 
