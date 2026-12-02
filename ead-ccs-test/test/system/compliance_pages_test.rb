@@ -16,9 +16,11 @@ class CompliancePagesTest < ApplicationSystemTestCase
 
   test "the footer's two statements open the pages" do
     visit "/help"
-    within(".site-footer__links") { click_link "Accessibility of this site" }
+    # the footer's "This site" column (the site's own pages; "The University" column is the University's)
+    this_site = ".site-footer__main div:has(> h2.site-footer__label) .site-footer__links"
+    within(first(this_site)) { click_link "Accessibility of this site" }
     assert_selector "h1", text: "Accessibility of Collections Navigator"
-    within(".site-footer__links") { click_link "Privacy and data on this site" }
+    within(first(this_site)) { click_link "Privacy and data on this site" }
     assert_selector "h1", text: "Privacy and data on Collections Navigator"
   end
 

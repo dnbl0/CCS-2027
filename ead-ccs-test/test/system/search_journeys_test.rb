@@ -104,7 +104,7 @@ class SearchJourneysTest < ApplicationSystemTestCase
 
     assert_current_path(%r{\A/catalog/.+})
     assert_selector "h1", text: title.split.first
-    assert_selector "nav.breadcrumb-bar li > span[aria-current=page]"
+    assert_selector "nav.page-breadcrumbs li > span[aria-current=page]"
 
     click_link "Search results"
     assert_current_path(%r{\A/catalog\?})
@@ -146,7 +146,7 @@ class SearchJourneysTest < ApplicationSystemTestCase
     assert_current_path(%r{\A/catalog/advanced\?.*clause.*skull})
     assert_no_selector "dialog#blacklight-modal[open]"
     assert_selector "h1", text: "Advanced search"
-    assert_selector "nav.breadcrumb-bar li", text: "Advanced search"
+    assert_selector "nav.page-breadcrumbs li", text: "Advanced search"
     assert_selector "form.advanced"
   end
 

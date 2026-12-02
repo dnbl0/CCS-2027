@@ -39,9 +39,11 @@ class ColoursSystemTest < ApplicationSystemTestCase
     assert_selector "h2#picture-wall-heading", text: "Teal"
     assert_selector "a.explore-strip__swatch.colours__swatch--teal[aria-current=page]"
     assert_current_path "/browse/colours?colour=teal"
-    # the pictures come in gracefully: hidden on their frame's colour until loaded, then shown (none left hidden once loaded)
+    # the pictures come in gracefully: hidden on their frame's colour until loaded, then shown (none left hidden once loaded). An index
+    # with no pictures (CI's) has a wall of names only, so there is nothing to reveal.
     assert page.evaluate_script("[...document.querySelectorAll('.picture-wall__link img')].every(img => img.classList.contains('is-revealed') || !img.complete)")
-    page.document.synchronize(10) do
+    pictures = page.evaluate_script("document.querySelectorAll('.picture-wall__link img').length").positive?
+    pictures && page.document.synchronize(10) do
       loaded = page.evaluate_script("[...document.querySelectorAll('.picture-wall__link img.is-revealed')].map(img => getComputedStyle(img).opacity)")
       raise Capybara::ExpectationNotMet, "no picture revealed yet" if loaded.empty? || loaded.any? { |opacity| opacity.to_f < 1 }
     end
