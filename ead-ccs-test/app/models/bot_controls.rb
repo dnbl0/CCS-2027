@@ -41,7 +41,7 @@ module BotControls
   # The site's address in canonical links, the sitemap and the structured data. SEO_CANONICAL_BASE_URL fixes it (a proxy may
   # present the app under another host); otherwise it is the address the request came to.
   def self.base_url(request)
-    ENV["SEO_CANONICAL_BASE_URL"].presence&.chomp("/") || request.base_url
+    ENV["SEO_CANONICAL_BASE_URL"].presence&.chomp("/") || "#{request.base_url}#{SitePrefix.root}"
   end
 
   def self.sitemap_cache_hours = Integer(ENV.fetch("SEO_SITEMAP_CACHE_HOURS", 12), exception: false) || 12

@@ -15,7 +15,7 @@ module NexusCcs
 
     def label = @tip[:label]
     def text = @tip[:text]
-    def help_path = "/help##{@tip[:anchor]}"
+    def help_path = SitePrefix.path("/help##{@tip[:anchor]}")
 
     # Two tips of one topic on a page would clash, so the id carries the object's id
     def text_id = "help-tip-#{@topic.to_s.dasherize}-#{object_id}"
