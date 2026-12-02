@@ -25,7 +25,8 @@ class ExploreComponentTest < ViewComponent::TestCase
     render_inline NexusCcs::ExploreComponent.new(overview: overview)
 
     headings = page.all("section.home-section h2").map(&:text)
-    assert_equal [ "Explore the collections", "What do you want to explore?", "Classifications", "Places", "Time" ], headings
+    # "What do you want to explore?" (pictures of places, time and colours) is there only when the index gives it pictures
+    assert_equal [ "Explore the collections", "Classifications", "Places", "Time" ], headings - [ "What do you want to explore?" ]
     assert_selector "section.explore .home-section__head a.home-section__link[href='/browse/collections']", text: "See all collections"
     assert_selector "section.explore-kinds a.home-section__link[href='/browse/classifications']", text: "See all classifications"
     assert_selector "section.home-places a.home-section__link[href='/browse/places']", text: "See all places"
@@ -33,8 +34,18 @@ class ExploreComponentTest < ViewComponent::TestCase
     assert_no_selector "section.home-visit"
   end
 
+  # No category values: as with no index, no collection has a page here (LandingHelper#landing_path_for)
+  def without_category_values
+    Categories.singleton_class.alias_method :__real_values, :values
+    Categories.define_singleton_method(:values) { |_dimension| [] }
+    yield
+  ensure
+    Categories.singleton_class.alias_method :values, :__real_values
+    Categories.singleton_class.remove_method :__real_values
+  end
+
   test "Explore the collections and the University of Melbourne Art Collection: the University's simple listing, its titles and pictures" do
-    render_inline NexusCcs::ExploreComponent.new(overview: overview(image: IMAGE, indigenous_image: IMAGE))
+    without_category_values { render_inline NexusCcs::ExploreComponent.new(overview: overview(image: IMAGE, indigenous_image: IMAGE)) }
 
     museums = page.all("section.explore ul.simple-listing.simple-listing--four > li.simple-listing__item")
     assert_equal HomeCollections.museums.size + HomeCollections.art_collection.size, museums.size # the Art Collection's are in the section too

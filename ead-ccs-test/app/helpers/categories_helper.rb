@@ -53,6 +53,17 @@ module CategoriesHelper
   end
 
   # The same picture at any size: its file name
+  # A hub section's cards on the Browse page (places, time, makers, subjects: Browse::Cards), checked against the same pictures as
+  # the category sections, in the page's order: a card whose picture is already on the page keeps its name but not the picture
+  def hub_section_cards(cards)
+    @category_pictures_used ||= Set.new
+    cards.map do |card|
+      next card unless card.image
+
+      @category_pictures_used.add?(category_picture_key(card.image.path)) ? card : card.with(image: nil)
+    end
+  end
+
   def category_picture_key(src)
     File.basename(URI.parse(src.to_s).path.to_s)
   rescue URI::InvalidURIError

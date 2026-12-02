@@ -53,7 +53,7 @@ class HostileUrlsTest < ActionDispatch::IntegrationTest
     post "/lists", params: "{not json", headers: { "Content-Type" => "application/json" }
     assert_includes 400..499, response.status
 
-    post "/access_requests", params: { document_id: "emu-1", access_request: "a string, not fields" }
+    post "/access-requests", params: { document_id: "emu-1", access_request: "a string, not fields" }
     assert_includes [ 400, 404, 503 ], response.status # 503 where there is no Solr to look the record up
 
     post "/saved-searches", params: { search_id: [ 1, 2 ], name: { a: 1 } }

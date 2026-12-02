@@ -16,7 +16,7 @@
       <% next unless cards&.any? %>
       <%= render NexusCcs::HomeSectionComponent.new(id: "browse-#{hub.slug}", heading: hub.title, intro: hub.intro,
                                                     link: t("browse.cards.see_all", kind: hub.title.downcase), link_path: hub.path, extra_class: "browse-section browse-#{hub.slug}") do %>
-        <%= render NexusCcs::CardLayoutComponent.new(cards: cards, layout: :mosaic, lanes: 4, label: hub.title) %>
+        <%= render NexusCcs::CardLayoutComponent.new(cards: hub_section_cards(cards), layout: :mosaic, lanes: 4, label: hub.title) %>
       <% end %>
     <% else %>
       <% dimension = Categories.find(section[:dimension]) %>

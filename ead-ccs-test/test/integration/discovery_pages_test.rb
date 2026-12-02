@@ -122,14 +122,17 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
     get "/browse"
 
     # every way in has a section (BrowseHubs: collections, object types, classifications, materials, places, periods, makers,
-    # subjects, named collections), then More ways in
-    assert_select "main.categories-page > section.home-section.browse-section", 10
+    # subjects, named collections), then More ways in. The hubs' sections (places, periods, makers, subjects) come from the index,
+    # so they are there only when it answers; the categories' sections are given here.
+    %w[collections object-types classifications materials named-collections more].each do |slug|
+      assert_select "main.categories-page > section.home-section.browse-section.browse-#{slug}", 1
+    end
     assert_select "section.browse-object-types.home-section--tinted ul.stack:not(.stack--bare) li.stack__item", 5
     assert_select "section.browse-classifications ul.cluster[data-count='4'] li", 4
     assert_select "section.browse-materials ul.stack.stack--bare li.stack__item", 4
     assert_select "section.browse-collections.home-section--tinted ul.cluster[data-count='4']"
     assert_select "section.browse-named-collections ul.stack li.stack__item", 5
-    pictures = css_select("main img").map { |img| img["src"][%r{[^/?]+\.jpeg}] }
+    pictures = css_select("main img").map { |img| File.basename(URI(img["src"]).path) } # every picture, by its file name
     assert_equal pictures.uniq, pictures, "no picture twice"
   end
 
