@@ -15,49 +15,53 @@ class SearchJourneysTest < ApplicationSystemTestCase
     end
 
     assert_current_path(%r{\A/catalog\?.*q=skull})
-    assert_selector ".filter-has_digital_asset", text: /with digital asset:?\s*yes/i # applied by default, its name shown (drawn in capitals)
-    find(".filter-has_digital_asset a.remove").click
-    assert_no_selector ".filter-has_digital_asset"
+    assert_current_path(/has_digital_asset/) # on by default (SearchDefaults)
+    # Off: the switch beside sort where the search finds records with a digital asset; the pill on an empty page, which has no toolbar
+    if page.has_selector?("#digital-asset-switch", wait: 1)
+      find("#digital-asset-switch[aria-checked=true]").click
+    else
+      find(".no-results__filters .filter-has_digital_asset a.remove").click
+    end
+    assert_current_path(/any_assets=1/)
+    assert_selector "#digital-asset-switch[aria-checked=false]"
     assert_selector ".result-card", minimum: 12
     assert_selector ".documents-masonry"
   end
 
-  test "a search with no matches at all shows the empty state, and its link starts a new search" do
+  test "a search with no matches at all: the light search band, no sidebar, and what to try" do
     visit search_catalog_path(any_assets: "1", q: "zzzqxqxnomatch")
-    assert_selector ".results-empty .results-empty__title"
-    assert_text "Try different or broader search terms."
 
-    click_link "Start a new search"
-    assert_no_selector ".results-empty"
-    assert_current_path(root_path)
+    assert_selector ".search-banner--no-results"
+    assert_no_selector ".search-banner__title"
+    assert_no_selector "#sidebar"
+    assert_no_selector "#sortAndPerPage"
+    assert_selector ".no-results__title", exact_text: I18n.t("blacklight.search.zero_results.title")
+    assert_text "Try different or broader search terms."
+    assert_selector ".no-results__list li", count: 3
+    assert_no_selector ".no-results__filters"
+    assert_equal "zzzqxqxnomatch", find(".search-banner--no-results #q").value
   end
 
-  test "a home page search hidden by the default filter says how many results there are, and the links keep the search" do
+  test "a home page search that finds nothing shows the default filter as a pill, and taking it off keeps the search" do
     visit root_path
     within(".ccs-hero__search") do
-      fill_in "q", with: "skull"
+      fill_in "q", with: "zzzqxqxnomatch"
       click_button "Search"
     end
 
-    assert_selector ".results-empty"
-    assert_no_text(/no suggestions/i)
-    unfiltered = find("a.results-empty__unfiltered").text
-    assert_match(/\A\d+ results without the ‘With Digital Asset’ filter\z/, unfiltered)
+    assert_selector ".no-results__filters", text: /filters/i
+    assert_text "Try removing a filter or broadening your search terms."
+    assert_no_text(/\d+ results?/)
 
-    click_link "Clear all filters"
-    assert_no_selector ".results-empty"
-    assert_no_selector ".filter-has_digital_asset"
-    assert_selector ".result-card", minimum: 12
-    assert_current_path(/q=skull/)
-    assert_equal "skull", find("#q").value
-
-    go_back
-    click_link unfiltered
-    assert_selector ".result-card", minimum: 12
-    assert_current_path(/q=skull/)
+    within(".no-results__filters") { find(".filter-has_digital_asset a.remove").click }
+    assert_no_selector ".no-results__filters"
+    assert_text "Try different or broader search terms."
+    assert_current_path(/q=zzzqxqxnomatch/)
+    assert_current_path(/any_assets=1/)
+    assert_equal "zzzqxqxnomatch", find("#q").value
   end
 
-  test "the hidden-results count costs one extra Solr request, only on an empty page with filters" do
+  test "a search that finds nothing makes one Solr request, no more" do
     searches = 0
     original = Blacklight::Solr::Repository.instance_method(:search)
     Blacklight::Solr::Repository.define_method(:search) do |*args, **kwargs|
@@ -65,13 +69,8 @@ class SearchJourneysTest < ApplicationSystemTestCase
       original.bind_call(self, *args, **kwargs)
     end
 
-    visit search_catalog_path(q: "skull", f: { has_digital_asset: [ "with" ] })
-    assert_selector "a.results-empty__unfiltered"
-    assert_equal 2, searches
-
-    searches = 0
-    visit search_catalog_path(any_assets: "1", q: "skull")
-    assert_selector ".result-card", minimum: 1
+    visit search_catalog_path(q: "zzzqxqxnomatch", f: { has_digital_asset: [ "with" ] })
+    assert_selector ".no-results__filters"
     assert_equal 1, searches
   ensure
     Blacklight::Solr::Repository.define_method(:search, original)

@@ -62,23 +62,34 @@ module PlacesHelper
   # The Themes and Stories pages: each as a mosaic tile with its hero record's picture (when that record may be shown), its words and its
   # own page. items: Themes::Theme or Stories::Story; text: the line under the name
   # fallback: a lambda giving a picture for an item whose hero may not be shown (a theme: its first highlight)
+  # A story's picture is its own (from where it was first published) when it has one, else its hero record's, else the first record
+  # it is about (Stories); a theme's is its hero record's, else `fallback`. Record pictures pass Showcase.shown? (hero_pictures).
   def discovery_tiles(items, text:, fallback: nil)
-    heroes = hero_pictures(items.filter_map(&:hero))
-    items.map do |item|
-      picture = heroes[item.hero] || fallback&.call(item)
-      HomeSections::Tile.new(title: item.title, text: text.call(item), path: item.path, image: picture && DamImage.sized(AssetVersion.url(picture), 900),
+    record_ids = items.map { |item| item.hero || Array(item.try(:records)).first }
+    heroes, withheld = record_pictures(record_ids.compact)
+    items.each_with_index.map do |item, index|
+      record_picture = heroes[record_ids[index]] || fallback&.call(item)
+      # its own picture unless its record is known to be restricted or sensitive (then no picture at all), as on the record page
+      own = (item.try(:image)&.url unless withheld.include?(record_ids[index]))
+      image = own || (record_picture && DamImage.sized(AssetVersion.url(record_picture), 900))
+      HomeSections::Tile.new(title: item.title, text: text.call(item), path: item.path, image: image,
                              lead: false, cta: nil, external: false, width: nil, height: nil)
     end
   end
 
   # { record id => thumbnail path } for the records that may be shown (Showcase.shown?: licensed and not sensitive), in one request
-  def hero_pictures(ids)
-    return {} if ids.empty?
+  def hero_pictures(ids) = record_pictures(ids).first
 
-    Array(Discovery.fetch(ids.uniq)).select { |document| Showcase.shown?(document) && document["thumbnail_path_ssi"].present? }
-                                   .to_h { |document| [ document.id.to_s, document["thumbnail_path_ssi"] ] }
+  # [ { record id => thumbnail path } as hero_pictures, the ids of the records found that may not be shown ], in one request.
+  # When the index cannot answer, nothing is known: no pictures, and nothing withheld.
+  def record_pictures(ids)
+    return [ {}, [] ] if ids.empty?
+
+    shown, withheld = Array(Discovery.fetch(ids.uniq)).partition { |document| Showcase.shown?(document) }
+    [ shown.select { |document| document["thumbnail_path_ssi"].present? }.to_h { |document| [ document.id.to_s, document["thumbnail_path_ssi"] ] },
+      withheld.map { |document| document.id.to_s } ]
   rescue *SolrGuard::FAILURES, SolrGuard::Unavailable
-    {}
+    [ {}, [] ]
   end
 
   # A theme's first highlight with a picture (the theme page's own Showcase request, so it is cached and shared)

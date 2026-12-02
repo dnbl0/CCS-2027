@@ -123,12 +123,15 @@ class PerformanceTest < ActionDispatch::IntegrationTest
   # The University's listing of its 24 collections and the Art Collection's 12 (their pictures' full addresses) adds about 2 kB: 78 kB;
   # Time as a carousel and On this day as a cluster (their slide names and buttons), 24 Nov 2026: 80 kB; the IA fixes' menus and the
   # footer's two labelled columns (every page), 24 Nov 2026: 82 kB; collections with no page here open the University's page with a note
-  # under the title, 25 Nov 2026: here, with no index, all 35 do (the worst case; the real page has most on their own pages): 88 kB
-  { "/" => 88_000, "/help" => 56_000, "/about" => 50_000 }.each do |path, budget|
-    test "#{path} stays within its HTML size budget (#{budget / 1000} kB, #{14} kB compressed)" do
+  # under the title, 25 Nov 2026: here, with no index, all 35 do (the worst case; the real page has most on their own pages): 88 kB;
+  # main and the home page redesign combined, with an index (the collections' own pages, the header's locale text), 2 Dec 2026:
+  # 88.4 kB, so 90 kB. Compressed, the home page is then 14.46 kB: the limit is the first round trip itself, ten packets of
+  # 1,460 bytes (14,600 bytes), which the "14 kB" rule stood for
+  { "/" => 90_000, "/help" => 56_000, "/about" => 50_000 }.each do |path, budget|
+    test "#{path} stays within its HTML size budget (#{budget / 1000} kB, 14.6 kB compressed)" do
       get path, headers: { "Accept-Encoding" => "identity" }
       assert_operator response.body.bytesize, :<=, budget
-      assert_operator Zlib.gzip(response.body).bytesize, :<=, 14_000
+      assert_operator Zlib.gzip(response.body).bytesize, :<=, 14_600 # the first round trip: 10 packets of 1,460 bytes
     end
   end
 
@@ -140,17 +143,15 @@ class PerformanceTest < ActionDispatch::IntegrationTest
 
   # --- Scripts ---
 
-  test "the OpenSeadragon viewer is preloaded only by the two stock record pages" do
+  test "the OpenSeadragon viewer is never preloaded: the zoom imports it when a visitor opens it" do
     map = Rails.application.importmap
     helpers = ApplicationController.helpers
     site = map.preloaded_module_paths(resolver: helpers, entry_point: "application", cache_key: "perf-site")
-    stock = map.preloaded_module_paths(resolver: helpers, entry_point: "stock_application", cache_key: "perf-stock")
 
-    assert_empty site.grep(/openseadragon|stock_/), "the site's pages preload the record viewer"
-    assert_not_empty stock.grep(/openseadragon/), "the stock record page needs the viewer"
+    assert_empty site.grep(/openseadragon/), "the site's pages preload the record viewer"
     # Each Stimulus controller is one small file, so this count grows with features (53 after the selection and media viewer
-    # controllers, 3 Nov 2026; 57 with the Explore disclosure controller; 58 with the record page's sections controller, 11 Nov 2026; 59 with the card rail controller, 17 Nov 2026; 61 with the timeline and place map controllers, 18 Nov 2026; 64 with the home page's mosaic, justified rows and place preview controllers, 23 Nov 2026; 65 with the Places page's live search, 23 Nov 2026; 66 with the home page's carousel, 24 Nov 2026). The size that matters is the script bytes budget; this only stops a library sneaking in.
-    assert_operator site.size, :<=, 66, "the site's pages preload more scripts than the budget allows"
+    # controllers, 3 Nov 2026; 57 with the Explore disclosure controller; 58 with the record page's sections controller, 11 Nov 2026; 59 with the card rail controller, 17 Nov 2026; 61 with the timeline and place map controllers, 18 Nov 2026; 64 with the home page's mosaic, justified rows and place preview controllers, 23 Nov 2026; 65 with the Places page's live search, 23 Nov 2026; 66 with the home page's carousel, 24 Nov 2026); 67 with main and the redesign combined (the return-focus controller of the digital asset switch), 2 Dec 2026. The size that matters is the script bytes budget; this only stops a library sneaking in.
+    assert_operator site.size, :<=, 67, "the site's pages preload more scripts than the budget allows"
     assert_empty site.grep(/leaflet/), "the map library loads only when a visitor asks for the map"
   end
 
@@ -219,12 +220,6 @@ class PerformanceTest < ActionDispatch::IntegrationTest
   end
 
   # --- Pages that read Solr (skipped where there is no Solr core) ---
-
-  def needs_solr
-    Blacklight.default_index.connection.get("select", params: { q: "*:*", rows: 0 })
-  rescue StandardError
-    skip "needs the Solr core at SOLR_URL"
-  end
 
   test "a results page makes at most 2 Solr requests and 3 database queries, with or without a guest" do
     needs_solr

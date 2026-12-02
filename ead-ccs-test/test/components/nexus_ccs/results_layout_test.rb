@@ -165,8 +165,22 @@ class ResultsLayoutTest < ActiveSupport::TestCase
     assert_no_selector ".constraints-container"
   end
 
+  def render_sidebar(total)
+    response = Blacklight::Solr::Response.new({ "response" => { "docs" => [], "numFound" => total } }, {})
+    with_controller_class(CatalogController) do
+      with_request_url("/catalog?q=art&f[collection_ssim][]=A") do
+        render_inline(NexusCcs::FilterSidebarComponent.new(blacklight_config: config, response: response, view_config: config.index))
+      end
+    end
+  end
+
+  test "a search that found nothing has no sidebar (the static site's no-results page)" do
+    render_sidebar(0)
+    assert_no_selector ".filter-sidebar__heading"
+  end
+
   test "the sidebar leads with 'Search filters (n)', with no Advanced filters link (it is in the banner)" do
-    response = Blacklight::Solr::Response.new({ "response" => { "docs" => [], "numFound" => 0 } }, {})
+    response = Blacklight::Solr::Response.new({ "response" => { "docs" => [], "numFound" => 5 } }, {})
     with_controller_class(CatalogController) do
       with_request_url("/catalog?q=art&f[collection_ssim][]=A") do
         render_inline(NexusCcs::FilterSidebarComponent.new(blacklight_config: config, response: response, view_config: config.index))

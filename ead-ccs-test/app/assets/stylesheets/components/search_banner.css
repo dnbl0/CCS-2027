@@ -258,7 +258,7 @@
   }
 }
 
-/* FILM COPY: the live suggestions are exactly as wide as the search bar (the box, the field menu and the button), never wider: the
+/* The live suggestions are exactly as wide as the search bar (the box, the field menu and the button), never wider: the
    list is placed against the whole bar rather than the text box, and a long suggestion wraps instead of widening it */
 :is(.search-banner, .ccs-hero__search, .sticky-search) .input-group { position: relative; }
 :is(.search-banner, .ccs-hero__search, .sticky-search) .search-autocomplete-wrapper { position: static; }
@@ -284,3 +284,36 @@
 /* the open list sits above whatever follows the bar (the hero image and its saved-records tab on a phone) */
 :is(.search-banner, .ccs-hero__search) .search-banner__search { position: relative; z-index: 5; }
 .ccs-hero__content:focus-within { z-index: 3; } /* its open suggestion list covers the photo beside or below it */
+
+/* A search that found nothing (SearchBannerComponent#no_results?): the static site's no-results search, Figma "section/no-results".
+   A light grey band, 24px above and below, holding only the form at full width and a small navy "Advanced search" link. */
+.search-banner--no-results {
+  background: var(--ccs-surface-subtle);
+  color: var(--ccs-text-primary);
+}
+
+/* (results_layout.css lets the results page's band run full width; this one keeps the page container, as the message below does) */
+body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
+  max-width: var(--layout-container);
+  padding-block: var(--ccs-space-5);
+}
+.search-banner--no-results .search-banner__search { margin-top: 0; }
+.search-banner--no-results .search-banner__form { max-width: none; }
+.search-banner--no-results .input-group:focus-within { box-shadow: 0 0 0 3px var(--ccs-focus-ring-glow); }
+
+.search-banner--no-results .advanced_search {
+  font-size: var(--ccs-font-size-sm);
+  line-height: 1.25rem;
+  color: var(--ccs-text-brand) !important;
+}
+
+.search-banner--no-results .advanced_search:hover { color: var(--ccs-text-link) !important; }
+.search-banner--no-results .advanced_search:focus-visible { outline-color: var(--ccs-focus-ring); }
+
+@media (max-width: 767px) {
+  /* (results_layout.css lets the results page's band run full width; this one keeps the page container, as the message below does) */
+body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
+  max-width: var(--layout-container);
+  padding-block: var(--ccs-space-5);
+}
+}

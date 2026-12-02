@@ -25,7 +25,7 @@ class ExploreComponentTest < ViewComponent::TestCase
     render_inline NexusCcs::ExploreComponent.new(overview: overview)
 
     headings = page.all("section.home-section h2").map(&:text)
-    assert_equal [ "Explore the collections", "Classifications", "Places", "Time" ], headings
+    assert_equal [ "Explore the collections", "What do you want to explore?", "Classifications", "Places", "Time" ], headings
     assert_selector "section.explore .home-section__head a.home-section__link[href='/browse/collections']", text: "See all collections"
     assert_selector "section.explore-kinds a.home-section__link[href='/browse/classifications']", text: "See all classifications"
     assert_selector "section.home-places a.home-section__link[href='/browse/places']", text: "See all places"

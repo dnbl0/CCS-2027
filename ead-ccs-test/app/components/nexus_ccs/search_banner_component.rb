@@ -4,9 +4,6 @@ module NexusCcs
   # Dark banner under the site header: page title, result summary and the search form.
   # Takes the place of Blacklight's light search band (Blacklight::SearchNavbarComponent).
   class SearchBannerComponent < Blacklight::SearchNavbarComponent
-    TITLE = "Search the collections"
-    DESCRIPTION = "Explore artworks, objects, manuscripts, photographs and recordings held across the University of Melbourne's cultural collections."
-
     # The gem's default classes size the form with grid columns; the banner sizes it in CSS.
     def search_bar_component
       search_bar_component_class.new(
@@ -30,6 +27,15 @@ module NexusCcs
 
     def controllers
       { controller: "select-dropdown", "select-dropdown-selector-value": "select.search-field" }
+    end
+
+    # A search that found nothing: the band is the static site's no-results search (Figma "section/no-results"), light grey
+    # with only the form; no title and no count
+    def no_results?
+      response = helpers.instance_variable_get(:@response)
+      return false unless response && helpers.controller_name == "catalog" && helpers.action_name == "index"
+
+      response.total.to_i.zero? && helpers.has_search_parameters?
     end
 
     def summary

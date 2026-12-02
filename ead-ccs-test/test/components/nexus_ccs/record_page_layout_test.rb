@@ -170,7 +170,7 @@ class RecordPageLayoutTest < ActiveSupport::TestCase
     assert_no_selector "svg, img, .record-card"
 
     render_inline(NexusCcs::NoImageComponent.new(document: doc("collection_ssim" => [ "Medical History Museum" ]), url: "http://example.test/catalog/emu-1"))
-    assert_selector "p.no-image a[href^='mailto:mhm.info@unimelb.edu.au?']"
+    assert_selector "p.no-image a[href^='mailto:MDHS-museum@unimelb.edu.au?']"
 
     render_inline(NexusCcs::NoImageComponent.new(document: doc("collection_ssim" => [ "Somewhere else" ]), url: "http://example.test/catalog/emu-1"))
     assert_selector "p.no-image", text: "No image of this record is available online."

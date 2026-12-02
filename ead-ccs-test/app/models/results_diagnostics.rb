@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-# "Why am I seeing these results?" (CCS-43): what a results page can tell a visitor about a search that found nothing or only a
-# few records, in plain language and without Solr's vocabulary. The page's words come from the search the visitor made (its
+# "Why am I seeing these results?" (CCS-43): what a results page can tell a visitor about a search that found only a few
+# records, in plain language and without Solr's vocabulary. The page's words come from the search the visitor made (its
 # parameters) and from the facts SearchService adds to the response: how many records the search finds without each filter
-# (Removal#total), asked only when the search finds none or few. The panel itself is NexusCcs::SearchDiagnosticsComponent.
+# (Removal#total), asked only when the search finds a few. (A search that found nothing has its own page, catalog/_zero_results.) The panel itself is NexusCcs::SearchDiagnosticsComponent.
 module ResultsDiagnostics
   # "Few" results: the panel is offered below this many, and the extra counts are asked for
   FEW_RESULTS = 10
@@ -12,7 +12,7 @@ module ResultsDiagnostics
 
   FILTER_KEYS = %w[f f_inclusive range].freeze
 
-  # One filter the visitor could take off. params: the search without it (string keys, as ZeroResults.without_filters).
+  # One filter the visitor could take off. params: the search without it (string keys).
   # total: how many records that search finds, nil until counted.
   Removal = Data.define(:field, :label, :params, :total) do
     def with_total(count) = with(total: count)
@@ -23,13 +23,13 @@ module ResultsDiagnostics
     attr_accessor :filter_removals
   end
 
-  # Whether the panel is offered: a search or filters were given, and there are fewer than FEW_RESULTS records
+  # Whether the panel is offered: a search or filters were given, and there are some records but fewer than FEW_RESULTS
   def self.applies?(total:, params:)
-    total < FEW_RESULTS && (params["q"].present? || params["clause"].present? || FILTER_KEYS.any? { |key| params[key].present? })
+    total.positive? && total < FEW_RESULTS && (params["q"].present? || params["clause"].present? || FILTER_KEYS.any? { |key| params[key].present? })
   end
 
   # Each filter value or year range, as something that can be taken off, in the order the page lists them. Taking the
-  # default "With Digital Asset: Yes" off leaves the any_assets marker so it does not come back (DigitalAssetFilterField).
+  # default "With a digital asset" off leaves the any_assets marker so it does not come back (DigitalAssetFilterField).
   # params: the search state's parameters (string keys); facets: blacklight_config.facet_fields
   def self.removals(params, facets)
     params = params.to_h.deep_stringify_keys.except("page", "controller", "action")
@@ -46,13 +46,10 @@ module ResultsDiagnostics
     list
   end
 
-  # "Collection: Grainger Museum"; a query facet's choice by its own label ("Open licence (public domain)"), with the filter's
-  # name when the label alone says nothing ("With Digital Asset: Yes")
+  # "Collection: Grainger Museum"; a query facet's choice by its own label ("Open licence (public domain)", "With a digital asset")
   def self.value_label(field, value, facets)
     config = facets[field]
-    named = config&.query&.dig(value.to_s, :label)
-    named = "#{field_label(field, facets)}: #{named}" if named && field == SearchDefaults::DIGITAL_ASSET_FIELD
-    named || "#{field_label(field, facets)}: #{value}"
+    config&.query&.dig(value.to_s, :label) || "#{field_label(field, facets)}: #{value}"
   end
 
   def self.range_label(field, range, facets)

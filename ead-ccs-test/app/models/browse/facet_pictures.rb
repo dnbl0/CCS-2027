@@ -101,7 +101,7 @@ module Browse
     def leading?(picture, want) = want.is_a?(Array) && want.last.include?(Array(picture[want.first]).first)
 
     def query(want)
-      return Browse.field_query(want.first, want.last) if want.is_a?(Array)
+      return SolrQuery.field(want.first, want.last) if want.is_a?(Array)
 
       "date_start_isi:[#{want.first || '*'} TO #{want.last}]"
     end

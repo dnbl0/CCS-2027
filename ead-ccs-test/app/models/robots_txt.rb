@@ -8,7 +8,7 @@ module RobotsTxt
     /bookmarks /selection /saved_searches /saved-searches /search_history /search-history /lists /compare /access_requests /access-requests /my-data /downloads
     /catalog/facet/ /catalog/range_limit /catalog/suggest /catalog/opensearch
     /catalog/*/metadata /catalog/*/sensitivity /catalog/*/citation /catalog/*/manifest.json
-    /stock/ /branded-stock/ /digital-assets/
+    /digital-assets/
   ]).uniq.freeze
 
   def self.to_s(base_url)

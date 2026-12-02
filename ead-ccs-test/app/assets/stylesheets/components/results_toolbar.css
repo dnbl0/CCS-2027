@@ -196,9 +196,9 @@
   --bs-dropdown-item-padding-x: 0.875rem;
   --bs-dropdown-item-padding-y: 0.6875rem;
   --bs-dropdown-link-color: var(--ccs-text-primary);
-  --bs-dropdown-link-hover-bg: #e3f4fb;
+  --bs-dropdown-link-hover-bg: var(--palette-cyan-94-2);
   --bs-dropdown-link-hover-color: var(--ccs-text-primary);
-  --bs-dropdown-link-active-bg: #e3f4fb;
+  --bs-dropdown-link-active-bg: var(--palette-cyan-94-2);
   --bs-dropdown-link-active-color: var(--ccs-text-primary);
   margin-top: -1px !important;
   border-top: 0;
@@ -272,7 +272,91 @@
   fill: currentColor;
 }
 
-/* Phones and small tablets (under 768px): Sort and per page share a row, Filters and the view buttons the next, with the full
+/* "With a digital asset": an on/off switch before sort (NexusCcs::DigitalAssetSwitchComponent, as on CCS-Static). It looks like
+   the Open licence switch in the sidebar (advanced_rules.css): a navy outlined track whose knob moves to the end and whose track
+   fills when on, so position shows the state as well as colour. The button is the control's full height (48px). */
+#sortAndPerPage .asset-switch {
+  flex: none;
+  display: flex;
+  min-width: 0;
+}
+
+.asset-switch__form {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+}
+
+.asset-switch__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ccs-space-2);
+  min-height: 3rem;
+  padding: 0 var(--ccs-space-2) 0 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--ccs-font-size-sm);
+  font-weight: var(--ccs-font-weight-semibold);
+  line-height: var(--ccs-line-height-snug);
+  color: var(--ccs-text-primary);
+  text-align: start;
+  cursor: pointer;
+}
+
+/* One line where there is room; the label wraps beside the track on a narrow screen or with large text (WCAG 1.4.10) */
+.asset-switch__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .asset-switch__label { white-space: nowrap; }
+}
+
+.asset-switch__track {
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.5rem;
+  border: 2px solid var(--ccs-navy-1100);
+  border-radius: var(--ccs-radius-pill);
+  background: var(--ccs-white);
+}
+
+.asset-switch__thumb {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: var(--ccs-radius-circle);
+  background: var(--ccs-navy-1100);
+  transition: transform 120ms ease;
+}
+
+.asset-switch__button[aria-checked="true"] .asset-switch__track { background: var(--ccs-action-primary); }
+.asset-switch__button[aria-checked="true"] .asset-switch__thumb { transform: translateX(1.25rem); }
+
+.asset-switch__button:focus-visible {
+  outline: 3px solid var(--ccs-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asset-switch__thumb { transition: none; }
+}
+
+/* Windows High Contrast: the track and knob in system colours, the track filled when on */
+@media (forced-colors: active) {
+  .asset-switch__track { border-color: ButtonText; }
+  .asset-switch__thumb { background: ButtonText; forced-color-adjust: none; }
+  .asset-switch__button[aria-checked="true"] .asset-switch__track { background: Highlight; }
+  .asset-switch__button[aria-checked="true"] .asset-switch__thumb { background: HighlightText; }
+}
+
+/* Phones and small tablets (under 768px): the digital asset switch on a row of its own, then Sort and per page share a row,
+   Filters and the view buttons the next, with the full
    labels ("Sort by relevance", "40 per page") that Bootstrap's d-none would hide at this width */
 @media (max-width: 767.98px) {
   #sortAndPerPage .search-widgets {
@@ -287,16 +371,17 @@
     max-width: none;
   }
 
-  #sortAndPerPage .sort-dropdown { grid-area: 1 / 1; }
-  #sortAndPerPage .per_page-dropdown { grid-area: 1 / 2; }
+  #sortAndPerPage .asset-switch { grid-area: 1 / 1 / 2 / 3; }
+  #sortAndPerPage .sort-dropdown { grid-area: 2 / 1; }
+  #sortAndPerPage .per_page-dropdown { grid-area: 2 / 2; }
 
   #sortAndPerPage .filters-toggle {
-    grid-area: 2 / 1;
+    grid-area: 3 / 1;
     justify-self: start;
   }
 
   #sortAndPerPage .search-widgets > [data-controller="tooltip"] {
-    grid-area: 2 / 2;
+    grid-area: 3 / 2;
     justify-self: end;
   }
 

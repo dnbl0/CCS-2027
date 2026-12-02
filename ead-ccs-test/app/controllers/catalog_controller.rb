@@ -71,6 +71,8 @@ class CatalogController < ApplicationController
     config.index.sidebar_component = NexusCcs::FilterSidebarComponent
     config.index.constraints_component = NexusCcs::ConstraintsComponent
     config.add_results_collection_tool(:filters_toggle, component: NexusCcs::FilterToggleComponent)
+    # "With a digital asset" is a setting here, before sort and per page, not a filter (DigitalAssetSwitch)
+    config.add_results_collection_tool(:digital_asset_switch, component: NexusCcs::DigitalAssetSwitchComponent)
     config.add_results_collection_tool(:sort_widget)
     config.add_results_collection_tool(:per_page_widget)
     config.add_results_collection_tool(:view_type_group)
@@ -182,7 +184,7 @@ class CatalogController < ApplicationController
   def blacklight_suggestions
     suggestions_service.suggestions
   rescue StandardError => error
-    Rails.logger.warn("Suggestions unavailable: #{error.class}: #{error.message}")
+    Discovery.log_failure("Suggestions", error)
     []
   end
 

@@ -27,20 +27,13 @@ en:
         creator:
           heading: "More by this creator"
           description: "Other objects by %{values}."
-        period:
-          heading: "From the same period"
-          description: "Objects from %{values}."
-          years: "Objects made between %{from} and %{to}."
         place:
           heading: "From the same place"
           description: "Objects from %{values}."
-        type:
-          heading: "More of this type"
-          description: "Other objects described as %{values}."
     related:
       heading: "Related objects"
     recently_viewed:
       heading: "Recently viewed"
   seo:
     description:
-      discover: "Featured records, the record of the day and the most viewed records in the University of Melbourne's cultural collections."
+      discover: "Featured records, the record of the day and the most viewed records in the University of Melbourne's museums and collections."

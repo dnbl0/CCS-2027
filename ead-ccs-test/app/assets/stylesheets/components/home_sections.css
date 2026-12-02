@@ -324,7 +324,7 @@ turbo-frame#places-results[aria-busy="true"] { opacity: 0.6; transition: opacity
 @media (max-width: 991.98px) { .simple-listing { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 575.98px) { .simple-listing { grid-template-columns: minmax(0, 1fr); } }
 .simple-listing__item { position: relative; min-width: 0; }
-.simple-listing__img { display: block; width: 100%; aspect-ratio: 16 / 10; margin: 0 0 24px; object-fit: cover; background: var(--ccs-surface-subtle); }
+.simple-listing__img { display: block; width: 100%; aspect-ratio: 16 / 10; margin: 0 0 24px; object-fit: contain; background: var(--ccs-surface-subtle); }
 .simple-listing__heading { margin: 0; font-family: var(--ccs-font-family-sans); font-size: 1.5rem; font-weight: var(--ccs-font-weight-semibold); line-height: 1.2; }
 .simple-listing__link { color: var(--ccs-text-link); text-decoration: underline; text-underline-offset: 0.12em; }
 .simple-listing__away { margin: var(--ccs-space-2) 0 0; color: var(--ccs-text-secondary); font-size: var(--ccs-font-size-sm); }
@@ -351,7 +351,7 @@ turbo-frame#places-results[aria-busy="true"] { opacity: 0.6; transition: opacity
 
 .stack__card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--ccs-radius-md); background: var(--ccs-surface-default); box-shadow: var(--ccs-shadow-md); }
 .stack__media { aspect-ratio: 757 / 817; overflow: hidden; background: var(--ccs-surface-subtle); } /* overflow: its picture never stretches it */
-.stack__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.stack__media img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .stack__body { display: flex; flex-direction: column; gap: var(--ccs-space-1); height: 7.5rem; padding: 19px var(--ccs-space-4) var(--ccs-space-4); overflow: hidden; }
 .stack__title { margin: 0; font-family: var(--ccs-font-family-sans); font-size: var(--ccs-font-size-lg); font-weight: var(--ccs-font-weight-semibold); line-height: 1.25; }
 .stack__link { color: var(--ccs-text-primary); text-decoration: none; }

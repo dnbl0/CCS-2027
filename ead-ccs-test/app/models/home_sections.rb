@@ -22,7 +22,7 @@ module HomeSections
     by_label = links.index_by(&:label)
     ExploreEntryPoints.kinds.filter_map do |label, values|
       link = by_label[label] or next
-      filter = Browse.field_query(ExploreEntryPoints::CLASSIFICATION_FIELD, values)
+      filter = SolrQuery.field(ExploreEntryPoints::CLASSIFICATION_FIELD, values)
       about = Rails.cache.fetch(SuppressedRecord.cache_key("home/kind_about/v1/#{label}"), expires_in: 1.day) { CardDescription.for(filter: filter, kinds: false) }
       collage(label, link.count, helpers.search_action_path(link.query), [ filter ], helpers, KIND_PICTURES, intro: about.presence)
     end
@@ -34,7 +34,7 @@ module HomeSections
   def place_collages(tiles, helpers)
     used = Set.new
     tiles.map do |tile|
-      collage(tile.label, tile.count, helpers.search_action_path(tile.query), [ Browse.field_query("production_place_ssim", tile.label) ],
+      collage(tile.label, tile.count, helpers.search_action_path(tile.query), [ SolrQuery.field("production_place_ssim", tile.label) ],
               helpers, PLACE_PICTURES, used, intro: tile.intro)
     end
   end

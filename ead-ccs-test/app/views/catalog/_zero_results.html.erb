@@ -1,45 +1,22 @@
-<%# The empty state, after the static search page's "No records match your search": a serif title, a hint and the next
-    step. When the filters hide results (ZeroResults), it says how many and its links keep the search; otherwise it
-    keeps the Jira requirement's title (locale file) and offers a new search. %>
-<% filters = search_state.to_hash %>
-<% hidden = @response.respond_to?(:unfiltered_total) ? @response.unfiltered_total.to_i : 0 %>
-<% cleared = search_action_url(ZeroResults.without_filters(filters)) %>
-<%# Each filter taken off on its own, where that finds something (counted by SearchService), most first; only when there are several
-    (one filter is the link above). Then related categories (ZeroResults). %>
-<% all_removals = Array(@response.try(:filter_removals)) %>
-<% removals = all_removals.size > 1 ? all_removals.select { |removal| removal.total.to_i.positive? }.sort_by { |removal| -removal.total } : [] %>
-<% related = Array(@response.try(:related_categories)) %>
-<div id="documents" class="noresults results-empty">
-  <% if hidden.positive? %>
-    <h3 class="results-empty__title"><%= t("blacklight.search.zero_results.filtered_title") %></h3>
-    <p class="results-empty__text">
-      <%= link_to t(ZeroResults.only_default_filter?(filters) ? "blacklight.search.zero_results.without_default_filter" : "blacklight.search.zero_results.without_filters",
-                    count: hidden, total: number_with_delimiter(hidden)), cleared, class: "results-empty__unfiltered" %>
-    </p>
-    <%= link_to t("blacklight.search.zero_results.clear_filters"), cleared, class: "results-empty__button" %>
-  <% else %>
-    <h3 class="results-empty__title"><%= t("blacklight.search.zero_results.title") %></h3>
-    <p class="results-empty__text"><%= t("blacklight.search.zero_results.hint") %></p>
-    <%= link_to t("blacklight.search.zero_results.new_search"), root_path, class: "results-empty__button results-empty__new-search" %>
-  <% end %>
-  <% if removals.any? || related.any? %>
-    <div class="results-empty__help">
-      <% if removals.any? %>
-        <h4 id="zero-remove-heading"><%= t("nexus_ccs.zero_results.remove_heading") %></h4>
-        <ul class="results-empty__list results-empty__removals" aria-labelledby="zero-remove-heading">
-          <% removals.each do |removal| %>
-            <li><%= link_to t("nexus_ccs.zero_results.remove", filter: removal.label, count: removal.total, number: number_with_delimiter(removal.total)), search_action_path(removal.params) %></li>
-          <% end %>
-        </ul>
+<%# A search that found nothing, after the static site's no-results page (Figma "section/no-results"): the filters still applied,
+    as pills that each take one off (NexusCcs::ConstraintsComponent, filters_only); the Jira wording (CCS-124); a hint; and what to
+    try. No counts. The search form is in the light band above (NexusCcs::SearchBannerComponent) and there is no sidebar
+    (NexusCcs::FilterSidebarComponent). %>
+<% filtered = ZeroResults.filtered?(search_state.to_hash) %>
+<div id="documents" class="no-results">
+  <%= render NexusCcs::ConstraintsComponent.new(search_state: search_state, filters_only: true) if filtered %>
+
+  <div class="no-results__message">
+    <h3 class="no-results__title"><%= t("blacklight.search.zero_results.title") %></h3>
+    <p class="no-results__hint"><%= t(filtered ? "blacklight.search.zero_results.hint_filtered" : "blacklight.search.zero_results.hint") %></p>
+  </div>
+
+  <div class="no-results__try">
+    <p class="no-results__subtitle" id="no-results-try"><%= t("blacklight.search.zero_results.try") %></p>
+    <ul class="no-results__list" aria-labelledby="no-results-try">
+      <% t("blacklight.search.zero_results.tips").each do |tip| %>
+        <li><%= tip %></li>
       <% end %>
-      <% if related.any? %>
-        <h4 id="zero-related-heading"><%= t("nexus_ccs.zero_results.related_heading") %></h4>
-        <ul class="results-empty__list results-empty__related" aria-labelledby="zero-related-heading">
-          <% related.each do |category| %>
-            <li><%= link_to search_action_path(category.query) do %><%= category.value %><span class="results-empty__kind"> (<%= category.kind %>)</span><% end %></li>
-          <% end %>
-        </ul>
-      <% end %>
-    </div>
-  <% end %>
+    </ul>
+  </div>
 </div>

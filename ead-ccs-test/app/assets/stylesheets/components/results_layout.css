@@ -123,38 +123,73 @@ body.blacklight-catalog-index .search-banner__inner {
   border: 0;
 }
 
-/* The empty state, after the static search page: a serif title, a muted hint and a cyan button */
-.results-empty {
+/* A search that found nothing (catalog/_zero_results), after the static site's no-results page and Figma "section/no-results":
+   a Filters row of pills, the message, a hint, then what to try. One column (no sidebar); 24px between groups, 48px below. */
+.no-results {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: var(--ccs-space-5);
+  max-width: var(--layout-container); /* the page container, lined up with the search band above */
+  margin-inline: auto;
+  padding: var(--ccs-space-5) var(--space-32) var(--ccs-space-8);
+  color: var(--ccs-text-primary);
+}
+
+@media (max-width: 768px) {
+  .no-results { padding-inline: var(--space-16); }
+}
+
+.no-results__filters { gap: var(--ccs-space-4); }
+
+.no-results__filters-label {
+  font-size: var(--ccs-font-size-sm);
+  font-weight: var(--ccs-font-weight-semibold);
+  line-height: var(--ccs-line-height-tight);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ccs-text-brand);
+}
+
+/* The title and its hint, 8px apart; "Try" and its list, 10px apart */
+.no-results__message,
+.no-results__try {
+  display: flex;
+  flex-direction: column;
   gap: var(--ccs-space-2);
 }
 
-.results-empty__title {
+.no-results__try { gap: 0.625rem; }
+
+.no-results__title {
   margin: 0;
   font-family: var(--ccs-font-body);
   font-size: var(--ccs-heading-subsection-size);
-  font-weight: var(--ccs-heading-weight-strong);
+  font-weight: var(--ccs-font-weight-semibold);
+  line-height: var(--ccs-line-height-tight);
+  color: var(--ccs-text-brand);
+  text-wrap: balance;
 }
 
-.results-empty__text {
+.no-results__hint {
   margin: 0;
-  font-size: var(--font-size-15);
-  color: var(--col-text-muted);
+  font-size: var(--ccs-font-size-sm);
+  line-height: var(--ccs-line-height-normal);
+  color: var(--ccs-text-secondary);
 }
 
-.results-empty__button {
-  margin-top: var(--ccs-space-2);
-  padding: var(--space-10) var(--space-18);
-  background: var(--col-btn-action-bg);
-  font-size: var(--font-size-15);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: none;
-  color: var(--col-btn-action-text);
+.no-results__subtitle {
+  margin: 0;
+  font-size: var(--ccs-font-size-sm);
+  font-weight: var(--ccs-font-weight-semibold);
+  line-height: var(--ccs-line-height-normal);
 }
 
-.results-empty__button:focus-visible {
-  outline: 3px solid var(--ccs-focus-ring);
-  outline-offset: 3px;
+.no-results__list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  font-size: var(--ccs-font-size-sm);
+  line-height: var(--ccs-line-height-normal);
 }
+
+.no-results__list li + li { margin-block-start: var(--ccs-space-1); }

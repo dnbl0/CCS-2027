@@ -31,8 +31,11 @@ class SearchHistoryTest < ApplicationSystemTestCase
     heading = find("th.history-actions-heading").evaluate_script("this.getBoundingClientRect().left + parseFloat(getComputedStyle(this).paddingLeft)").round
     group = first(".history-actions__group").evaluate_script("this.getBoundingClientRect().left").round
     assert_in_delta heading, group, 1, "the Actions heading starts at #{heading}px, its icons at #{group}px"
-    assert_selector "td.filters .applied-filter .filter-value", text: /\Ayes\z/i, count: 3 # drawn in capitals
-    assert_selector "td.filters .applied-filter .filter-name", text: /with digital asset/i, count: 3 # this filter shows its name
+    assert_selector "td.filters .applied-filter .filter-value", text: /\Awith a digital asset\z/i, count: 3 # drawn in capitals
+    # Every pill shows only its value: the filter's name is in the page for screen readers but takes no room on screen
+    widths = page.evaluate_script("[...document.querySelectorAll('td.filters .applied-filter .filter-name')].map((n) => n.getBoundingClientRect().width)")
+    assert_equal 3, widths.size
+    assert widths.all? { |width| width <= 1 }, "a filter's name shows on screen: #{widths}"
   end
 
   test "each row has Save, Share and Delete icon buttons, at least 24px square, named for their search" do
@@ -57,7 +60,7 @@ class SearchHistoryTest < ApplicationSystemTestCase
     assert_equal find("[role=tooltip]")[:id], button[:"aria-describedby"]
 
     find("[role=tooltip]").hover # the pointer moves from the button onto the tooltip
-    sleep 0.4
+    sleep 0.4 # longer than action_tooltip_controller.js's 150 ms hide delay: the tooltip must outlast it, so this waits on purpose
     assert_selector "[role=tooltip]", text: "Save"
 
     first("h1").hover
@@ -102,7 +105,7 @@ class SearchHistoryTest < ApplicationSystemTestCase
 
     first_row_button("Delete").hover
     assert_selector "[role=tooltip]", text: "Delete"
-    sleep 0.5 # the tooltip fades in: axe reads the colours once it has
+    wait_for_animations # the tooltip fades in: axe reads the colours once it has
     assert_accessible
   end
 

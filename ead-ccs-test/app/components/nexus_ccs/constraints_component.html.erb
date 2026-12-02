@@ -1,10 +1,14 @@
-<%= content_tag @tag || :div, id: @id, class: @classes do %>
-  <h2 class="constraints-label" aria-live="polite"><%= heading %></h2>
-
-  <% if query_constraints_area.present? %>
-    <% query_constraints_area.each do |constraint| %><%= constraint %><% end %>
+<%= content_tag @tag || :div, **wrapper_attributes do %>
+  <% if @filters_only %>
+    <span class="constraints-label no-results__filters-label" id="<%= FILTERS_LABEL_ID %>"><%= t("blacklight.search.zero_results.filters") %></span>
   <% else %>
-    <%= query_constraints %>
+    <h2 class="constraints-label" aria-live="polite"><%= heading %></h2>
+
+    <% if query_constraints_area.present? %>
+      <% query_constraints_area.each do |constraint| %><%= constraint %><% end %>
+    <% else %>
+      <%= query_constraints %>
+    <% end %>
   <% end %>
 
   <% if facet_constraints_area.present? %>

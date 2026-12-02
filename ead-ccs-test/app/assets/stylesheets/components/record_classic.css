@@ -5,10 +5,10 @@
  * below 1024px. Markup: NexusCcs::RecordDocumentComponent (.record--classic).
  */
 .record--classic {
-  --record-text: #1b1f2a;
-  --record-text-muted: #3b4050;
-  --record-rule: #f1efea;
-  --record-link: #0b2a6b;
+  --record-text: var(--palette-navy-14-2);
+  --record-text-muted: var(--palette-navy-27-2);
+  --record-rule: var(--palette-stone-93);
+  --record-link: var(--palette-navy-23);
 }
 
 /* Title band under the breadcrumb (decorative: the h1 is in the summary) */
@@ -20,7 +20,7 @@
 }
 
 /* The media band */
-.record--classic .record-band { background: #1a1a1a; border-bottom: 1px solid var(--ccs-border-panel); color: var(--ccs-text-inverse); }
+.record--classic .record-band { background: var(--palette-grey-10); border-bottom: 1px solid var(--ccs-border-panel); color: var(--ccs-text-inverse); }
 .record--classic .record-band__inner { max-width: calc(75rem + 2 * var(--record-gutter)); margin-inline: auto; padding: var(--ccs-space-7) var(--record-gutter) var(--ccs-space-4); }
 .record--classic .record-band--empty { background: var(--ccs-surface-subtle); color: inherit; }
 .record--classic .digital-assets__main { background: transparent; }
@@ -79,7 +79,7 @@
 .record--classic .record-details__list { margin: 0; padding: var(--ccs-space-2) var(--ccs-space-5) var(--ccs-space-3); }
 .record--classic .record-details__row {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ccs-space-1); padding-block: var(--ccs-space-3);
-  border-bottom: 1px solid var(--record-rule); font-size: 0.9375rem; line-height: 1.5; color: var(--record-text);
+  border-bottom: 1px solid var(--record-rule); font-size: var(--ccs-font-size-ui); line-height: 1.5; color: var(--record-text);
 }
 .record--classic .record-details__row:last-child { border-bottom: 0; }
 @media (min-width: 768px) { .record--classic .record-details__row { grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: var(--ccs-space-5); } }
@@ -93,14 +93,14 @@
 .record--classic .record-copyright__list { display: flex; flex-direction: column; margin: 0; padding: var(--ccs-space-3) var(--ccs-space-5) 0; }
 .record--classic .record-copyright__item { padding-block: var(--ccs-space-3); border-top: 1px solid var(--record-rule); font-size: var(--ccs-font-size-sm); line-height: 1.5; color: var(--record-text-muted); }
 .record--classic .record-copyright__item:first-child { padding-top: 0; border-top: 0; }
-.record--classic .record-copyright__item dt { margin-bottom: 3px; font-size: 0.8125rem; font-weight: var(--ccs-font-weight-bold); line-height: 1.5; color: var(--record-text); }
+.record--classic .record-copyright__item dt { margin-bottom: 3px; font-size: var(--ccs-font-size-2xs); font-weight: var(--ccs-font-weight-bold); line-height: 1.5; color: var(--record-text); }
 .record--classic .record-copyright__item dd { margin: 0; overflow-wrap: anywhere; }
 .record--classic .record-copyright__item a,
 .record--classic .record-copyright__terms a { color: var(--record-link); }
 .record--classic .record-copyright__none { margin: 0; padding: 0 var(--ccs-space-5); font-size: var(--ccs-font-size-sm); color: var(--record-text-muted); }
-.record--classic .record-copyright__terms { margin: 0; padding: var(--ccs-space-3) var(--ccs-space-5) var(--ccs-space-5); font-size: 0.9375rem; font-weight: var(--ccs-font-weight-semibold); }
+.record--classic .record-copyright__terms { margin: 0; padding: var(--ccs-space-3) var(--ccs-space-5) var(--ccs-space-5); font-size: var(--ccs-font-size-ui); font-weight: var(--ccs-font-weight-semibold); }
 .record--classic .record-copyright__terms a { text-decoration: underline; text-underline-position: from-font; }
-.record--classic .record-copyright__contact { padding: var(--ccs-space-4) var(--ccs-space-5) var(--ccs-space-5); border-top: 1px solid #ece9e3; font-size: var(--ccs-font-size-sm); }
+.record--classic .record-copyright__contact { padding: var(--ccs-space-4) var(--ccs-space-5) var(--ccs-space-5); border-top: 1px solid var(--palette-stone-91); font-size: var(--ccs-font-size-sm); }
 
 @media (max-width: 767px) {
   .record--classic .record-banner__title { font-size: var(--ccs-font-size-3xl); }
@@ -123,3 +123,43 @@
 /* Every link and button on the record page shows the site's focus ring when reached by keyboard (WCAG 2.4.7), including the
    persistent link and Download metadata, which this layout's cards would otherwise leave without one */
 .record--classic :is(a, button, summary, input):focus-visible { outline: 3px solid var(--ccs-focus-ring); outline-offset: 2px; }
+
+/* Record page: the title, creator and tags, then the details, in the left column; the actions and the Copyright card in the right
+      one. The right column is its own stack, so a tall actions block never opens a gap under the tags. */
+.record--classic .record-main__inner { grid-template-columns: minmax(0, 1fr); gap: var(--ccs-space-5) var(--ccs-space-6); padding-block: var(--ccs-space-6) 3.5rem; }
+.record--classic .record-summary { order: 1; }
+.record--classic .record-main__side { display: contents; }
+.record--classic .record-summary__actions { order: 2; max-width: none; justify-self: stretch; }
+.record--classic .record-main__details { order: 3; }
+.record--classic .record-copyright { order: 4; }
+@media (min-width: 1024px) {
+  .record--classic .record-main__inner { grid-template-columns: minmax(0, 1fr) 25.625rem; grid-template-rows: auto 1fr; }
+  .record--classic .record-summary { grid-column: 1; grid-row: 1; }
+  .record--classic .record-main__details { grid-column: 1; grid-row: 2; }
+  .record--classic .record-main__side { display: flex; flex-direction: column; gap: var(--ccs-space-5); grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* The record's actions: one set of matching buttons in two equal columns (Save and Add to list were plain text beside outlined buttons) */
+.record--classic .record-actions { gap: var(--ccs-space-4); }
+.record--classic .record-actions__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ccs-space-2); align-items: stretch; }
+.record--classic .record-actions__row :is(.record-summary__save, .compare-actions) { display: contents; }
+.record--classic .record-actions__row :is(.save-control, .save-control form, .save-control .toggle-bookmark, .list-menu, .compare-actions__form, .record-summary__cite, .record-summary__share, .cite, .share) { display: block; width: 100%; margin: 0; }
+.record--classic .list-menu { position: relative; }
+.record--classic .record-actions__row :is(.save-control .toggle-bookmark .toggle-bookmark-label, .list-menu__button, .compare-actions__link, .compare-actions__button, .cite__button, .share__button) {
+  display: flex; align-items: center; justify-content: center; gap: var(--ccs-space-2); box-sizing: border-box; width: 100%; min-height: 2.75rem;
+  padding: 0 var(--ccs-space-3); border: 1px solid var(--ccs-navy-1100); border-radius: var(--ccs-radius-none); background: var(--ccs-white);
+  font-size: var(--ccs-font-size-md); font-weight: var(--ccs-font-weight-semibold); line-height: 1.2; color: var(--ccs-navy-1100); text-decoration: none;
+}
+.record--classic .record-actions__row :is(.save-control .toggle-bookmark .toggle-bookmark-label, .list-menu__button, .compare-actions__link, .compare-actions__button, .cite__button, .share__button):hover { background: var(--ccs-cyan-100); color: var(--ccs-navy-1100); }
+.record--classic .record-actions__row :is(.save-control__text, .list-menu__text) { text-decoration: none !important; }
+.record--classic .record-actions__row .list-menu__button[hidden] { display: none; }
+.record--classic .record-actions__row .compare-actions__note { grid-column: 1 / -1; margin: 0; }
+.record--classic .record-actions .access-notice { margin: 0; }
+@media (max-width: 767px) { .record--classic .record-actions__more-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ccs-space-2); } .record--classic .record-actions__more { grid-column: 1 / -1; } }
+
+/* Zoom and compare: the space round an image is neutral, not navy bars (the record's band is already dark) */
+.record--classic .deep-zoom__stage { background: var(--palette-grey-10); }
+/* an odd number of actions: the last one fills its row instead of leaving half of it empty */
+.record--classic .record-actions__row { display: flex; flex-wrap: wrap; }
+.record--classic .record-actions__row :is(.save-control, .list-menu, .compare-actions__form, .compare-actions__link, .record-summary__cite, .record-summary__share) { flex: 1 1 calc(50% - var(--ccs-space-2)); width: auto; min-width: 0; }
+.record--classic .record-actions__row .compare-actions__note { flex: 1 1 100%; }

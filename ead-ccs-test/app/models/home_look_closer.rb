@@ -38,7 +38,7 @@ module HomeLookCloser
 
   # The records that may be shown, in the list's order: [{ "id", "title", "maker", "src", "colour" }], or nil when Solr cannot answer
   def fetch(repository)
-    response = repository.search(params: { q: "*:*", defType: "lucene", qt: "select", fq: [ Browse.field_query("id", ids) ] + Browse::Cards::THUMBNAIL_FILTERS,
+    response = repository.search(params: { q: "*:*", defType: "lucene", qt: "select", fq: [ SolrQuery.field("id", ids) ] + Browse::Cards::THUMBNAIL_FILTERS,
                                            rows: ids.size, fl: (Browse::Profile::FIELDS + FIELDS).uniq.join(","), facet: false })
     found = response.documents.select { |document| AccessPolicy.view?(document) && !Sensitivity.sensitive?(document) && DamImage::HOSTS.include?(URI.parse(document["thumbnail_path_ssi"].to_s).host) }
     found.sort_by { |document| ids.index(document.id.to_s) }.map do |document|

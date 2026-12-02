@@ -121,8 +121,9 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
 
     get "/browse"
 
-    # the five categories with a section of their own (Places and Time are hubs, with no cards here), and More ways in
-    assert_select "main.categories-page > section.home-section.browse-section", 6
+    # every way in has a section (BrowseHubs: collections, object types, classifications, materials, places, periods, makers,
+    # subjects, named collections), then More ways in
+    assert_select "main.categories-page > section.home-section.browse-section", 10
     assert_select "section.browse-object-types.home-section--tinted ul.stack:not(.stack--bare) li.stack__item", 5
     assert_select "section.browse-classifications ul.cluster[data-count='4'] li", 4
     assert_select "section.browse-materials ul.stack.stack--bare li.stack__item", 4
@@ -142,7 +143,7 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Grainger Museum Collection"
     assert_select "[data-placeholder-wording]", text: /Lorem ipsum/
-    assert_select "a.btn[href*='f%5Bcollection_ssim%5D%5B%5D=Grainger+Museum+Collection']", text: "See all its records"
+    assert_select "a.btn[href*='f%5Bcollection_ssim%5D%5B%5D=Grainger+Museum+Collection']", text: "See all records"
     assert_select ".place-section a[href*='f%5Bobject_type_ssim%5D%5B%5D=Work']", text: /\AWork/ # a tile, or a link where it has no picture
     assert_select "link[rel='canonical'][href$='/browse/collections/#{slug}']"
 
@@ -173,11 +174,12 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "stories are listed, and a story is shown with its text even when the index cannot answer" do
+  test "stories are listed (drafts left out), and a story is shown with its text even when the index cannot answer" do
     Outages::SolrDown.active = true
     get "/browse/stories"
     assert_response :success
-    assert_select "a[href='/browse/stories/example-story']"
+    assert_select "a[href='/browse/stories/csirac-collection']"
+    assert_select "a[href='/browse/stories/example-story']", count: 0 # a draft is not listed; its address still works
 
     get "/browse/stories/example-story"
     assert_response :success

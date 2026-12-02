@@ -79,23 +79,29 @@ class AdvancedRulesSystemTest < ApplicationSystemTestCase
   end
 
   test "the switch in the sidebar turns the filter on and off with the keyboard" do
-    visit "/catalog?q=skull&f[has_digital_asset][]=with&search_field=all_fields"
-    switch = find("button[role=switch]", text: "Open licence (public domain)")
+    visit "/catalog?q=&search_field=all_fields&any_assets=1" # every record: a search that finds nothing has no sidebar
+    switch = find(".free-reuse button[role=switch]", text: "Open licence (public domain)")
     assert_equal "false", switch["aria-checked"]
     assert_accessible
 
     switch.send_keys(:space)
     assert_selector ".constraint", text: /Open licence \(public domain\)/i
-    assert_equal "true", find("button[role=switch]")["aria-checked"]
     assert_accessible
 
-    find("button[role=switch]").send_keys(:space)
+    # Where the open-licence records are found, the switch shows it is on and turns it off; where none are, the page has no
+    # sidebar and the filter's pill takes it off (catalog/_zero_results)
+    if page.has_selector?(".free-reuse button[role=switch]", wait: 1)
+      assert_equal "true", find(".free-reuse button[role=switch]")["aria-checked"]
+      find(".free-reuse button[role=switch]").send_keys(:space)
+    else
+      within(".no-results__filters") { find(".constraint", text: /Open licence/i).find("a.remove").click }
+    end
     assert_no_selector ".constraint", text: /Open licence/i
   end
 
   test "the switch at 320px" do
     page.driver.resize(320, 900)
-    visit "/catalog?q=skull&f[has_digital_asset][]=with&search_field=all_fields"
+    visit "/catalog?q=&search_field=all_fields&any_assets=1" # every record: a search that finds nothing has no sidebar
     assert_equal 0, page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
   ensure
     page.driver.resize(1440, 900)

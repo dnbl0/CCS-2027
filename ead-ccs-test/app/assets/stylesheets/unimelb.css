@@ -202,7 +202,8 @@ dialog.modal {
   font-size: var(--ccs-font-size-2xs);
 }
 
-/* The pill shows just the value; the filter name stays for screen readers */
+/* Every pill shows just the value, as on CCS-Static ("With a digital asset", "Grainger Museum Collection"); the filter name
+   stays for screen readers */
 .constraints-container .applied-filter .filter-name {
   position: absolute;
   width: 1px;

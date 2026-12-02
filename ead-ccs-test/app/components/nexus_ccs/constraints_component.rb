@@ -4,15 +4,27 @@ module NexusCcs
   # The line above the results: "385 results for" and the search and filters as removable pills. It sits in the
   # results toolbar (catalog/_sort_and_per_page), so Blacklight's own copy in the page header, which
   # builds this component without `inline:`, renders nothing. The "Start over" button is not used: pills
-  # remove one thing each, and the sidebar has "Clear all".
+  # remove one thing each, and the sidebar has "Clear all". "With a digital asset" is not a pill here: it is the switch beside
+  # sort (NexusCcs::DigitalAssetSwitchComponent).
+  # With filters_only: (a search that found nothing, catalog/_zero_results) it is the static site's "Filters" row: the filters
+  # alone, after a "Filters" label, with no count; the words are in the search box above.
   class ConstraintsComponent < Blacklight::ConstraintsComponent
-    def initialize(search_state:, inline: false, **)
-      super(search_state: search_state, start_over_component: nil, classes: "constraints-container", **)
-      @inline = inline
+    FILTERS_LABEL_ID = "no-results-filters-label"
+
+    def initialize(search_state:, inline: false, filters_only: false, **)
+      classes = filters_only ? "constraints-container no-results__filters" : "constraints-container"
+      super(search_state: search_state, start_over_component: nil, classes: classes, **)
+      @inline = inline || filters_only
+      @filters_only = filters_only
     end
 
     def render?
       @inline
+    end
+
+    def wrapper_attributes
+      attributes = { id: @id, class: @classes }
+      @filters_only ? attributes.merge(role: "group", "aria-labelledby": FILTERS_LABEL_ID) : attributes
     end
 
     def total
@@ -22,7 +34,13 @@ module NexusCcs
     def heading
       count = helpers.number_with_delimiter(total)
       text = "#{count} #{"result".pluralize(total)}"
-      @search_state.has_constraints? ? "#{text} for" : text
+      pills? ? "#{text} for" : text
+    end
+
+    # Something to show as a pill after the heading: the words searched for, or a filter other than the Digital asset switch
+    def pills?
+      @search_state.query_param.present? || @search_state.clause_params.present? ||
+        @search_state.filters.any? { |facet| facet.key != DigitalAssetSwitch::FIELD && facet.values.any?(&:present?) }
     end
 
     private
@@ -31,27 +49,19 @@ module NexusCcs
     # "A OR B", whose ✕ takes them all off. For a filter whose values are alternatives (InclusiveFilterField) each value is a
     # pill of its own, removed on its own: the remove link comes from InclusiveFilterField#remove, which keeps the other values.
     # Any other "any of" filter keeps Blacklight's single pill, as its filter field cannot take off one value of the group.
-    # With Digital Asset's pill: its choice as one phrase ("With digital asset"), the filter's name hidden as on every other pill
-    class DigitalAssetPill < SimpleDelegator
-      def initialize(presenter, words)
-        super(presenter)
-        @words = words
-      end
-
-      def constraint_label = @words
-    end
-
     def constraint_presenters
       return to_enum(:constraint_presenters) unless block_given?
 
       @search_state.filters.each do |facet|
+        # On the results page "With a digital asset" is the switch beside sort, not a pill; on the empty page (filters_only),
+        # which has no toolbar, its pill is the way to take it off
+        next if facet.key == DigitalAssetSwitch::FIELD && !@filters_only
+
         facet_field_presenter = helpers.facet_field_presenter(facet.config, {})
         facet.each_value do |value|
           next if value.blank?
 
-          if !value.is_a?(Array) && facet.key == CatalogConfig::Facets::DIGITAL_ASSET_FIELD && CatalogConfig::Facets.digital_asset_pill(value)
-            yield DigitalAssetPill.new(facet_constraint_presenter(facet_field_presenter, facet.config, value), CatalogConfig::Facets.digital_asset_pill(value))
-          elsif !value.is_a?(Array)
+          if !value.is_a?(Array)
             yield facet_constraint_presenter(facet_field_presenter, facet.config, value)
           elsif facet.config.filter_class == InclusiveFilterField
             value.compact_blank.each { |one| yield facet_constraint_presenter(facet_field_presenter, facet.config, one) }

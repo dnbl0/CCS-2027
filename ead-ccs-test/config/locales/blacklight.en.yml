@@ -36,19 +36,21 @@ en:
         label: '%{count}<span class="visually-hidden"><span class="per-page__results"> results</span> per page</span>'
         button_label: "%{count}"
         button_label_html: "%{count}"
+      # The on/off switch at the top of the results (NexusCcs::DigitalAssetSwitchComponent); the hint is for screen readers
+      digital_asset_switch:
+        label: With a digital asset
+        hint: The results update as soon as you turn this on or off.
+      # A search that found nothing (catalog/_zero_results), after the static site's no-results page
       zero_results:
         title: No results found and no suggestions are available for this search phrase.
         hint: Try different or broader search terms.
-        new_search: Start a new search
-        # The search finds records, but none of them match its filters (ZeroResults)
-        filtered_title: No results match your filters.
-        without_default_filter:
-          one: "1 result without the ‘With Digital Asset’ filter"
-          other: "%{total} results without the ‘With Digital Asset’ filter"
-        without_filters:
-          one: "1 result without these filters"
-          other: "%{total} results without these filters"
-        clear_filters: Clear all filters
+        hint_filtered: Try removing a filter or broadening your search terms.
+        filters: Filters
+        try: Try
+        tips:
+          - Check the spelling
+          - Use fewer words, or more general ones
+          - Use a different word with the same meaning
       # Titles of the filter sections in the Field labels and filters workbook (facet groups)
       facets-collection_details:
         title: Collection details

@@ -40,6 +40,6 @@ class PageConsistencyTest < ActionDispatch::IntegrationTest
 
     assert_select ".page-banner h1", text: "Advanced search"
     assert_select ".page-banner .page-banner__desc", text: /./
-    assert_select "nav.breadcrumb-bar li, .breadcrumb-bar li", text: "Advanced search"
+    assert_select "nav.page-breadcrumbs li", text: "Advanced search"
   end
 end

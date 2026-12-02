@@ -49,7 +49,7 @@ class BrowsePagesTest < ActionDispatch::IntegrationTest
     assert_select "section.browse-more h2", "More ways in"
   end
 
-  test "a way in lists the most common values first, each opening all its records with its count" do
+  test "a way in lists the most common values first, each opening all its records, with no count" do
     seed("object-types", VALUES)
 
     get "/browse/object-types", params: { view: "az" } # every Browse page opens on "All", the mosaic; the list is "A–Z"

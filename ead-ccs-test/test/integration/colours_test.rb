@@ -80,7 +80,8 @@ class ColoursTest < ActionDispatch::IntegrationTest
     with_seeded_menu_cache { with_canned_search(colour_counts({})) { get "/browse/colours?view=spectrum" } }
     assert_select ".colours__empty", "No colours are available yet."
 
-    with_seeded_menu_cache { get "/browse/colours?view=spectrum" }
+    # Solr down, whether or not a core is running (CI's system job has one)
+    with_seeded_menu_cache { with_canned_search(->(_params) { raise Blacklight::Exceptions::ECONNREFUSED, "down" }) { get "/browse/colours?view=spectrum" } }
     assert_response :service_unavailable
     assert_select ".unavailable-note", "The colours cannot be shown right now. Please try again in a few minutes." # the one sentence
   end

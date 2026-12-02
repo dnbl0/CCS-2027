@@ -2,28 +2,79 @@
 
 require "test_helper"
 
-# Dean's standing rule (25 Nov 2026): the site shows no counts of records outside the search results page (whose total and filter counts
-# stay). Every Browse page, its views and the home page are read for "N records" (or items, places, collections) in what a visitor sees.
-# The lists are given through the cache, as BrowsePagesTest does; a page that Solr cannot answer here says so, with no count either.
+# The site owner's standing rule (docs/decisions-2027.md): no counts of records anywhere on the site, only names and pictures.
+# Allowed: the search results page's total and its filter counts, and the visitor's own counts (saved records, lists, selections).
+# (Both branches wrote this test; it is one now.) Each page below is a browse or explore page, so none may show a number of records, results, categories or places.
 class NoCountsTest < ActionDispatch::IntegrationTest
-  COUNT = /\b\d[\d,]*\s+(records?|items?|places|collections|categories|results)\b|\(\d[\d,]*\)/
+  COUNT = /\b\d[\d,]*\s+(?:records?|results?|items?|categories|places|collections|objects?)\b|\(\d[\d,]*\)/
 
-  setup do
-    @cache = Rails.cache
+  PAGES = %w[/ /browse /browse/collections /browse/makers /browse/places /browse/time /browse/colours /browse/stories].freeze
+
+  # The visible text of the page, without the parts that may count (the visitor's own saved bar and selections) and without
+  # record cards, whose titles are the records' own ("Unused certificates (3)"), and story summaries, which are the publisher's
+  # own words ("The CSIRAC Computer collection consists of over 300 objects", Museums Victoria): the site counts nothing there
+  def visible_text
+    page = Nokogiri::HTML(response.body)
+    page.css("script, style, template, .saved-bar, .selection-stepper, [hidden], [data-document-id], .object-card, .story-card__summary")
+        .each(&:remove)
+    page.at("body")&.text.to_s.squish
+  end
+
+  test "the header's Search collections menu shows no counts, on every page" do
+    get "/"
+    menu = css_select(".site-nav__panel, .site-nav").map(&:text).join(" ").squish
+    assert_no_match(/\d[\d,]{2,}/, menu, "the header menu shows a number of records")
+  end
+
+  test "browse and explore pages show names and pictures, never a number of records" do
+    needs_solr
+    PAGES.each do |path|
+      get path
+      next unless response.successful?
+
+      found = visible_text.scan(COUNT).first
+      assert_nil found, "#{path} shows a count: #{found.inspect}"
+    end
+  end
+
+  # Entity, collection, category, period and story pages, reached from the hubs as a visitor would
+  test "the pages the hubs lead to show no counts either" do
+    needs_solr
+    details = %w[/browse /browse/collections /browse/makers /browse/time /browse/stories].flat_map do |hub|
+      get hub
+      next [] unless response.successful?
+
+      css_select("main a[href]").map { |link| link["href"] }.grep(%r{\A/browse/[a-z-]+/[^/?#]+\z}).first(3)
+    end
+    skip "no detail pages in this index" if details.empty?
+
+    details.uniq.each do |path|
+      get path
+      next unless response.successful?
+
+      found = visible_text.scan(COUNT).first
+      assert_nil found, "#{path} shows a count: #{found.inspect}"
+    end
+  end
+
+  # The Browse views, from a list given through the cache (as BrowsePagesTest does), so they run without an index
+  def with_object_types
+    cache = Rails.cache
     Rails.cache = ActiveSupport::Cache::MemoryStore.new
     Rails.cache.write(SuppressedRecord.cache_key("browse_hubs/v1/object-types"), [ [ "Lyre", 120 ], [ "Harp", 40 ] ], expires_in: 1.day)
     Rails.cache.write(SuppressedRecord.cache_key("browse_cards/v4/object-types/wall/v2"),
                       [ { "label" => "Lyre", "count" => 100, "total" => 120, "image" => { "id" => "r1", "title" => "A lyre", "path" => "https://unimelbourne.widen.net/content/x/jpeg/a.jpeg", "width" => nil, "height" => nil } } ],
                       expires_in: 1.day)
+    yield
+  ensure
+    Rails.cache = cache
   end
-
-  teardown { Rails.cache = @cache }
 
   def seen_text = Nokogiri::HTML(response.body).css("main").map(&:text).join(" ").squish
 
   [ "/browse/object-types", "/browse/object-types?view=az", "/browse/object-types?filter=ly" ].each do |path|
     test "#{path} shows no count" do
-      get path
+      with_object_types { get path }
       assert_response :success
       assert_no_match COUNT, seen_text
     end

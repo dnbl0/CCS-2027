@@ -24,7 +24,7 @@ class ContactCollectionComponentTest < ActiveSupport::TestCase
     render_card
 
     assert_selector "[aria-labelledby=contact-collection-heading] h3#contact-collection-heading", text: "Contact the collection team"
-    assert_selector "a[href^='mailto:mhm.info@unimelb.edu.au?']", text: "mhm.info@unimelb.edu.au", count: 1
+    assert_selector "a[href^='mailto:MDHS-museum@unimelb.edu.au?']", text: "MDHS-museum@unimelb.edu.au", count: 1
     assert_equal "vernon-MHM00394", mailto_params["subject"]
   end
 

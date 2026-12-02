@@ -47,7 +47,7 @@ module NexusCcs
 
     def audience_links = SiteNavigation::AUDIENCE
 
-    # The Search collections menu: the collections, then the records with images under them (BrowseMenu)
+    # The Search collections menu: the collections (counts only decide which to list; none is shown), then the records with images
     def browse_counts = @browse_counts ||= BrowseMenu.counts
 
     def browse_groups = BrowseMenu.groups(browse_counts)

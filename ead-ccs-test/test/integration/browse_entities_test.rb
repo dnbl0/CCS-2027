@@ -69,7 +69,7 @@ class BrowseEntitiesTest < ActionDispatch::IntegrationTest
     assert_select ".place-page__facts dd", text: "29 September 1864 – 25-May-47"
     assert_select ".place-page__summary", "Records dated 1816 to 2019." # no number of records: the site shows no counts
     assert_select ".card-layout--mosaic li.mosaic-flow__item", count: 1 # the one record that may be shown
-    assert_select "a.btn[href*='f%5Bcreator_ssim%5D%5B%5D=Bunny%2C+Rupert']", text: "See all its records"
+    assert_select "a.btn[href*='f%5Bcreator_ssim%5D%5B%5D=Bunny%2C+Rupert']", text: "See all records"
     # the ways in and what is related: a tile in the page's mosaic where the value has a picture, otherwise a link after it; with its count
     ways_in = ".place-section .mosaic-flow .explore-card__link, .place-section .place-facets__plain a"
     assert_select ways_in, text: /\AAustralia/ # a related place
@@ -100,7 +100,7 @@ class BrowseEntitiesTest < ActionDispatch::IntegrationTest
     # the strip shows only pictures nothing else on the page shows: its one open record is in Discover, so there is no strip (no repeat)
     assert_select ".place-page__strip", count: 0
     assert_select ".card-layout .object-card", count: 1
-    assert_select "a.btn[href*='production_place_ssim']", "See all its records"
+    assert_select "a.btn[href*='production_place_ssim']", "See all records"
     assert_select "section h2", "Collections"
     link = css_select(".place-collections h3 a").first
     assert_equal "University Art Collection", link.text
@@ -119,7 +119,7 @@ class BrowseEntitiesTest < ActionDispatch::IntegrationTest
 
   test "an entity page searches the records of every variant of the entity" do
     browse entity_path("subjects", "Portraits")
-    assert_select "a.btn[href*='f_inclusive']", text: "See all its records"
+    assert_select "a.btn[href*='f_inclusive']", text: "See all records"
     assert_equal [ %(subject_ssim:("Portraits" OR "portraits")) ], @seen.find { |params| params[:fq] }[:fq]
   end
 

@@ -426,8 +426,7 @@ en:
       from_year: "from %{year}"
       to_year: "up to %{year}"
       reasons:
-        default_filter: "Records without a digital asset are hidden while the ‘With Digital Asset’ filter is set to Yes. Many records have no image."
-        filters: "Each filter narrows the results. Several filters together may leave few or no records."
+        default_filter: "Records without a digital asset are hidden while ‘With a digital asset’ is on. Many records have no image."
         operators: "AND, OR, NOT, + and - change which records match. Check that each one is what you meant."
         phrase: "A phrase in quotation marks matches only those words, together, in that order."
         many_words: "A long search needs most of its words to be in the same record."

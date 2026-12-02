@@ -21,10 +21,11 @@ class SearchAidsTest < ApplicationSystemTestCase
     test "a record page's labelled rows load under Similar objects, with no axe violations, at #{name}" do
       page.current_window.resize_to(width, 900)
       visit "/catalog/emu-10247"
-      page.execute_script("document.getElementById('similar-type').scrollIntoView()")
+      page.execute_script("document.querySelector('.similar-frame[id^=similar-]').scrollIntoView()")
 
-      assert_selector "#similar-type h2", text: "More of this type"
-      assert_selector "#similar-type li.discover-cards__item h3 a[href^='/catalog/']", minimum: 1
+      assert_selector ".similar-row h2", minimum: 1
+      assert_selector ".similar-row li.discover-cards__item h3 a[href^='/catalog/']", minimum: 1
+      assert_no_selector "#similar-type, #similar-period"
       assert_selector ".record-details__list a[href*='object_type_ssim']"
       no_sideways_scroll
       shot("record-#{name}")
@@ -32,11 +33,12 @@ class SearchAidsTest < ApplicationSystemTestCase
       assert_accessible tags: AXE_TAGS + WCAG22_TAGS
     end
 
-    test "an empty page offers related categories, with no axe violations, at #{name}" do
+    test "an empty page shows its filters as pills and what to try, with no axe violations, at #{name}" do
       page.current_window.resize_to(width, 900)
-      visit "/catalog?q=skull&search_field=all_fields&f%5Bhas_digital_asset%5D%5B%5D=with"
+      visit "/catalog?q=zzzqxqxnomatch&search_field=all_fields&f%5Bhas_digital_asset%5D%5B%5D=with"
 
-      assert_selector ".results-empty__related a", minimum: 1
+      assert_selector ".no-results__filters .applied-filter", minimum: 1
+      assert_selector ".no-results__list li", count: 3
       no_sideways_scroll
       shot("empty-#{name}")
       assert_accessible tags: AXE_TAGS + WCAG22_TAGS

@@ -23,15 +23,15 @@ class ModalScrollLockTest < ApplicationSystemTestCase
   def push_the_page
     page.execute_script("document.activeElement && document.activeElement.blur()")
     page.driver.browser.page.command("Input.dispatchMouseEvent", type: "mouseWheel", x: 8, y: 360, deltaX: 0, deltaY: 900)
-    sleep 0.3
+    wait_until_stable("the page's scroll position") { scroll_y }
     keyboard = page.driver.browser.keyboard
     %i[page_down space down end].each { |key| keyboard.type(key) }
-    sleep 0.3
+    wait_until_stable("the page's scroll position") { scroll_y }
   end
 
   def assert_locked_and_unmoved(start_y)
     assert_equal "hidden", root_overflow, "the root does not scroll while the modal is open"
-    # (the page does not shift when the scrollbar goes: the gutter stays reserved; checked with real scrollbars in tests/modal-scroll-lock.test.js,
+    # (the page does not shift when the scrollbar goes: the gutter stays reserved; checked with real scrollbars in the 2026 prototype's tests, since removed,
     # as the headless browser here hides its scrollbars)
     assert_equal "stable", root_gutter, "the scrollbar's gutter stays reserved"
     push_the_page

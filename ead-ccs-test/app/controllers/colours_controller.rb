@@ -29,6 +29,6 @@ class ColoursController < ApplicationController
   # A colour's wall: those whose image has the colour as its biggest share first (colour_ssim is ranked, the biggest first), so it reads as it
   def wall(colour)
     field = CatalogConfig::Facets::COLOUR_FIELD
-    PictureWall.for("colour/#{colour.name}", Browse.field_query(field, [ colour.name ]), fields: [ field ]) { |document| Array(document[field]).first == colour.name }
+    PictureWall.for("colour/#{colour.name}", SolrQuery.field(field, [ colour.name ]), fields: [ field ]) { |document| Array(document[field]).first == colour.name }
   end
 end
