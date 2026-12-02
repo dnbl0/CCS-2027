@@ -10,7 +10,7 @@
     <% if advisory %>
       <aside class="browse-advisory" aria-labelledby="browse-advisory-title">
         <h2 id="browse-advisory-title" class="browse-advisory__title"><%= t("browse.entity.advisory_title") %></h2>
-        <p><%= t("browse.entity.advisory") %> <%= link_to t("browse.entity.advisory_link"), "/help#indigenous" %></p>
+        <p><%= t("browse.entity.advisory") %> <%= link_to t("browse.entity.advisory_link"), SitePrefix.path("/help#indigenous") %></p>
       </aside>
     <% end %>
 

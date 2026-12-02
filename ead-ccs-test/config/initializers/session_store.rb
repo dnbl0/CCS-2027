@@ -4,4 +4,5 @@
 # for history during the session only: confirm with the business whether history should also end with the browser).
 # Old rows in `searches` can be pruned with Blacklight's own task:
 #   bin/rails blacklight:delete_old_searches[30]
-Rails.application.config.session_store :cookie_store, key: "_ccs_session", expire_after: 30.days
+# As the 2027 sub site (RAILS_RELATIVE_URL_ROOT) the cookie has its own name and path: see SitePrefix.session_cookie.
+Rails.application.config.session_store :cookie_store, **SitePrefix.session_cookie(ENV["RAILS_RELATIVE_URL_ROOT"]), expire_after: 30.days

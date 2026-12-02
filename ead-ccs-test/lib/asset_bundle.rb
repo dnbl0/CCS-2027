@@ -7,12 +7,12 @@ require "zlib"
 # 1. Propshaft leaves the @import lines of the CSS manifests (application.css) as they are, with each file's
 #    fingerprinted address, so a browser fetches the manifest and then about fifty more stylesheets, each one a request that blocks
 #    the first paint. flatten_css puts the imported files into the manifest itself, in the same order, so it is one request.
-#    Every address inside is already fingerprinted and absolute (/assets/name-digest.ext), so the content is unchanged. The manifest
+#    Every address inside is already fingerprinted and absolute (/assets/name-digest.ext, or /2027/assets/... in the sub site), so the content is unchanged. The manifest
 #    keeps its file name: the name changes whenever any imported file changes, so a cached copy is never stale.
 # 2. gzip_assets writes a .gz beside each text asset. ActionDispatch::Static serves it to browsers that accept gzip, with no
 #    compression work per request.
 module AssetBundle
-  IMPORT = %r{^@import url\(["']?/assets/(?<path>[^"')]+)["']?\);[ \t]*\n?}
+  IMPORT = %r{^@import url\(["']?(?:/[\w-]+)*/assets/(?<path>[^"')]+)["']?\);[ \t]*\n?}
   GZIP_TYPES = %w[.css .js .svg .json .txt .map].freeze
   GZIP_MIN_BYTES = 1024
 

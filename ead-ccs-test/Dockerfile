@@ -31,6 +31,10 @@ COPY . .
 
 ## Precompile assets
 ENV RAILS_ENV=production 
+# As the /2027 sub site (build arg from the 2026 site's docker-compose.yml) the compiled stylesheets' asset addresses carry the prefix:
+# Propshaft writes relative_url_root into them. Empty for the site at the root of its host.
+ARG RAILS_RELATIVE_URL_ROOT=
+ENV RAILS_RELATIVE_URL_ROOT=${RAILS_RELATIVE_URL_ROOT}
 RUN SECRET_KEY_BASE_DUMMY=1 bundle exec rails assets:precompile
 
 ## UniMelb host allow-list configured in /config/environments/production.rb

@@ -57,24 +57,24 @@ Rails.application.routes.draw do
   resources :access_requests, only: [ :new, :create, :show ]
 
   # The October trial record pages (/stock/:id, /branded-stock/:id) are gone: an old link opens the record's own page
-  get "stock/:id(/citation)", to: redirect("/catalog/%{id}", status: 301), constraints: { id: %r{[^/]+} }
-  get "branded-stock/:id(/citation)", to: redirect("/catalog/%{id}", status: 301), constraints: { id: %r{[^/]+} }
+  get "stock/:id(/citation)", to: redirect("catalog/%{id}", status: 301), constraints: { id: %r{[^/]+} }
+  get "branded-stock/:id(/citation)", to: redirect("catalog/%{id}", status: 301), constraints: { id: %r{[^/]+} }
 
   # Browse collections is gone (the sitemap keeps Blacklight's own pages): its address goes to the collection cards on the home
   # page, and each old collection landing page goes to the results filtered to that collection.
   # Take one search out of the history (Blacklight draws /search_history and /search_history/clear)
   delete "search_history/:id", to: "search_history#destroy", as: :search_history_entry, constraints: { id: /\d+/ }
 
-  get "collections", to: redirect("/#browse-collections", status: 301)
+  get "collections", to: redirect("#browse-collections", status: 301)
   get "collections/:slug", to: redirect(status: 301) { |params, _request|
-    "/catalog?#{NexusCcs::SiteNavigation.whole_collection_query(params[:slug]).to_query}"
+    "catalog?#{NexusCcs::SiteNavigation.whole_collection_query(params[:slug]).to_query}"
   }, constraints: ->(request) { NexusCcs::SiteNavigation.facet_value(request.path_parameters[:slug]) }
   get "help", to: "pages#help", as: :help
   # Search tips, Indigenous cultural data and Contact are no longer pages of their own: Indigenous data and Contact
   # are sections of Help, and the old addresses go there.
-  get "help/search-tips", to: redirect("/catalog/advanced#advanced-search-tips-title", status: 301)
-  get "help/indigenous-data", to: redirect("/help#indigenous", status: 301)
-  get "contact", to: redirect("/help#contact-us", status: 301)
+  get "help/search-tips", to: redirect("catalog/advanced#advanced-search-tips-title", status: 301)
+  get "help/indigenous-data", to: redirect("help#indigenous", status: 301)
+  get "contact", to: redirect("help#contact-us", status: 301)
   get "about", to: "pages#about", as: :about
   # The pages behind the home page's Explore tiles: every object type, place, period, maker and subject
   get "browse", to: "browse#index", as: :browse

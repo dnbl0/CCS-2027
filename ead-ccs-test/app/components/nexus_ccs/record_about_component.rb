@@ -16,7 +16,7 @@ module NexusCcs
     def contact = @contact ||= CollectionContact.for(Array(document["collection_ssim"]).first)
 
     def correction_href
-      return "/help#contact-us" unless contact
+      return SitePrefix.path("/help#contact-us") unless contact
 
       contact.email? ? contact.mailto(document: document, url: url).sub(/subject=[^&]*/, "subject=#{ERB::Util.url_encode("Correction: #{CollectionIdentifier.uom_id(document.id)}")}") : contact.url
     end

@@ -24,6 +24,15 @@ class AssetBundleTest < ActiveSupport::TestCase
     end
   end
 
+  test "as the /2027 sub site (assets compiled with RAILS_RELATIVE_URL_ROOT) the imports are flattened too" do
+    in_assets do |dir|
+      File.write(File.join(dir, "a-1.css"), "a { color: red }\n")
+      flat = AssetBundle.flatten(%(@import url("/2027/assets/a-1.css");\nz { color: black }\n), dir)
+
+      assert_equal [ "a { color: red }", "z { color: black }" ], flat.lines.map(&:strip).reject(&:empty?)
+    end
+  end
+
   test "an import that is not a file, and a repeat of one already in place, are handled" do
     in_assets do |dir|
       File.write(File.join(dir, "a-1.css"), "a { color: red }\n")

@@ -116,7 +116,7 @@ module NexusCcs
       [ credit_line, copyright, licence ].any?(&:present?)
     end
 
-    def terms_path = "/help#copyright"
+    def terms_path = SitePrefix.path("/help#copyright")
 
     # The 2026 layout has no Key facts: its details list is the whole record, title first (the header keeps the Collection ID)
     def classic_rows
