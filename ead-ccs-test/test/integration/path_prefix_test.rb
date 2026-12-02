@@ -25,11 +25,14 @@ class PathPrefixTest < ActionDispatch::IntegrationTest
   end
 
   PAGES.each do |page|
-    test "#{page}: every link to this site starts with the sub site's address" do
+    test "#{page}: every link to this site starts with the sub site's address; only the switch's 2026 link leaves it" do
       get_prefixed page
       assert_response :success
 
-      outside = css_select("a[href^='/'], link[href^='/'], form[action^='/'], script[src^='/'], img[src^='/']").filter_map do |node|
+      # The "2026 | 2027" switch's 2026 link goes to the 2026 site, at the host's root, on purpose
+      assert_equal [ "/" ], css_select("nav.site-version a:not([aria-current])").map { |link| link["href"] }
+      switch = css_select("nav.site-version a")
+      outside = (css_select("a[href^='/'], link[href^='/'], form[action^='/'], script[src^='/'], img[src^='/']") - switch).filter_map do |node|
         url = node["href"] || node["action"] || node["src"]
         url unless url.start_with?("#{PREFIX}/") || url == PREFIX || url.start_with?("//")
       end

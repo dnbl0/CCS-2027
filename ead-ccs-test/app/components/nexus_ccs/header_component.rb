@@ -37,6 +37,12 @@ module NexusCcs
 
     def audience_links = SiteNavigation::AUDIENCE
 
+    # "2026 | 2027" by the title, only as the /2027 sub site of the 2026 site (SitePrefix): its 2026 link goes to the host's root,
+    # outside this app on purpose. At the root of its own host there is no 2026 site beside it, so no switch.
+    def site_version_switch
+      SiteVersionSwitchComponent.new(current: "2027", url_2026: SitePrefix.root.present? ? "/" : nil, url_2027: SitePrefix.path("/"))
+    end
+
     # The Search collections menu: the collections (counts only decide which to list; none is shown), then the records with images
     def browse_counts = @browse_counts ||= BrowseMenu.counts
 
