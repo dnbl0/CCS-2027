@@ -52,7 +52,7 @@ class SimilarRecords
     []
   end
 
-  # A card here shows an image this visitor may see (the result card's own rule); SimilarRows asks the same
+  # A card here shows an image this visitor may see (the result card's own rule)
   def self.shows_image?(candidate)
     candidate["thumbnail_path_ssi"].present? && AccessPolicy.view?(candidate) && !Sensitivity.sensitive?(candidate)
   end

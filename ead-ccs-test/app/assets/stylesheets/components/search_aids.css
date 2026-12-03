@@ -1,11 +1,5 @@
-/* Ways sideways from a search or a record: the labelled rows under a
-   record (similar/row), the extra help on an empty results page (catalog/_zero_results) and the kind of each suggestion as you
+/* Ways sideways from a search: the extra help on an empty results page (catalog/_zero_results) and the kind of each suggestion as you
    type (catalog/suggest). Design tokens only; every link is at least 24px high and wraps rather than widening the page. */
-
-/* ---- labelled rows under a record ---- */
-.similar-row__more { margin: var(--ccs-space-4) 0 0; }
-.similar-row__all { display: inline-block; min-height: 1.5rem; color: var(--ccs-text-link); font-weight: var(--ccs-font-weight-semibold); }
-.similar-row__all:focus-visible { outline: 3px solid var(--ccs-focus-ring); outline-offset: 2px; }
 
 /* ---- what each suggestion is ---- */
 .search-suggestion { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--ccs-space-3); min-height: 1.5rem; }

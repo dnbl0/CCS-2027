@@ -6,7 +6,7 @@
 # file's name and metadata, so nothing silently disappears.
 #
 #   kind        viewer                              notes
-#   :image      media_viewers/_image                OpenSeadragon deep zoom (DeepZoomComponent); IIIF tiles when the record carries them
+#   :image      media_viewers/_image                the image itself (no zoom viewer since 3 Dec 2026)
 #   :video      media_viewers/_video                the browser's own player; captions from the record's captions file
 #   :audio      media_viewers/_audio                as video; a transcript link when the record has one
 #   :pdf        media_viewers/_pdf                  opens in a new tab (no in-page viewer: it would be a new dependency)

@@ -1,9 +1,7 @@
 en:
   nexus_ccs:
-    # Zoom buttons: the record viewer (DeepZoomComponent) and the compare page (compare/show)
+    # Zoom buttons on the compare page (compare/show)
     zoom:
-      toggle: "Zoom and pan"
-      controls: "Zoom controls"
       controls_for: "Zoom controls for %{title}"
       zoom_in: "Zoom in"
       zoom_out: "Zoom out"

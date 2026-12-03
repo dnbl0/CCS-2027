@@ -1,6 +1,6 @@
-// OpenSeadragon, set up the one way the record page's zoom (deep_zoom_controller) and the comparison panes (compare_controller)
-// share (CCS-57, CCS-58). Not a Stimulus controller: it is imported on demand, so OpenSeadragon (the largest script on the site)
-// is fetched only when a visitor starts to zoom or opens the comparison page, never by an ordinary page view.
+// OpenSeadragon, set up for the comparison panes (compare_controller, CCS-58). The record page's own zoom (CCS-57) was removed on
+// 3 Dec 2026. Not a Stimulus controller: it is imported on demand, so OpenSeadragon (the largest script on the site) is fetched only
+// when a visitor opens the comparison page, never by an ordinary page view.
 //
 // A source is { url, info, alt }: info is an IIIF Image API info.json URL when the record has one (tiles are then asked of the
 // image server), otherwise the plain image file. The mouse wheel does not zoom: it would take the page's scroll away from

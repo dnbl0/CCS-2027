@@ -42,15 +42,6 @@
   max-height: none;
 }
 
-.digital-assets__main--sized .deep-zoom {
-  position: absolute;
-  inset: 0;
-}
-
-.digital-assets__main--sized .deep-zoom__stage {
-  height: 100%;
-}
-
 .digital-assets__image {
   display: block;
   max-width: 100%;

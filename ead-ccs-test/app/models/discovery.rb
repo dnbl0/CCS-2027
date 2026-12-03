@@ -27,7 +27,7 @@ module Discovery
   end
 
   # The records with these ids, in the order given; an id not in the index is left out. One Solr request.
-  # fields: what to ask for (FIELDS by default; SimilarRows needs a few more of the record's own)
+  # fields: what to ask for (FIELDS by default)
   def self.fetch(ids, fields: FIELDS)
     ids = Array(ids).map(&:to_s).uniq.first(100)
     return [] if ids.empty?

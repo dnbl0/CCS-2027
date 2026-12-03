@@ -1,7 +1,7 @@
 require "application_system_test_case"
 
 # The record and results aids in a real browser with axe (WCAG 2.2 AA), at desktop width and at 390px: the labelled rows under a
-# record, its values as links, the one-tap filters above the results, the empty page's help and the categorised suggestions.
+# record (none since 3 Dec 2026), its values as links, the one-tap filters above the results, the empty page's help and the categorised suggestions.
 class SearchAidsTest < ApplicationSystemTestCase
   setup { page.driver.set_cookie("country_acknowledged", "1") }
   teardown { page.current_window.resize_to(1440, 900) }
@@ -18,14 +18,12 @@ class SearchAidsTest < ApplicationSystemTestCase
   end
 
   [ [ "desktop", 1440 ], [ "390px", 390 ] ].each do |name, width|
-    test "a record page's labelled rows load under Similar objects, with no axe violations, at #{name}" do
+    test "a record page has no labelled rows (More by this creator, From the same place) and no axe violations, at #{name}" do
       page.current_window.resize_to(width, 900)
       visit "/catalog/emu-10247"
-      page.execute_script("document.querySelector('.similar-frame[id^=similar-]').scrollIntoView()")
 
-      assert_selector ".similar-row h2", minimum: 1
-      assert_selector ".similar-row li.discover-cards__item h3 a[href^='/catalog/']", minimum: 1
-      assert_no_selector "#similar-type, #similar-period"
+      assert_selector "#similar-records" # Similar objects stays
+      assert_no_selector "#similar-creator, #similar-place, #similar-type, #similar-period, .similar-row"
       assert_selector ".record-details__list a[href*='object_type_ssim']"
       no_sideways_scroll
       shot("record-#{name}")

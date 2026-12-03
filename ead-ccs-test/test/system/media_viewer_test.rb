@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-# CCS-57, CCS-58: zoom and pan on the record page, and comparing images side by side. Against the Solr core's records:
+# The record page without its zoom viewer (CCS-57 removed 3 Dec 2026), and comparing images side by side (CCS-58). Against the Solr core's records:
 # emu-407750 is :open with two images, emu-406126 is :open with one.
 class MediaViewerTest < ApplicationSystemTestCase
   MULTI = "emu-407750"
@@ -15,36 +15,14 @@ class MediaViewerTest < ApplicationSystemTestCase
 
   def sideways_scroll = page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
 
-  test "Zoom and pan swaps the image for a viewer that the keyboard can operate, and closing it puts the image back" do
+  test "the record page has no zoom viewer: no Zoom and pan button, and OpenSeadragon is never loaded" do
     visit "/catalog/#{MULTI}"
-    assert_no_selector ".deep-zoom__stage", visible: true
-    click_button "Zoom and pan"
 
-    assert_selector ".deep-zoom__stage .openseadragon-canvas", visible: :all
-    assert_selector "button[aria-pressed=true]", text: "Zoom and pan"
-    assert_no_selector ".digital-assets__image", visible: true
-    assert_equal "group", page.evaluate_script("document.querySelector('.deep-zoom__stage .openseadragon-canvas').getAttribute('role')")
-    assert_match(/Arrow keys pan/, page.evaluate_script("document.querySelector('.deep-zoom__stage .openseadragon-canvas').getAttribute('aria-label')"))
-    assert page.evaluate_script("document.activeElement === document.querySelector('.deep-zoom__stage .openseadragon-canvas')"), "focus moves into the viewer"
-
-    click_button "Zoom in"
-    click_button "Zoom out"
-    click_button "Reset view"
-    assert_accessible
-
-    click_button "Zoom and pan"
     assert_selector ".digital-assets__image", visible: true
-    assert_equal "false", find_button("Zoom and pan")["aria-pressed"]
-    assert page.evaluate_script("document.activeElement === document.querySelector('.deep-zoom__toggle')"), "focus returns to the toggle"
-  end
-
-  test "the thumbnail of another image opens it in the viewer when zoom is on" do
-    visit "/catalog/#{MULTI}"
-    click_button "Zoom and pan"
-    assert_selector ".deep-zoom__stage .openseadragon-canvas", visible: :all
-    first(".digital-assets__other").click
-    assert_selector ".deep-zoom__stage .openseadragon-canvas", visible: :all
-    assert_match(/image 2 of 2/, page.evaluate_script("document.querySelector('.deep-zoom__stage .openseadragon-canvas').getAttribute('aria-label')"))
+    assert_no_button "Zoom and pan"
+    assert_no_selector ".deep-zoom, .openseadragon-canvas", visible: :all
+    first(".digital-assets__other").click # another image still shows in its place
+    assert_match(/image 2 of 2/, find(".digital-assets__image")["alt"])
   end
 
   def pane_zoom(index) = page.evaluate_script("Number(document.querySelectorAll('.compare-pane')[#{index}].dataset.zoom || 0)")

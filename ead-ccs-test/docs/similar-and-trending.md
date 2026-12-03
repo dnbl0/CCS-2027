@@ -43,22 +43,10 @@ the section. Parameters are named `sim_*` because a parameter called `mlt` switc
 dedicated handler or term vectors on the text fields could make it faster later; both need a reindex.) The private Solr container
 mentioned in the brief was therefore not needed: the shared one was only read.
 
-### Labelled rows under a record (added 2026-11-18)
+### Labelled rows under a record (removed 2026-12-03)
 
-After Similar objects, up to two more rows, each with its own heading: **More by this creator** and **From the same place**. (**From the
-same period** and **More of this type** were removed at the site owner's request on 26 Nov 2026.) Each is a lazy Turbo frame from the
-same route, `GET /catalog/:id/similar?row=creator|place`
-(`SimilarRows`, `app/views/similar/row.html.erb`), so the record page still makes its one Solr request and each row one more (two in
-all: the record, then the row) when it nears the screen. A row holds up to eight of the same result cards as Similar objects, with a
-line saying what the records share and, when that is one value of one filter, a "See all records for ..." link to the filtered search.
-
-- **What each row matches on** (the first field the record has a value in; any of up to three values): creator `creator_ssim`; place
-  `region_ssim`, else `production_place_ssim`. Values such as "Unknown" or "Anonymous" are not matched on. A row the record has nothing for is not drawn
-  and never requested, so a core without `region_ssim` (a local one) simply uses the fallback.
-- **Who is listed:** the Similar objects rules (`SimilarRecords::ASSET_FILTERS` and `SimilarRecords.shows_image?`): records with an
-  image this visitor may see, never withheld or sensitive ones, never the record itself; a withheld or sensitive record has no rows. The
-  rows other than the creator's show at most three records of one creator. An empty row answers 204 and stays hidden; an unknown row is a 404.
-- Values go to Solr as parameters of `{!term}` queries, never in the query text.
+More by this creator and From the same place were removed at Dean's request on 3 Dec 2026 (From the same period and More of this
+type on 26 Nov 2026), so `SimilarRows`, its `?row=` requests and `similar/row` are gone. Similar objects stays.
 
 ### Trending: what is stored and when
 
