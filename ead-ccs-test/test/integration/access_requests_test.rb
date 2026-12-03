@@ -1,10 +1,10 @@
 require "test_helper"
 
-# CCS-69: asking for access to a record without a login. The record comes from the Solr core at SOLR_URL (docs/solr-dev.md);
+# CCS-501 and CCS-69: contacting the collection team about a record, and asking for access to it, without a login. The record comes from the Solr core at SOLR_URL (docs/solr-dev.md);
 # AccessPolicy is stubbed, as the classification is not in the index yet. All the people and addresses here are fake.
 class AccessRequestsTest < ActionDispatch::IntegrationTest
   DOC = "emu-9044"
-  PARAMS = { name: "Test Person", email: "test.person@example.invalid", organisation: "Example Org", purpose: "Fake research purpose" }.freeze
+  PARAMS = { request_type: "view", name: "Test Person", email: "test.person@example.invalid", organisation: "Example Org", purpose: "Fake research purpose" }.freeze
 
   setup do
     AccessRequestsController::RATE_STORE.clear
@@ -28,9 +28,13 @@ class AccessRequestsTest < ActionDispatch::IntegrationTest
     get AccessPolicy.request_path(SolrDocument.new(id: DOC))
 
     assert_response :success
-    assert_select "h1", "Request access"
+    assert_select "h1", "Contact us"
     assert_select "dd a[href='/catalog/#{DOC}']"
-    assert_select "dd", text: "Permission to view this record"
+    assert_select "fieldset legend", text: /What is your request about\?/
+    assert_select "fieldset input[type=radio][name='access_request[request_type]']", count: 6
+    assert_select "input#access_request_request_type[value=use]", count: 1, message: "the first choice has the id the error summary links to"
+    assert_select "input[type=radio][value=view][checked]", count: 1, message: "a not-licensed record starts on View digital assets"
+    assert_select "label", text: "Physical access"
     assert_select "dt", text: "Collection and ID"
     assert_select "dd[data-testid=record-identifier]", text: /UoM ID emu-umc-9044\z/
     assert_select "label[for=access_request_name]", text: /Your name/
@@ -42,20 +46,51 @@ class AccessRequestsTest < ActionDispatch::IntegrationTest
     assert_select ".access-form__summary", count: 0
   end
 
-  test "a view-only record is asked for as a download" do
+  test "a view-only record starts on Use of digital assets" do
     needs_solr
     @tier = :view_only
     get "/access-requests/new", params: { document_id: DOC }
 
-    assert_select "dd", text: "A copy of this record to download"
+    assert_select "input[type=radio][value=use][checked]", count: 1
   end
 
-  test "an open record has nothing to request, so the visitor goes to it" do
+  test "an open record can be asked about too (Contact us), with nothing chosen yet; a link may name the request type" do
     needs_solr
     @tier = :open
     get "/access-requests/new", params: { document_id: DOC }
 
-    assert_redirected_to "/catalog/#{DOC}"
+    assert_response :success
+    assert_select "input[type=radio][checked]", count: 0
+
+    get "/access-requests/new", params: { document_id: DOC, request_type: "digitisation" }
+    assert_select "input[type=radio][value=digitisation][checked]", count: 1
+    get "/access-requests/new", params: { document_id: DOC, request_type: "download" }
+    assert_select "input[type=radio][checked]", count: 0, message: "a type the form does not offer is not chosen"
+  end
+
+  test "every request type the form offers can be sent, and the confirmation names it" do
+    needs_solr
+    @tier = :open
+    { "more_information" => "More information", "physical_access" => "Physical access", "contribute" => "Contribute information" }.each do |type, label|
+      submit({ request_type: type, purpose: "Fake #{type}" })
+      assert_equal type, AccessRequest.last.request_type
+      follow_redirect!
+      assert_select "dd", text: label
+      assert_select "dt", text: "Your request"
+    end
+  end
+
+  test "a request with no type, or one the form does not offer, is shown again with a message" do
+    needs_solr
+    assert_no_difference "AccessRequest.count" do
+      submit({ request_type: "" })
+      submit({ request_type: "download" })
+    end
+
+    assert_response :unprocessable_content
+    assert_select ".access-form__summary a[href='#access_request_request_type']", text: "Choose what your request is about"
+    assert_select "fieldset[aria-describedby='access_request_request_type-hint access_request_request_type-error']"
+    assert_select "#access_request_request_type-error", text: /Choose what your request is about/
   end
 
   test "an unknown or missing record is a 404" do

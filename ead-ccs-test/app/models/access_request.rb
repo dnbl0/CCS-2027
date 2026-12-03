@@ -1,17 +1,25 @@
 # frozen_string_literal: true
 
-# A visitor's request for access to a record (CCS-69). A record that is not licensed (AccessPolicy tier :request) is
-# requested "to view"; a view-only record is requested "to download". The request is made without a login, so it holds
-# the requester's name and email; staff action it from `bin/rails access_requests:export` until an admin screen exists.
+# A visitor's request to the collection team about a record: "Contact us" on the record page (CCS-47, CCS-501) and the
+# "Request access" links of a record whose digital assets are gated (CCS-69). The visitor chooses what the request is about
+# (OFFERED_TYPES, in the order of the Jira story); a not-licensed record (AccessPolicy tier :request) starts on "view", a
+# view-only one on "use". The request is made without a login, so it holds the requester's name and email; staff action it from
+# `bin/rails access_requests:export` until an admin screen exists. Nothing is emailed.
 class AccessRequest < ApplicationRecord
-  REQUEST_TYPES = %w[view download].freeze
+  # What a visitor can ask for, in the order the form lists them
+  OFFERED_TYPES = %w[use view more_information digitisation physical_access contribute].freeze
+  # "download" is what a view-only record was asked for before CCS-501 (it is now "use"); kept so those requests still read
+  REQUEST_TYPES = (OFFERED_TYPES + %w[download]).freeze
   STATUSES = %w[pending approved declined].freeze
   # The longest value accepted for each text field (the form shows them as maxlength too)
   LIMITS = { name: 200, email: 254, organisation: 200, purpose: 2000 }.freeze
 
   # The request type a record's tier calls for: nil for an open record, which needs no request. withheld: some of the record's
   # assets are withheld while others are shown (AccessPolicy.withheld_assets), so seeing them is what is asked for.
-  def self.request_type_for(tier, withheld: false) = withheld ? "view" : { request: "view", view_only: "download" }[tier]
+  def self.request_type_for(tier, withheld: false) = withheld ? "view" : { request: "view", view_only: "use" }[tier]
+
+  # The request type the form starts on: the one asked for (a link may name one), else the one the record's tier calls for
+  def self.starting_type(asked, tier, withheld: false) = OFFERED_TYPES.include?(asked.to_s) ? asked.to_s : request_type_for(tier, withheld: withheld)
 
   validates :document_id, :document_title, :name, :email, :purpose, presence: true
   validates :request_type, inclusion: { in: REQUEST_TYPES }

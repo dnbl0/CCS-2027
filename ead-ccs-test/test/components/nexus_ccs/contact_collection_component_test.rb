@@ -63,12 +63,13 @@ class ContactCollectionComponentTest < ActiveSupport::TestCase
     assert_selector "a[href='/help#contact-us']"
   end
 
-  test "it keeps Contact us apart from Request access: the access link appears only when the assets are gated" do
+  test "Contact us opens the site's request form for this record; the Request access line appears only when the assets are gated" do
     render_card
-    assert_no_selector "a[href^='/access-requests/new']"
+    assert_selector "a.btn.contact-collection__button[href='/access-requests/new?document_id=vernon-MHM00394']", text: "Contact us about this record"
+    assert_no_selector ".contact-collection__access"
 
     render_card("licence_type_ssim" => [ "Copyright - Current" ])
-    assert_selector "a[href='/access-requests/new?document_id=vernon-MHM00394']", text: "Request access"
+    assert_selector ".contact-collection__access a[href='/access-requests/new?document_id=vernon-MHM00394']", text: "Request access"
   end
 
   test "the help tip beside the heading is a button that controls real text" do

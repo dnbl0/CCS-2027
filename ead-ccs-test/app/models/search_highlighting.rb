@@ -45,6 +45,7 @@ module SearchHighlighting
     clauses = included_clauses(search_state)
     return {} if search_state.query_param.blank? && clauses.empty?
     return {} if full_text?(search_state) # the PDF text is not stored, so there is nothing to highlight (the card says "Found in PDF")
+    return {} if AccessionSearch.search?(search_state.params) && clauses.empty? # the number is not in a text field; the card shows it
 
     params = {
       "hl" => true,
@@ -73,7 +74,7 @@ module SearchHighlighting
     AdvancedRules.rules(search_state.clause_params).filter_map do |rule|
       # A "has a value" / "is empty" rule has no words; a rule with a fixed reading is given the words Solr searched for
       text = rule.legacy? ? rule.query.strip : AdvancedRules.words(rule.query).join(" ")
-      next if text.empty? || rule.negated? || rule.presence?
+      next if text.empty? || rule.negated? || rule.presence? || rule.field == AccessionSearch::KEY
 
       [ SEARCH_FIELD_SCOPE[rule.field] || FIELDS.keys, text ]
     end

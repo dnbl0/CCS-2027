@@ -1,9 +1,10 @@
-<%# The access request form (CCS-69), in the site's page layout (AccessRequestsController): the page banner, the record asked
-    about, then the form. A failed send shows an error summary that takes focus, and each field its own message. %>
+<%# The Contact us form (CCS-501; access requests, CCS-69), in the site's page layout (AccessRequestsController): the page banner,
+    the record asked about, then the form: what the request is about, then the visitor's details. A failed send shows an error
+    summary that takes focus, and each field its own message. %>
 <% content_for :title, "#{t('nexus_ccs.access_requests.title')} — Collections Navigator — University of Melbourne" %>
 <% content_for :body_class, "page-saved page-access-request" %>
 <% errors = @access_request.errors %>
-<%= render NexusCcs::PageBannerComponent.new(title: t("nexus_ccs.access_requests.title"), description: t("nexus_ccs.access_requests.description_#{@request_type}")) %>
+<%= render NexusCcs::PageBannerComponent.new(title: t("nexus_ccs.access_requests.title"), description: t("nexus_ccs.access_requests.description")) %>
 
 <main class="saved-main" id="main-content">
   <div class="saved-main__inner access-form">
@@ -25,13 +26,13 @@
       <dd><%= link_to document_presenter(@document).heading, solr_document_path(@document.id) %></dd>
       <dt><%= t("nexus_ccs.access_requests.identifier_label") %></dt>
       <dd data-testid="record-identifier"><%= CollectionIdentifier.new(@document) %></dd>
-      <dt><%= t("nexus_ccs.access_requests.type_label") %></dt>
-      <dd><%= t("nexus_ccs.access_requests.type_#{@request_type}") %></dd>
     </dl>
 
     <%= form_with model: @access_request, url: access_requests_path, class: "access-form__form", html: { novalidate: true } do |form| %>
       <%= hidden_field_tag :document_id, @document.id, id: nil %>
       <p class="access-form__note"><%= t("nexus_ccs.access_requests.required_note") %></p>
+
+      <%= render "access_requests/request_type", form: form %>
 
       <%= render "access_requests/field", form: form, attribute: :name, type: :text, required: true, autocomplete: "name" %>
       <%= render "access_requests/field", form: form, attribute: :email, type: :email, required: true, autocomplete: "email" %>
