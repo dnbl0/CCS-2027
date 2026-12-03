@@ -1,28 +1,39 @@
 require "test_helper"
 
-# The home page's collections (HomeCollections): each opens its page here, or, where this site has no page or records for it, its page on
-# the University's sites, never a search that finds nothing (docs/ia-audit-handover.md)
+# The home page's collections (HomeCollections): a collection with records here opens them in the search, filtered to it; one without
+# opens its page on the University's sites, never a search that finds nothing (docs/ia-audit-handover.md)
 class HomeCollectionsTest < ActiveSupport::TestCase
-  Helpers = Struct.new(:landings) do
-    def landing_path_for(_kind, value) = landings[value]
+  Helpers = Struct.new(:values) do
+    def landing_path_for(_kind, value) = ("/browse/collections/#{value.parameterize}" if values.include?(value))
     def search_action_path(query) = "/catalog?#{query.to_query}"
   end
 
+  def item(title) = HomeCollections.museums.find { |each| each.title == title }
+
   test "every collection but MONIAC has its University page, as the University's listing links it" do
-    missing = (HomeCollections.museums + HomeCollections.art_collection).reject(&:url).map(&:title)
-    assert_equal [ "MONIAC Economics Model Machine" ], missing
-    assert (HomeCollections.museums + HomeCollections.art_collection).filter_map(&:url).all? { |url| url.match?(%r{\Ahttps?://[a-z.]+unimelb\.edu\.au/}) }
+    assert_equal [ "MONIAC Economics Model Machine" ], HomeCollections.museums.reject(&:url).map(&:title)
+    assert HomeCollections.museums.filter_map(&:url).all? { |url| url.match?(%r{\Ahttps?://[a-z.]+unimelb\.edu\.au/}) }
   end
 
-  test "a collection with a page here opens it; one without opens its University page; with neither, its records in the search" do
-    grainger, burnley = HomeCollections.museums.values_at(9, 2)
-    moniac = HomeCollections.museums.find { |item| item.title.start_with?("MONIAC") }
-    helpers = Helpers.new({ "Grainger Museum Collection" => "/browse/collections/grainger" })
+  test "the University of Melbourne Art Collection is one tile, searched by its name in the records, with this site's own picture" do
+    art = item("University of Melbourne Art Collection")
 
-    assert_equal "/browse/collections/grainger", HomeCollections.path(grainger, helpers)
+    assert_equal "University Art Collection", art.value
+    assert_equal "site/university-art-collection.jpg", art.image
+    assert Rails.root.join("app/assets/images", art.image).file?
+    assert_equal "Grainger Museum Collection", item("Grainger Museum Collection").value
+  end
+
+  test "a collection with records here opens them in the search; one without opens its University page; with neither, the search" do
+    helpers = Helpers.new([ "School of Chemistry Collection", "University Art Collection" ])
+
+    assert_equal "/catalog?any_assets=1&f%5Bcollection_ssim%5D%5B%5D=School+of+Chemistry+Collection&search_field=all_fields",
+                 HomeCollections.path(item("School of Chemistry Collection"), helpers)
+    assert_equal "/catalog?any_assets=1&f%5Bcollection_ssim%5D%5B%5D=University+Art+Collection&search_field=all_fields",
+                 HomeCollections.path(item("University of Melbourne Art Collection"), helpers)
+    burnley = item("Burnley Campus Archives")
     assert_equal burnley.url, HomeCollections.path(burnley, helpers)
     assert HomeCollections.external?(HomeCollections.path(burnley, helpers))
-    assert_match %r{\A/catalog\?}, HomeCollections.path(moniac, helpers)
-    assert_not HomeCollections.external?("/browse/collections/grainger")
+    assert_match %r{\A/catalog\?}, HomeCollections.path(item("MONIAC Economics Model Machine"), helpers)
   end
 end
