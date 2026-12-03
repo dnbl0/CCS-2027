@@ -34,10 +34,14 @@
   color: var(--col-text-primary);
 }
 
-/* "Your selections:" before the pills and "Start over" after them, as Blacklight's demo has them */
+/* "FILTERS" before the pills (styled as the no-results page's label, .no-results__filters-label) and "Clear filters" after them */
 .constraints-selections {
   font-size: var(--ccs-font-size-sm);
-  color: var(--col-text-primary);
+  font-weight: var(--ccs-font-weight-semibold);
+  line-height: var(--ccs-line-height-tight);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ccs-text-brand);
 }
 
 .constraints-start-over {

@@ -1,15 +1,16 @@
 # frozen_string_literal: true
 
 module NexusCcs
-  # The line above the results, after Blacklight's demo (Dean, 3 Dec 2026): "385 results", "Your selections:", each filter value as a
-  # removable pill of its own showing its filter's name and the value, then "Start over". It sits in the results toolbar
-  # (catalog/_sort_and_per_page), so Blacklight's own copy in the page header, which builds this component without `inline:`, renders
-  # nothing. The words searched for are not a pill: they are the search banner's removable tags. "With a digital asset" is not a pill
+  # The filters applied, after Blacklight's demo: "FILTERS", each filter value as a removable pill of its own showing its filter's name
+  # and the value, then "Clear filters" (Dean, 3 Dec 2026: no count, label styled as the no-results page's "Filters"). It renders only
+  # when a filter is applied, in the band under the search banner (SearchBannerComponent), so Blacklight's own copy in the page header,
+  # which builds this component without `inline:`, renders nothing. The words searched for are not a pill: they are the search banner's removable tags. "With a digital asset" is not a pill
   # here: it is the switch beside sort (NexusCcs::DigitalAssetSwitchComponent).
   # With filters_only: (a search that found nothing, catalog/_zero_results) it is the static site's "Filters" row: the filters
   # alone, after a "Filters" label, with no count; the words are in the search box above.
   class ConstraintsComponent < Blacklight::ConstraintsComponent
     FILTERS_LABEL_ID = "no-results-filters-label"
+    APPLIED_LABEL_ID = "applied-filters-label"
 
     def initialize(search_state:, inline: false, filters_only: false, **)
       classes = filters_only ? "constraints-container no-results__filters" : "constraints-container"
@@ -18,25 +19,17 @@ module NexusCcs
       @filters_only = filters_only
     end
 
+    # Nothing to show without a filter: the words searched for are the banner's tags and the count is in the banner
     def render?
-      @inline
+      @inline && (@filters_only || pills?)
     end
 
     def wrapper_attributes
-      attributes = { id: @id, class: @classes }
-      @filters_only ? attributes.merge(role: "group", "aria-labelledby": FILTERS_LABEL_ID) : attributes
+      { id: @id, class: @classes, role: "group", "aria-labelledby": @filters_only ? FILTERS_LABEL_ID : APPLIED_LABEL_ID }
     end
 
-    # "Start over": every record, with the default "With a digital asset" filter and the All Fields search (Dean, 3 Dec 2026)
+    # "Clear filters": every record, with the default "With a digital asset" filter and the All Fields search (Dean, 3 Dec 2026)
     def start_over_path = helpers.search_catalog_path(f: { DigitalAssetSwitch::FIELD => [ "with" ] }, search_field: "all_fields")
-
-    def total
-      helpers.instance_variable_get(:@response)&.total.to_i
-    end
-
-    def heading
-      "#{helpers.number_with_delimiter(total)} #{"result".pluralize(total)}"
-    end
 
     # Something to show as a pill: an Advanced search row, or a filter other than the Digital asset switch (the words searched for are
     # the banner's tags)

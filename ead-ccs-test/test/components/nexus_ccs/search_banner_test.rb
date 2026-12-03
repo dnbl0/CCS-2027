@@ -86,7 +86,7 @@ class SearchBannerTest < ViewComponent::TestCase
     assert_equal "title", params["sort"]
   end
 
-  test "the count and filters are a full-width band under the banner on a results page, and not on one that found nothing" do
+  test "the filters are a full-width band under the banner on a results page, and not on one that found nothing" do
     found = Blacklight::Solr::Response.new({ "response" => { "numFound" => 12, "start" => 0, "docs" => [ { "id" => "r1" } ] } }, {}, blacklight_config: CatalogController.blacklight_config)
     none = Blacklight::Solr::Response.new({ "response" => { "numFound" => 0, "start" => 0, "docs" => [] } }, {}, blacklight_config: CatalogController.blacklight_config)
     [ [ found, 1 ], [ none, 0 ] ].each do |response, count|
@@ -98,6 +98,20 @@ class SearchBannerTest < ViewComponent::TestCase
         end
       end
       assert_selector "section.search-banner + section.applied-params-band #appliedParams .filter-collection_ssim", count: count
+    end
+  end
+
+  test "no band when no filter is applied: words alone, or only the Digital asset switch" do
+    found = Blacklight::Solr::Response.new({ "response" => { "numFound" => 12, "start" => 0, "docs" => [ { "id" => "r1" } ] } }, {}, blacklight_config: CatalogController.blacklight_config)
+    [ "/catalog?q=art", "/catalog?q=art&f[has_digital_asset][]=with" ].each do |url|
+      with_controller_class(CatalogController) do
+        with_request_url(url) do
+          vc_test_controller.instance_variable_set(:@response, found)
+          vc_test_controller.action_name = "index"
+          render_inline(NexusCcs::SearchBannerComponent.new(blacklight_config: CatalogController.blacklight_config))
+        end
+      end
+      assert_no_selector ".applied-params-band", visible: :all
     end
   end
 end

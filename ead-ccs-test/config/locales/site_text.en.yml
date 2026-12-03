@@ -29,9 +29,9 @@ en:
     # The search page banner (SearchBannerComponent)
     # The line of filters above the results (ConstraintsComponent), as Blacklight's demo has it
     constraints:
-      selections: "Your selections:"
-      band_label: "Results and your selections"
-      start_over: "Start over"
+      selections: "Filters"
+      band_label: "Applied filters"
+      start_over: "Clear filters"
     # The removable tags of the terms already searched (SearchTermTagsComponent, TermsSearchBarComponent)
     search_terms:
       label: "Your search terms"

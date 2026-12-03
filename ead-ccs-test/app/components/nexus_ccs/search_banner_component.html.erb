@@ -11,11 +11,11 @@
   </div>
 </section>
 <% if applied_params? %>
-  <%# The results' count and the filters (#appliedParams, ConstraintsComponent) in a full-width band of their own between the banner and
-      the results (Dean, 3 Dec 2026), as wide as the window %>
+  <%# The filters applied (#appliedParams, ConstraintsComponent) in a full-width band of their own between the banner and the results,
+      as wide as the window; only when a filter is applied (Dean, 3 Dec 2026) %>
   <section class="applied-params-band" aria-label="<%= t("nexus_ccs.constraints.band_label") %>">
     <div class="applied-params-band__inner">
-      <%= render NexusCcs::ConstraintsComponent.new(search_state: helpers.search_state, inline: true) %>
+      <%= render constraints %>
     </div>
   </section>
 <% end %>

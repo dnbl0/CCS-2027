@@ -147,19 +147,17 @@ class ResultsLayoutTest < ActiveSupport::TestCase
     end
   end
 
-  test "the toolbar line is the count alone: the words searched for are the banner's tags, not a pill" do
+  test "with only words searched there is nothing to show: no count, no label, no Clear filters" do
     render_constraints(url: "/catalog?q=art", total: 1234)
 
-    assert_selector ".constraints-label", text: "1,234 results", exact_text: true
-    assert_no_selector ".applied-filter"
-    assert_no_selector ".constraints-selections, .constraints-start-over"
+    assert_no_selector ".constraints-container"
   end
 
-  test "as Blacklight's demo: 'Your selections:', each value its own pill with its filter's name, then Start over" do
+  test "'Filters', each value its own pill with its filter's name, then Clear filters; no count" do
     render_constraints(url: "/catalog?q=art&f[collection_ssim][]=Grainger+Museum+Collection&f[classification_ssim][]=prints&f[classification_ssim][]=drawings", total: 12)
 
-    assert_selector ".constraints-label", text: "12 results", exact_text: true
-    assert_selector ".constraints-selections", text: "Your selections:"
+    assert_no_selector ".constraints-label"
+    assert_selector ".constraints-container[role=group][aria-labelledby=applied-filters-label] > .constraints-selections#applied-filters-label:first-child", text: "Filters", exact_text: true
     pills = page.all(".applied-filter").map { |pill| [ pill.find(".filter-name").text, pill.find(".filter-value").text ] }
     assert_equal [ [ "Collection Title", "Grainger Museum Collection" ], [ "Classification", "prints" ], [ "Classification", "drawings" ] ], pills
     assert_no_selector ".applied-filter.query"
@@ -168,12 +166,12 @@ class ResultsLayoutTest < ActiveSupport::TestCase
     params = Rack::Utils.parse_nested_query(URI(remove).query)
     assert_equal [ "drawings" ], params.dig("f", "classification_ssim")
     assert_equal "art", params["q"]
-    assert_selector ".constraints-container > a.constraints-start-over[href='/catalog?f%5Bhas_digital_asset%5D%5B%5D=with&search_field=all_fields']:last-child", text: "Start over"
+    assert_selector ".constraints-container > a.constraints-start-over[href='/catalog?f%5Bhas_digital_asset%5D%5B%5D=with&search_field=all_fields']:last-child", text: "Clear filters"
   end
 
-  test "with nothing applied the line is just the count, and a single result is singular" do
-    render_constraints(url: "/catalog?q=", total: 1)
-    assert_selector ".constraints-label", text: "1 result", exact_text: true
+  test "the Digital asset switch alone is not a filter to show" do
+    render_constraints(url: "/catalog?q=&f[has_digital_asset][]=with", total: 1)
+    assert_no_selector ".constraints-container"
   end
 
   test "the page-header copy of the constraints renders nothing, so it appears once" do
