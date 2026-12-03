@@ -166,7 +166,17 @@ class ResultsLayoutTest < ActiveSupport::TestCase
     params = Rack::Utils.parse_nested_query(URI(remove).query)
     assert_equal [ "drawings" ], params.dig("f", "classification_ssim")
     assert_equal "art", params["q"]
-    assert_selector ".constraints-container > a.constraints-start-over[href='/catalog?f%5Bhas_digital_asset%5D%5B%5D=with&search_field=all_fields']:last-child", text: "Clear filters"
+    # Clear filters takes the filters off and keeps the words, as the sidebar's Clear filters does
+    clear = page.find(".constraints-container > a.constraints-start-over:last-child", text: "Clear filters")[:href]
+    clear_params = Rack::Utils.parse_nested_query(URI(clear).query)
+    assert_equal "art", clear_params["q"]
+    assert_nil clear_params["f"]
+  end
+
+  test "an Advanced search row alone is a pill but not a filter: no Clear filters, which would change nothing" do
+    render_constraints(url: "/catalog?clause[0][field]=title&clause[0][query]=skull", total: 3)
+    assert_selector ".applied-filter"
+    assert_no_selector ".constraints-start-over"
   end
 
   test "the Digital asset switch alone is not a filter to show" do

@@ -53,8 +53,8 @@ module NexusCcs
       response.total.to_i.zero? && helpers.has_search_parameters?
     end
 
-    # With a query, as the design has it: "1–40 search results for TERM" (the records on this page, then the query in bold; the toolbar
-    # under the banner gives the whole count). Without one: the number of records, as before.
+    # With a query: "1–40 of 385 search results for TERM" (the records on this page, the whole count, then the query in bold; Dean,
+    # 3 Dec 2026: the filter band no longer shows the count). Without one: the number of records, as before.
     def summary
       response = helpers.instance_variable_get(:@response)
       total = response&.total
@@ -66,7 +66,7 @@ module NexusCcs
       first = response.start.to_i + 1
       last = response.start.to_i + Array(response.docs).size
       range = total.zero? ? "0" : "#{helpers.number_with_delimiter(first)}–#{helpers.number_with_delimiter(last)}"
-      t("nexus_ccs.search_banner.results_for_html", range: range, query: query)
+      t("nexus_ccs.search_banner.results_for_html", range: range, total: helpers.number_with_delimiter(total), query: query)
     end
   end
 end

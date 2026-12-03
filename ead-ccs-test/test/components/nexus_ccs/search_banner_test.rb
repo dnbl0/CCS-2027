@@ -57,7 +57,7 @@ class SearchBannerTest < ViewComponent::TestCase
     end
 
     assert_selector ".search-banner__title", text: "Search the collection"
-    assert_selector ".search-banner__desc", text: "1–40 search results for art"
+    assert_selector ".search-banner__desc", text: "1–40 of 14,537 search results for art", exact_text: true
     assert_selector ".search-banner__desc strong", text: "art"
   end
 

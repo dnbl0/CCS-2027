@@ -40,7 +40,7 @@ en:
     search_banner:
       # Figma "searchBanner" (263:5579): the title, then "1-40 search results for TERM"
       title: "Search the collection"
-      results_for_html: "%{range} search results for <strong>%{query}</strong>"
+      results_for_html: "%{range} of %{total} search results for <strong>%{query}</strong>"
       description: >-
         Explore artworks, objects, manuscripts, photographs and recordings held across the University of Melbourne's cultural
         collections.

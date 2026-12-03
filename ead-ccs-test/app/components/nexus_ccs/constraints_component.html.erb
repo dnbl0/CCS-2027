@@ -15,7 +15,7 @@
     <%= facet_constraints %>
   <% end %>
 
-  <% unless @filters_only %>
+  <% if filters? && !@filters_only %>
     <%= link_to t("nexus_ccs.constraints.start_over"), start_over_path, class: "constraints-start-over" %>
   <% end %>
 <% end %>

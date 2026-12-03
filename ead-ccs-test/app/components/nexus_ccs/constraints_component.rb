@@ -28,14 +28,18 @@ module NexusCcs
       { id: @id, class: @classes, role: "group", "aria-labelledby": @filters_only ? FILTERS_LABEL_ID : APPLIED_LABEL_ID }
     end
 
-    # "Clear filters": every record, with the default "With a digital asset" filter and the All Fields search (Dean, 3 Dec 2026)
-    def start_over_path = helpers.search_catalog_path(f: { DigitalAssetSwitch::FIELD => [ "with" ] }, search_field: "all_fields")
+    # "Clear filters": the same search with the filters taken off, the words kept; the sidebar's Clear filters goes to the same place
+    def start_over_path = ClearFilters.path(helpers)
 
     # Something to show as a pill: an Advanced search row, or a filter other than the Digital asset switch (the words searched for are
     # the banner's tags)
     def pills?
-      @search_state.clause_params.present? ||
-        @search_state.filters.any? { |facet| facet.key != DigitalAssetSwitch::FIELD && facet.values.any?(&:present?) }
+      @search_state.clause_params.present? || filters?
+    end
+
+    # A filter other than the Digital asset switch: what Clear filters takes off (an Advanced search row is words, so it stays)
+    def filters?
+      @search_state.filters.any? { |facet| facet.key != DigitalAssetSwitch::FIELD && facet.values.any?(&:present?) }
     end
 
     private
