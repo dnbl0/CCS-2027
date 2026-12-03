@@ -33,13 +33,16 @@
     <% end %>
   </div>
 
-  <% if others.any? %>
-    <ul class="digital-assets__others">
-      <% others.each_with_index do |(large, thumbnail), index| %>
+  <% if images.size > 1 %>
+    <%# Every image as a thumbnail, the first among them (Dean, 3 Dec 2026), the one on show marked as chosen: aria-pressed for screen
+        readers and a frame for the eye, moved by media-viewer#show. No link to the file (the site offers no downloads, Dean 3 Dec
+        2026): a thumbnail only changes the image on show. %>
+    <ul class="digital-assets__others" aria-label="<%= t("nexus_ccs.digital_assets.thumbnails", count: images.size) %>">
+      <% images.each_with_index do |(large, thumbnail), index| %>
         <li>
-          <%# No link to the file (the site offers no downloads, Dean 3 Dec 2026): the thumbnail only changes the image on show %>
-          <button type="button" class="digital-assets__other" data-action="media-viewer#show" data-media-viewer-large="<%= large %>" data-media-viewer-alt="<%= alt(index + 2) %>">
-            <%= image_tag thumbnail, alt: alt(index + 2), loading: "lazy", decoding: "async" %>
+          <button type="button" class="digital-assets__other" aria-pressed="<%= index.zero? %>" data-media-viewer-target="thumbnail"
+                  data-action="media-viewer#show" data-media-viewer-large="<%= large %>" data-media-viewer-alt="<%= alt(index + 1) %>">
+            <%= image_tag thumbnail, alt: alt(index + 1), loading: (index.zero? ? nil : "lazy"), decoding: "async" %>
           </button>
         </li>
       <% end %>

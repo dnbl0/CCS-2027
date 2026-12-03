@@ -19,6 +19,8 @@ en:
       licence_prefix: "Licence:"
       metadata_heading: "Media metadata"
       image_of: "%{title}, image %{position} of %{count}"
+      # the list of thumbnails under a record's image (DigitalAssetsComponent)
+      thumbnails: "Images of this record (%{count})"
       metadata:
         licence: "Licence type"
         advisory: "Advisory"

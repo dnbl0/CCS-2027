@@ -51,7 +51,8 @@
   object-fit: contain;
 }
 
-/* Thumbnails of the other images, on the band */
+/* Thumbnails of every image, on the band: the one on show has a cyan frame (and aria-pressed); keyboard focus is the site's own ring,
+   apart from the frame, so the chosen one and the focused one are never confused. Each is 84px square, well over 24px (WCAG 2.5.8). */
 .digital-assets__others {
   display: flex;
   flex-wrap: wrap;
@@ -69,10 +70,22 @@
   border: 2px solid transparent;
 }
 
-.digital-assets__other:hover,
-.digital-assets__other:focus-visible {
+.digital-assets__other {
+  cursor: pointer;
+}
+
+.digital-assets__other:hover {
+  border-color: var(--ccs-neutral-500);
+}
+
+.digital-assets__other[aria-pressed="true"] {
   border-color: var(--ccs-cyan-400);
-  outline: 0;
+}
+
+.digital-assets__other:focus-visible {
+  outline: 3px solid var(--ccs-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--ccs-white); /* a white edge round the ring, so it shows on the dark band as on a light one (WCAG 1.4.11) */
 }
 
 .digital-assets__other img {

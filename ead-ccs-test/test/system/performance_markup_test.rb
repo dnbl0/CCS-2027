@@ -32,7 +32,8 @@ class PerformanceMarkupSystemTest < ApplicationSystemTestCase
     # The attributes are the image's own size, so the reserved space is the image's shape
     natural = page.evaluate_script("[document.querySelector('img.digital-assets__image').naturalWidth, document.querySelector('img.digital-assets__image').naturalHeight]")
     assert_equal [ width, height ], natural
-    assert_equal "lazy", attribute(".digital-assets__others img", "loading")
+    # the first thumbnail is the image on show (already loaded); the others wait until they near the screen
+    assert_equal "lazy", attribute(".digital-assets__others li:nth-child(2) img", "loading")
     assert_operator layout_shift, :<=, 0.1, "Cumulative Layout Shift budget is 0.1"
   end
 

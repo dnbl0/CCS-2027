@@ -48,12 +48,14 @@ class DigitalAssetsComponentTest < ActiveSupport::TestCase
     assert_no_selector ".digital-assets__others"
   end
 
-  test "several assets: the first is large and the rest are thumbnails that show their image there (no link to the file: no downloads)" do
+  test "several assets: the first is large and every one is a thumbnail, the first pressed, each showing its image there (no link to the file)" do
     render_for(assets(3))
 
     assert_selector "h2", text: "Digital assets"
     assert_selector "figure img[alt='Cary Pocket microscope, image 1 of 3']"
-    assert_selector ".digital-assets__others li", count: 2
+    assert_selector "ul.digital-assets__others[aria-label='Images of this record (3)'] li", count: 3
+    assert_equal %w[true false false], page.all("button.digital-assets__other").map { |b| b["aria-pressed"] }
+    assert_selector "button.digital-assets__other[data-media-viewer-large='/digital-assets/large/a1.jpg'] img[src='/digital-assets/thumbs/a1.jpg']"
     assert_selector "button.digital-assets__other[data-media-viewer-large='/digital-assets/large/a2.jpg'] img[src='/digital-assets/thumbs/a2.jpg']"
     assert_selector "button.digital-assets__other img[alt='Cary Pocket microscope, image 3 of 3']"
     assert_no_selector "a[href^='/digital-assets/']"

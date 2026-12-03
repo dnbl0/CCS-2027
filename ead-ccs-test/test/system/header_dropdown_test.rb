@@ -22,27 +22,6 @@ class HeaderDropdownTest < ApplicationSystemTestCase
     assert_accessible(tags: AXE_TAGS + WCAG22_TAGS, within: "#site-nav-records")
   end
 
-  test "the open Browse panel is the same mega menu: full width beside the logo, every collection in four columns" do
-    cache = Rails.cache
-    Rails.cache = ActiveSupport::Cache::MemoryStore.new
-    rows = (1..13).map { |n| { "value" => "Collection #{format("%02d", n)}", "count" => 10, "image" => nil } }
-    Rails.cache.write(SuppressedRecord.cache_key("categories/v1/collections"), rows, expires_in: 1.day)
-    visit search_catalog_path(q: "print", search_field: "all_fields")
-    find(".site-nav__trigger", text: "Browse").click
-    assert_selector "#site-nav-browse", visible: :visible
-
-    box = page.evaluate_script("(() => { const r = document.getElementById('site-nav-browse').getBoundingClientRect(); const h = document.querySelector('.site-header').getBoundingClientRect(); const b = document.querySelector('.site-header__brand').getBoundingClientRect(); return { left: r.left, right: r.right, headerRight: h.right, brandRight: b.right } })()")
-    assert_in_delta box["headerRight"], box["right"], 1
-    assert_in_delta box["brandRight"], box["left"], 2
-    lefts = page.evaluate_script("[...document.querySelectorAll('#site-nav-browse .site-nav__panel-list--columns > li')].map(li => Math.round(li.getBoundingClientRect().left))")
-    assert_equal 13, lefts.size # four rows: 4, 4, 4 and 1
-    assert_equal 4, lefts.uniq.size, "four columns"
-    assert_equal lefts.sort, lefts, "filled top to bottom, column by column"
-    assert_accessible(tags: AXE_TAGS + WCAG22_TAGS, within: "#site-nav-browse")
-  ensure
-    Rails.cache = cache if cache
-  end
-
   test "the page below the header is dimmed while a dropdown is open, and clicking it closes the dropdown" do
     visit root_path
     dim = "(() => { const s = getComputedStyle(document.querySelector('.site-header'), '::after'); return s.content === 'none' ? null : s.backgroundColor })()"

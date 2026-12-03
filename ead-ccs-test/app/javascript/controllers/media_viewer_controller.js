@@ -10,7 +10,7 @@ import { Controller } from "@hotwired/stimulus"
 // justify-content centring, jolting the large image. Opening and closing it only ever toggles the "is-open"
 // class (transform/visibility, both paint-only) and aria-hidden, which never touches that layout.
 export default class extends Controller {
-  static targets = [ "stage", "image", "panel", "infoButton", "fullscreenButton", "fullscreenLabel" ]
+  static targets = [ "stage", "image", "panel", "infoButton", "fullscreenButton", "fullscreenLabel", "thumbnail" ]
 
   connect() {
     this.onKey = (event) => { if (event.key === "Escape" && this.isOpen) this.closePanel() }
@@ -63,12 +63,17 @@ export default class extends Controller {
     }
   }
 
-  // a thumbnail shows its large image in the band (a modified click still opens it in a new tab)
+  // a thumbnail shows its large image in the band and becomes the chosen one (aria-pressed; the others are not). The image keeps its
+  // is-revealed (page_loader.js) so it never fades out, and loses any is-failed of the image before it (page_loader marks a new failure)
   show(event) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return
     event.preventDefault()
-    const link = event.currentTarget
-    this.imageTarget.src = link.dataset.mediaViewerLarge
-    this.imageTarget.alt = link.dataset.mediaViewerAlt
+    const button = event.currentTarget
+    const image = this.imageTarget
+    image.classList.remove("is-failed")
+    image.classList.add("is-revealed")
+    image.src = button.dataset.mediaViewerLarge
+    image.alt = button.dataset.mediaViewerAlt
+    this.thumbnailTargets.forEach((thumbnail) => thumbnail.setAttribute("aria-pressed", String(thumbnail === button)))
   }
 }
