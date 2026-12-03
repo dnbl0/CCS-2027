@@ -37,13 +37,13 @@ class SiteChromeTest < ActiveSupport::TestCase
     assert_no_selector ".site-version"
   end
 
-  test "header has the audience links, search toggle and a Search collections menu that links to the collection pages" do
+  test "header has the audience links, search toggle and a Search collections menu that lists the home page's collections" do
     render_header
 
     assert_selector "header.site-header"
     assert_selector ".site-header__utility nav a", count: NexusCcs::SiteNavigation::AUDIENCE.size
     assert_selector "button.site-header__search-toggle[aria-label='Open search']"
-    assert_selector "#site-nav-records li a[href^='/browse/collections/']", count: NexusCcs::SiteNavigation.collections.size
+    assert_selector "#site-nav-records ul.site-nav__panel-list--columns > li > a", count: HomeCollections.museums.size
     assert_selector "#search-overlay form[role=search]"
     assert_selector "#site-nav form[role=search]"
   end
@@ -76,11 +76,13 @@ class SiteChromeTest < ActiveSupport::TestCase
     assert_no_selector "nav.topbar" # Blacklight's own top navbar is replaced
   end
 
-  test "Search all records opens the catalog on the All Fields search; the menu lists only the collections" do
+  test "Search all records opens the catalog on the All Fields search; the menu lists the home page's collections, in its order" do
     render_header(url: "/catalog")
     assert_selector "#site-nav-records a.site-nav__panel-title[href='/catalog?search_field=all_fields']", text: "Search all records"
-    assert_selector "#site-nav-records .site-nav__group-title", count: 1, text: "Museums and collections"
-    assert_selector "#site-nav-group-collections + ul a", text: "Grainger Museum Collection"
+    assert_equal HomeCollections.museums.map(&:title), page.all("#site-nav-records ul.site-nav__panel-list--columns > li > a").map { |a| a.text.sub(/ \(On the University's website\)\z/, "") }
+    assert_selector "#site-nav-records ul.site-nav__panel-list--columns[style='--menu-rows: #{(HomeCollections.museums.size / 4.0).ceil}']"
+    # a collection whose records are not here opens its University page, said in words before it is followed
+    assert_selector "#site-nav-records a[href^='https://library.unimelb.edu.au/'] .visually-hidden", text: "(On the University's website)"
     assert_no_text "Browse by type"
     assert_no_text "Featured named collections"
     assert_no_selector "#site-nav-records .site-nav__browse-more a", text: /\AAll( [\d,]+)? records\z/

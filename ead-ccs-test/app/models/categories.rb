@@ -55,6 +55,13 @@ module Categories
     end || Rails.cache.read(SuppressedRecord.cache_key("categories/last_good/v1/#{dimension.slug}"))
   end
 
+  # The kept values only (the day's, else the last good copy), never asking Solr: for the header, which is on every page and asks Solr
+  # nothing (the cache warmer fills this at start, through /browse). nil when nothing is kept yet.
+  def self.kept_values(dimension)
+    Rails.cache.read(SuppressedRecord.cache_key("categories/v1/#{dimension.slug}")) ||
+      Rails.cache.read(SuppressedRecord.cache_key("categories/last_good/v1/#{dimension.slug}"))
+  end
+
   # One page of cards; sort is "count" (most records first) or "az"
   def self.page(dimension, sort: "count", page: 1)
     rows = values(dimension)

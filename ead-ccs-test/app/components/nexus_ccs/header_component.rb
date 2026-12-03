@@ -53,17 +53,19 @@ module NexusCcs
       SiteVersionSwitchComponent.new(current: "2027", url_2026: SitePrefix.root.present? ? "/" : nil, url_2027: SitePrefix.path("/"))
     end
 
-    # The Search collections menu: the collections (counts only decide which to list; none is shown), then the records with images
-    def browse_counts = @browse_counts ||= BrowseMenu.counts
-
-    def browse_groups = BrowseMenu.groups(browse_counts)
-
-    # a collection opens its own page (as everywhere else on the site: the menu lists only collections with records, so each has one; the
-    # address is built, never looked up, so the header asks Solr nothing); any other value, its records in the search
-    def browse_path(item)
-      return helpers.collection_landing_path(kind: "collections", slug: Browse::Slug.build("collections", item.value)) if item.field == BrowseMenu::COLLECTION_FIELD
-
-      helpers.search_action_path(BrowseMenu.query(item.field, item.value))
+    # The Search collections menu's links: the home page's collections (HomeCollections, the University's listing), in its order, each to
+    # what its home page tile opens (its records in the search, or its page on the University's sites: external). Which collections have
+    # records comes from the kept list only (Categories.kept_values), so the header still asks Solr nothing; before anything is kept (a
+    # cold start, until the cache warmer has loaded /browse) a collection opens its University page.
+    CollectionLink = Data.define(:label, :href, :external)
+    def collection_links
+      @collection_links ||= begin
+        with_records = Categories.kept_values(Categories.find("collections")).to_a.to_set { |row| row["value"] }
+        HomeCollections.museums.map do |item|
+          href = HomeCollections.path(item, helpers, with_records: with_records)
+          CollectionLink.new(item.title, href, HomeCollections.external?(href))
+        end
+      end
     end
 
     def with_images_path = helpers.search_action_path(f: { has_digital_asset: [ "with" ] }, search_field: "all_fields")

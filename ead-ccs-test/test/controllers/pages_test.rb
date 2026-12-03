@@ -18,11 +18,13 @@ class PagesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the header's Search collections menu opens each collection's own page, as every other collection link does" do
+  test "the header's Search collections menu opens what each home page tile opens: the filtered search, or the University page" do
     get "/"
-    NexusCcs::SiteNavigation.collections.each do |label, facet_value, _slug|
-      assert_select "#site-nav-records .site-nav__panel-list a[href=?]", "/browse/collections/#{Browse::Slug.build('collections', facet_value)}", text: /\A#{Regexp.escape(label)}/
+    helpers = ApplicationController.new.tap { |c| c.request = request }.view_context
+    HomeCollections.museums.each do |item|
+      assert_select "#site-nav-records .site-nav__panel-list--columns a[href=?]", HomeCollections.path(item, helpers), text: /\A#{Regexp.escape(item.title)}/
     end
+    assert_select "#site-nav-records a[href^='/browse/collections/']", count: 0
   end
 
   test "a whole collection is searched as asked: the default filter is not added" do
@@ -150,7 +152,7 @@ class PagesTest < ActionDispatch::IntegrationTest
   test "the site header links to the pages, and has no Contact page of its own" do
     get "/help"
 
-    assert_select "#site-nav-records li a[href^='/browse/collections/']", count: 5
+    assert_select "#site-nav-records ul.site-nav__panel-list--columns > li > a", count: HomeCollections.museums.size
     assert_select "#site-nav-collections", count: 0
     assert_select "#site-nav a[href='/collections']", count: 0
     assert_select "#site-nav-help a[href='/help#faq']"

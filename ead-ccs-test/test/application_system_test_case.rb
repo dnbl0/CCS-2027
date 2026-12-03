@@ -74,13 +74,14 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   # Fails with each violation (rule, impact, elements) when axe finds any on the current page. `except` lists rule ids
   # that are known and tracked elsewhere; `tags` are the axe rule sets (AXE_TAGS + WCAG22_TAGS also checks WCAG 2.2 AA).
-  def assert_accessible(except: [], tags: AXE_TAGS)
+  # within: a CSS selector to check only that part of the page (an open menu panel), else the whole document
+  def assert_accessible(except: [], tags: AXE_TAGS, within: nil)
     flunk "axe-core is not installed: run npm install at the repository root" unless AXE.exist?
 
     page.execute_script(AXE.read) unless page.evaluate_script("typeof axe") == "object"
-    violations = page.evaluate_async_script(<<~JS, tags)
-      var tags = arguments[0], done = arguments[arguments.length - 1];
-      axe.run(document, { runOnly: { type: "tag", values: tags } }).then(function (results) {
+    violations = page.evaluate_async_script(<<~JS, tags, within)
+      var tags = arguments[0], within = arguments[1], done = arguments[arguments.length - 1];
+      axe.run(within ? { include: [ within ] } : document, { runOnly: { type: "tag", values: tags } }).then(function (results) {
         done(results.violations.map(function (v) {
           return { id: v.id, impact: v.impact, help: v.help, targets: v.nodes.slice(0, 3).map(function (n) { return n.target.join(" ") }) };
         }));
