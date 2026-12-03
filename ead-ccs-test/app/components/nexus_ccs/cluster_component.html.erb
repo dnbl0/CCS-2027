@@ -1,10 +1,10 @@
 <ul class="cluster" data-count="<%= tiles.size %>" aria-label="<%= label %>">
   <% tiles.each do |tile| %>
     <li class="cluster__item">
-      <article class="cluster__card">
+      <article class="card-shell--link card-shell--ring-inside cluster__card">
         <img class="cluster__image" src="<%= tile.image %>" alt="" loading="lazy" decoding="async">
         <div class="cluster__body">
-          <h3 class="cluster__title"><%= link_to tile.title, tile.path, class: "cluster__link" %></h3>
+          <h3 class="cluster__title"><%= link_to tile.title, tile.path, class: "card-shell__link cluster__link" %></h3>
           <% if tile.text.present? %><p class="cluster__text"><%= tile.text %></p><% end %>
         </div>
       </article>

@@ -189,8 +189,7 @@ body.page-home .ccs-nav__list-item--saved { display: block; }
   --breadcrumb-padding-x: calc(var(--spacing-075) * 1px);
   --breadcrumb-padding-y: calc(var(--spacing-050) * 1px);
 }
-.page-breadcrumbs .page-local-history,
-.page-breadcrumbs .bc-mobile {
+.page-breadcrumbs .page-local-history {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -1256,10 +1255,6 @@ a.contact-box__desc:hover {
   color: var(--col-text-muted);
 }
 /* Generated: helpers and link treatments (from public/styles/base.css and components/header.css). */
-/* The mobile breadcrumb (a back link to the parent page), shown by the rule below under 769px. */
-.bc-mobile--styled { display: none; align-items: center; gap: var(--space-6); list-style: none; margin: 0; padding: 0; font-size: var(--font-size-body-lg); color: var(--white-100); }
-.bc-mobile__item { display: flex; align-items: center; }
-.bc-mobile__link { display: inline-flex; align-items: center; gap: var(--space-6); min-height: 44px; color: var(--white-100); text-decoration: none; }
 /* The static base layer: body text colour (the home page sets its own in ccs.css), and links are plain navy and underline on hover (Bootstrap's default underlines them). */
 body.page-collection-landing, body.page-collections-browse, body.page-help, body.page-contact, body.page-indigenous-data, body.page-about { color: var(--col-text-primary); }
 :where(body.page-home, body.page-collection-landing, body.page-collections-browse, body.page-help, body.page-contact, body.page-indigenous-data, body.page-about) a { color: var(--ccs-text-link); text-decoration: none; }
@@ -1267,10 +1262,6 @@ body.page-collection-landing, body.page-collections-browse, body.page-help, body
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip-link{position:absolute;top:-120px;left:16px;background:var(--col-btn-action-bg);color:var(--col-btn-action-text);padding:12px 18px;z-index:var(--z-99999);font-weight:700;text-decoration:none;border:2px solid var(--col-bg-primary);transition:top var(--duration-base) ease}
 .skip-link:focus{top:16px}
-@media (max-width:768px){
-  nav[aria-label="Breadcrumb"] > ol:not(.bc-mobile){display:none!important}
-  nav[aria-label="Breadcrumb"] .bc-mobile{display:flex!important}
-}
 :where(body.page-help, body.page-contact, body.page-indigenous-data) a{text-decoration:underline;text-underline-offset:2px}
 :where(body.page-help, body.page-contact, body.page-indigenous-data) a:hover{color:var(--col-bg-primary)}
 :where(body.page-home, body.page-collection-landing, body.page-collections-browse) a:hover{color:var(--col-bg-primary)}

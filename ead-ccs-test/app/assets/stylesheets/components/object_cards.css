@@ -81,25 +81,11 @@
 }
 
 /* The card */
+/* The shell (white box, hairline border, the whole card one link with its focus ring) is components/card_shell.css */
 .object-card {
-  position: relative;
-  display: flex;
   flex: 1;
-  flex-direction: column;
   min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--ccs-border-default);
-  background: var(--ccs-white);
   transition: border-color var(--ccs-duration-base);
-}
-
-.object-card:hover {
-  border-color: var(--ccs-border-strong);
-}
-
-.object-card:has(.object-card__link:focus-visible) {
-  outline: 3px solid var(--ccs-focus-ring);
-  outline-offset: 2px;
 }
 
 .object-card__media {
@@ -152,21 +138,11 @@
   text-decoration: none;
 }
 
-.object-card__link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
 .object-card:hover .object-card__link,
 .object-card__link:focus-visible {
   color: var(--ccs-text-link-hover);
   text-decoration: underline;
   text-underline-position: from-font;
-}
-
-.object-card__link:focus-visible {
-  outline: none; /* the card draws the focus ring */
 }
 
 .object-card__meta {

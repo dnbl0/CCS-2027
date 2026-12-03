@@ -79,7 +79,7 @@ module NexusCcs
     end
 
     def card_classes
-      classes + [ "result-card", "result-card--#{variant}" ]
+      classes + [ "card-shell", "card-shell--boxed", "result-card", "result-card--#{variant}" ]
     end
 
     def document_path

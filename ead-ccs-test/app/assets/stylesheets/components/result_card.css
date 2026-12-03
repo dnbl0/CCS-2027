@@ -12,13 +12,10 @@
   margin: 0;
 }
 
+/* The shell (column, white box, hairline border) is components/card_shell.css; this card's border is the lighter grey */
 .result-card {
-  display: flex;
-  flex-direction: column;
+  --card-shell-border: var(--color-border-grey-91);
   height: auto;
-  overflow: hidden;
-  border: 1px solid var(--color-border-grey-91);
-  background: var(--ccs-white);
 }
 
 @media (prefers-reduced-motion: no-preference) {
