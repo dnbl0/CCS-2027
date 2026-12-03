@@ -40,7 +40,7 @@ class SearchJourneysTest < ApplicationSystemTestCase
     assert_selector ".no-results__list li", count: 3
     assert_no_selector ".no-results__filters"
     # the search is a removable tag in the band's field (SearchTermTagsComponent), the field left for words to add
-    assert_selector ".search-banner--no-results .search-terms__tag", text: "zzzqxqxnomatch"
+    assert_selector ".search-banner--no-results .search-terms__tag", text: /\Azzzqxqxnomatch\z/i
     assert_equal "", find(".search-banner--no-results #q").value
   end
 
@@ -60,7 +60,7 @@ class SearchJourneysTest < ApplicationSystemTestCase
     assert_text "Try different or broader search terms."
     assert_current_path(/q=zzzqxqxnomatch/)
     assert_current_path(/any_assets=1/)
-    assert_selector ".search-banner .search-terms__tag", text: "zzzqxqxnomatch"
+    assert_selector ".search-banner .search-terms__tag", text: /\Azzzqxqxnomatch\z/i
   end
 
   test "a search that finds nothing makes one Solr request, no more" do

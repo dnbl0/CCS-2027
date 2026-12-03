@@ -261,6 +261,11 @@
 
 /* The live suggestions are exactly as wide as the search bar (the box, the field menu and the button), never wider: the
    list is placed against the whole bar rather than the text box, and a long suggestion wraps instead of widening it */
+/* Blacklight shows the open list with `.input-group > .search-autocomplete-wrapper ul { display: block }`; the search-term tags put the
+   wrapper inside .search-terms-field, so that rule no longer matches and Bootstrap's .dropdown-menu { display: none } hid every
+   suggestion. Shown here wherever the wrapper sits; auto-complete closes it with [hidden], which Bootstrap makes display: none !important. */
+.search-autocomplete-wrapper > ul { display: block; }
+
 :is(.search-banner, .ccs-hero__search, .sticky-search) .input-group { position: relative; }
 :is(.search-banner, .ccs-hero__search, .sticky-search) .search-autocomplete-wrapper { position: static; }
 :is(.search-banner, .ccs-hero__search, .sticky-search) .search-autocomplete-wrapper > .dropdown-menu {
