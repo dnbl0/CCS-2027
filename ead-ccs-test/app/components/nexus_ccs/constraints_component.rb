@@ -27,6 +27,9 @@ module NexusCcs
       @filters_only ? attributes.merge(role: "group", "aria-labelledby": FILTERS_LABEL_ID) : attributes
     end
 
+    # "Start over": every record, with the default "With a digital asset" filter and the All Fields search (Dean, 3 Dec 2026)
+    def start_over_path = helpers.search_catalog_path(f: { DigitalAssetSwitch::FIELD => [ "with" ] }, search_field: "all_fields")
+
     def total
       helpers.instance_variable_get(:@response)&.total.to_i
     end

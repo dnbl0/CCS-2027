@@ -27,11 +27,11 @@ class ResultsLayoutTest < ActiveSupport::TestCase
     assert_match(/body\.blacklight-catalog-index #main-container \{\s+padding-inline: 0;/, css)
   end
 
-  test "the results page has no maximum width on the main container; the search banner keeps its 1240px column; 16px gutters on a phone" do
+  test "the results page has no maximum width, on the main container or the search banner; 16px gutters on a phone" do
     css = STYLES.join("results_layout.css").read
 
     assert_match(/body\.blacklight-catalog-index #main-container \{\s+width: 100%;\s+max-width: none;\s+margin-inline: 0;\s+padding-inline: 0;/, css)
-    assert_match(/body\.blacklight-catalog-index \.search-banner__inner \{\s+max-width: 1240px;/, css)
+    assert_match(/body\.blacklight-catalog-index \.search-banner__inner \{\s+max-width: none;/, css)
     assert_match(/@media \(max-width: 768px\) \{\s+body\.blacklight-catalog-index #content \{\s+padding-inline: var\(--space-16\);/, css)
   end
 
@@ -168,7 +168,7 @@ class ResultsLayoutTest < ActiveSupport::TestCase
     params = Rack::Utils.parse_nested_query(URI(remove).query)
     assert_equal [ "drawings" ], params.dig("f", "classification_ssim")
     assert_equal "art", params["q"]
-    assert_selector ".constraints-container > a.constraints-start-over[href='/']:last-child", text: "Start over"
+    assert_selector ".constraints-container > a.constraints-start-over[href='/catalog?f%5Bhas_digital_asset%5D%5B%5D=with&search_field=all_fields']:last-child", text: "Start over"
   end
 
   test "with nothing applied the line is just the count, and a single result is singular" do
