@@ -34,6 +34,26 @@
   color: var(--col-text-primary);
 }
 
+/* "Your selections:" before the pills and "Start over" after them, as Blacklight's demo has them */
+.constraints-selections {
+  font-size: var(--ccs-font-size-sm);
+  color: var(--col-text-primary);
+}
+
+.constraints-start-over {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  font-size: var(--ccs-font-size-sm);
+  font-weight: var(--ccs-font-weight-semibold);
+  color: var(--ccs-text-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.constraints-start-over:hover { color: var(--ccs-text-link-hover); text-decoration-thickness: 2px; }
+.constraints-start-over:focus-visible { outline: 3px solid var(--ccs-focus-ring); outline-offset: 2px; }
+
 /* Bootstrap's mx-1 on the pills made the gaps uneven; the container's gap spaces them */
 .constraints-container .applied-filter {
   margin: 0 !important;

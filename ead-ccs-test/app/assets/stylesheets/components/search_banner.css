@@ -372,14 +372,12 @@ body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
 
 .search-terms {
   display: flex;
-  flex: 0 1 auto; /* the tags shrink and scroll inside the field rather than widen it (WCAG 1.4.10) */
-  min-width: 0;
-  flex-wrap: nowrap;
+  flex: 0 1 auto;
+  flex-wrap: wrap; /* the tags wrap onto more lines rather than be cut off (a list box, not display: contents, so it stays a list) */
   gap: var(--ccs-space-2);
-  max-width: 60%;
+  min-width: 0;
   margin: 0;
   padding: 0;
-  overflow-x: auto;
   list-style: none;
 }
 
@@ -437,7 +435,6 @@ body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
     height: 2.875rem;
   }
 
-  .search-terms { flex: 0 1 auto; max-width: 60%; }
 
   /* px, not rem: with text at 200% a rem minimum doubles and pushes the search button off a 320px row (WCAG 1.4.10); 48px is still
      twice the 24px target (WCAG 2.5.8) */
@@ -456,5 +453,41 @@ body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
 @media (max-width: 575.98px) {
   .sticky-search .search-terms { display: none; }
   .sticky-search .search-terms-field { padding-inline-start: 0; }
+}
+
+/* Every tag shows whole (Dean, 3 Dec 2026: none cut off): in the banner and the home hero the field wraps onto more lines when the tags
+   need them, and the bar grows with it (the scope menu and the search button stretch to its height); one tag never breaks inside. The
+   input takes the rest of the last line, at least 12rem, so there is always room to type. */
+:is(.search-banner, .ccs-hero__search) .input-group:has(.search-terms) {
+  height: auto;
+  min-height: 3rem;
+}
+
+:is(.search-banner, .ccs-hero__search) .input-group:has(.search-terms) > :is(*, .ccs-select) {
+  height: auto;
+}
+
+:is(.search-banner, .ccs-hero__search) .search-terms-field:has(.search-terms) {
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: var(--ccs-space-2);
+  min-height: calc(3rem - 2px);
+  padding-block: var(--ccs-space-2);
+}
+
+:is(.search-banner, .ccs-hero__search) .search-terms-field:has(.search-terms) > :is(auto-complete, .search-autocomplete-wrapper, input) {
+  flex: 1 1 12rem;
+  height: 2rem;
+}
+
+/* The sticky strip stays one slim row: its tags scroll sideways in a row of their own width, up to half the field (none on a phone) */
+.sticky-search .search-terms {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  gap: var(--ccs-space-2);
+  min-width: 0;
+  max-width: 50%;
+  overflow-x: auto;
 }
 

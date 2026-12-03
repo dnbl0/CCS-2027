@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 module NexusCcs
-  # The line above the results: "385 results for" and the search and filters as removable pills. It sits in the
-  # results toolbar (catalog/_sort_and_per_page), so Blacklight's own copy in the page header, which
-  # builds this component without `inline:`, renders nothing. The "Start over" button is not used: pills
-  # remove one thing each, and the sidebar has "Clear all". "With a digital asset" is not a pill here: it is the switch beside
-  # sort (NexusCcs::DigitalAssetSwitchComponent).
+  # The line above the results, after Blacklight's demo (Dean, 3 Dec 2026): "385 results", "Your selections:", each filter value as a
+  # removable pill of its own showing its filter's name and the value, then "Start over". It sits in the results toolbar
+  # (catalog/_sort_and_per_page), so Blacklight's own copy in the page header, which builds this component without `inline:`, renders
+  # nothing. The words searched for are not a pill: they are the search banner's removable tags. "With a digital asset" is not a pill
+  # here: it is the switch beside sort (NexusCcs::DigitalAssetSwitchComponent).
   # With filters_only: (a search that found nothing, catalog/_zero_results) it is the static site's "Filters" row: the filters
   # alone, after a "Filters" label, with no count; the words are in the search box above.
   class ConstraintsComponent < Blacklight::ConstraintsComponent
@@ -32,14 +32,13 @@ module NexusCcs
     end
 
     def heading
-      count = helpers.number_with_delimiter(total)
-      text = "#{count} #{"result".pluralize(total)}"
-      pills? ? "#{text} for" : text
+      "#{helpers.number_with_delimiter(total)} #{"result".pluralize(total)}"
     end
 
-    # Something to show as a pill after the heading: the words searched for, or a filter other than the Digital asset switch
+    # Something to show as a pill: an Advanced search row, or a filter other than the Digital asset switch (the words searched for are
+    # the banner's tags)
     def pills?
-      @search_state.query_param.present? || @search_state.clause_params.present? ||
+      @search_state.clause_params.present? ||
         @search_state.filters.any? { |facet| facet.key != DigitalAssetSwitch::FIELD && facet.values.any?(&:present?) }
     end
 

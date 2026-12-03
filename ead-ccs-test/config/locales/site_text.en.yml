@@ -27,6 +27,10 @@ en:
         terms: "Terms of use"
         producer: "Producer"
     # The search page banner (SearchBannerComponent)
+    # The line of filters above the results (ConstraintsComponent), as Blacklight's demo has it
+    constraints:
+      selections: "Your selections:"
+      start_over: "Start over"
     # The removable tags of the terms already searched (SearchTermTagsComponent, TermsSearchBarComponent)
     search_terms:
       label: "Your search terms"

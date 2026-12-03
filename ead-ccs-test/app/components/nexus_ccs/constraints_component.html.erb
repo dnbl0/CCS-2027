@@ -3,17 +3,20 @@
     <span class="constraints-label no-results__filters-label" id="<%= FILTERS_LABEL_ID %>"><%= t("blacklight.search.zero_results.filters") %></span>
   <% else %>
     <h2 class="constraints-label" aria-live="polite"><%= heading %></h2>
-
-    <% if query_constraints_area.present? %>
-      <% query_constraints_area.each do |constraint| %><%= constraint %><% end %>
-    <% else %>
-      <%= query_constraints %>
-    <% end %>
+    <%# As Blacklight's demo: "Your selections:", each filter value its own pill (its filter's name, then the value, then ✕), "Start over"
+        last. The words searched for are not a pill: they are the search banner's removable tags (SearchTermTagsComponent). An
+        Advanced search row (a clause) is a pill, as the banner does not show it. %>
+    <% if pills? %><span class="constraints-selections"><%= t("nexus_ccs.constraints.selections") %></span><% end %>
+    <%= render(@facet_constraint_component.with_collection(clause_presenters.to_a, **@facet_constraint_component_options)) %>
   <% end %>
 
   <% if facet_constraints_area.present? %>
     <% facet_constraints_area.each do |constraint| %><%= constraint %><% end %>
   <% else %>
     <%= facet_constraints %>
+  <% end %>
+
+  <% if pills? && !@filters_only %>
+    <%= link_to t("nexus_ccs.constraints.start_over"), helpers.root_path, class: "constraints-start-over" %>
   <% end %>
 <% end %>

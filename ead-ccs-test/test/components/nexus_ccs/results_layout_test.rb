@@ -147,12 +147,28 @@ class ResultsLayoutTest < ActiveSupport::TestCase
     end
   end
 
-  test "the toolbar line is the count and 'for' with the search as a pill" do
+  test "the toolbar line is the count alone: the words searched for are the banner's tags, not a pill" do
     render_constraints(url: "/catalog?q=art", total: 1234)
 
-    assert_selector ".constraints-label", text: "1,234 results for"
-    assert_selector ".applied-filter.query", text: "art"
-    assert_no_selector ".catalog_startOverLink"
+    assert_selector ".constraints-label", text: "1,234 results", exact_text: true
+    assert_no_selector ".applied-filter"
+    assert_no_selector ".constraints-selections, .constraints-start-over"
+  end
+
+  test "as Blacklight's demo: 'Your selections:', each value its own pill with its filter's name, then Start over" do
+    render_constraints(url: "/catalog?q=art&f[collection_ssim][]=Grainger+Museum+Collection&f[classification_ssim][]=prints&f[classification_ssim][]=drawings", total: 12)
+
+    assert_selector ".constraints-label", text: "12 results", exact_text: true
+    assert_selector ".constraints-selections", text: "Your selections:"
+    pills = page.all(".applied-filter").map { |pill| [ pill.find(".filter-name").text, pill.find(".filter-value").text ] }
+    assert_equal [ [ "Collection Title", "Grainger Museum Collection" ], [ "Classification", "prints" ], [ "Classification", "drawings" ] ], pills
+    assert_no_selector ".applied-filter.query"
+    # each value comes off on its own, keeping the others and the words
+    remove = page.find(".applied-filter.filter-classification_ssim", text: "prints").find("a.remove")[:href]
+    params = Rack::Utils.parse_nested_query(URI(remove).query)
+    assert_equal [ "drawings" ], params.dig("f", "classification_ssim")
+    assert_equal "art", params["q"]
+    assert_selector ".constraints-container > a.constraints-start-over[href='/']:last-child", text: "Start over"
   end
 
   test "with nothing applied the line is just the count, and a single result is singular" do

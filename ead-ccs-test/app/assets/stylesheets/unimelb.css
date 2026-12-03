@@ -202,15 +202,14 @@ dialog.modal {
   font-size: var(--ccs-font-size-2xs);
 }
 
-/* Every pill shows just the value, as on CCS-Static ("With a digital asset", "Grainger Museum Collection"); the filter name
-   stays for screen readers */
+/* Every pill shows its filter's name, then the value, as Blacklight's demo does ("Collection Title › Grainger Museum Collection"; Dean,
+   3 Dec 2026): the name in the regular weight, then Blacklight's own separator icon (its .filter-name:after), with room either side */
 .constraints-container .applied-filter .filter-name {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  font-weight: var(--ccs-font-weight-regular);
+}
+
+.constraints-container .applied-filter .constraint-value .filter-name::after {
+  margin-inline: var(--ccs-space-1) var(--ccs-space-2);
 }
 
 .documentHeader h1 {
