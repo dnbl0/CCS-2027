@@ -48,32 +48,34 @@ class DigitalAssetsComponentTest < ActiveSupport::TestCase
     assert_no_selector ".digital-assets__others"
   end
 
-  test "several assets: the first is large and the rest are thumbnails that open the large image" do
+  test "several assets: the first is large and the rest are thumbnails that show their image there (no link to the file: no downloads)" do
     render_for(assets(3))
 
     assert_selector "h2", text: "Digital assets"
     assert_selector "figure img[alt='Cary Pocket microscope, image 1 of 3']"
     assert_selector ".digital-assets__others li", count: 2
-    assert_selector "a.digital-assets__other[href='/digital-assets/large/a2.jpg'][target=_blank][rel=noopener] img[src='/digital-assets/thumbs/a2.jpg']"
-    assert_selector "a img[alt='Cary Pocket microscope, image 3 of 3 (opens full size in a new tab)']"
+    assert_selector "button.digital-assets__other[data-media-viewer-large='/digital-assets/large/a2.jpg'] img[src='/digital-assets/thumbs/a2.jpg']"
+    assert_selector "button.digital-assets__other img[alt='Cary Pocket microscope, image 3 of 3']"
+    assert_no_selector "a[href^='/digital-assets/']"
   end
 
-  test "an open record has no notice, and its media can be downloaded" do
+  test "an open record has no notice; its film plays with no download, and its PDF opens in the browser" do
     render_for(assets(3).merge("digital_media_ssim" => [ "video|video/mp4|/v.mp4|Film", "pdf|application/pdf|/d.pdf|Report" ]))
 
     assert_no_selector ".access-notice"
-    assert_selector "video:not([controlslist])"
-    assert_selector "video a[href='/v.mp4']", text: "Download Film"
+    assert_selector "video[controlslist=nodownload]"
+    assert_no_selector "video a"
     assert_selector "a.digital-assets__pdf[href='/d.pdf']"
   end
 
   # The DAM holds videos as WMV, which no web browser plays: a player would stay blank (seen 2026-11-18)
-  test "a video in a format browsers cannot play says so, and an open one offers the file to download instead" do
+  test "a video in a format browsers cannot play says so, and offers a request for a copy, never the file" do
     render_for(assets(3).merge("digital_media_ssim" => [ "video|video/x-ms-wmv|/v.wmv|Film" ]))
 
     assert_no_selector "video"
     assert_selector ".digital-assets__unplayable", text: "This video is in a format (WMV) that web browsers cannot play."
-    assert_selector ".digital-assets__unplayable a[href='/v.wmv']", text: "Download Film (WMV)"
+    assert_no_selector "a[href='/v.wmv']"
+    assert_selector ".digital-assets__unplayable a[href^='/access-requests/new']", text: "Ask the collection team for a copy of Film"
   end
 
   test "a view-only video browsers cannot play offers a request for a copy, never the file" do
@@ -91,7 +93,7 @@ class DigitalAssetsComponentTest < ActiveSupport::TestCase
   test "a file whose only title is its file name is called 'this video' in the links" do
     render_for(assets(3).merge("digital_media_ssim" => [ "video|video/x-ms-wmv|/v.wmv|item395-processed.wmv" ]))
 
-    assert_selector ".digital-assets__unplayable a[href='/v.wmv']", text: "Download this video (WMV)"
+    assert_selector ".digital-assets__unplayable a[href^='/access-requests/new']", text: "Ask the collection team for a copy of this video"
   end
 
   test "a video browsers can play keeps its player" do
@@ -150,17 +152,17 @@ class DigitalAssetsComponentTest < ActiveSupport::TestCase
     assert_not_includes rendered_content, "/content/unlicensed/"
     assert_selector ".access-notice--partly-withheld", text: "1 other digital asset of this record is not shown"
     assert_selector ".access-notice--partly-withheld a[href='/access-requests/new?document_id=emu-1']", text: "Request access to it"
-    assert_selector "a.digital-assets__primary[download][href^='#{dam_url('licensed')}']"
+    assert_no_selector "a[download], a.digital-assets__primary"
     assert_selector ".digital-assets__licence", text: "CC BY" # the shown asset's licence, not the withheld one's "None"
   end
 
-  test "only open assets are offered to download: a view-only image is a button, an open one a link" do
+  test "no image is offered to download: every thumbnail is a button, whatever its licence" do
     render_for(dam_record([ [ "open", "CC BY" ], [ "view", "Individual" ], [ "open2", "CC0" ] ]))
 
-    assert_selector "a.digital-assets__primary[href^='#{dam_url('open')}']"
+    assert_no_selector "a.digital-assets__primary, a[download]"
     assert_selector "button.digital-assets__other[data-media-viewer-large^='#{dam_url('view')}']"
-    assert_no_selector "a[href^='#{dam_url('view')}']"
-    assert_selector "a.digital-assets__other[href^='#{dam_url('open2')}']"
+    assert_selector "button.digital-assets__other[data-media-viewer-large^='#{dam_url('open2')}']"
+    assert_no_selector "a[href^='#{dam_url('view')}'], a[href^='#{dam_url('open2')}']"
     assert_no_selector ".access-notice"
   end
 
@@ -169,14 +171,14 @@ class DigitalAssetsComponentTest < ActiveSupport::TestCase
 
     assert_selector "figure.digital-assets__main img[src^='#{dam_url('view')}']"
     assert_no_selector ".digital-assets__primary"
-    assert_selector "a.digital-assets__other[href^='#{dam_url('open')}']"
+    assert_selector "button.digital-assets__other[data-media-viewer-large^='#{dam_url('open')}']"
   end
 
-  test "media files follow their own licence: an open film can be downloaded, a view-only PDF is left out" do
+  test "media files follow their own licence: an open film plays (no download), a view-only PDF is left out" do
     render_for(dam_record([ [ "img", "CC BY" ], [ "film", "CC BY", "video" ], [ "doc", "Individual", "pdf" ], [ "talk", "Individual", "audio" ] ]))
 
-    assert_selector "video:not([controlslist])"
-    assert_selector "video a", text: /Download/
+    assert_selector "video[controlslist=nodownload]"
+    assert_no_selector "video a"
     assert_selector "audio[controlslist=nodownload]"
     assert_no_selector "audio a"
     assert_no_selector ".digital-assets__pdf"

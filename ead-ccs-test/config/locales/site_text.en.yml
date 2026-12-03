@@ -18,7 +18,6 @@ en:
       heading:
         one: "Digital asset"
         other: "Digital assets"
-      opens_full_size: "%{alt} (opens full size in a new tab)"
       licence_prefix: "Licence:"
       metadata_heading: "Media metadata"
       image_of: "%{title}, image %{position} of %{count}"

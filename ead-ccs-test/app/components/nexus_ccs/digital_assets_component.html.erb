@@ -23,7 +23,7 @@
       <% media.each do |item| %>
         <figure class="digital-assets__media">
           <%# Each kind of file has its viewer (MediaTypes): one that cannot be previewed, or played by a browser, says so %>
-          <%= helpers.render partial: MediaTypes.viewer_for_item(item), locals: { item: item, title: media_title(item), downloadable: item[:downloadable], request_path: request_path } %>
+          <%= helpers.render partial: MediaTypes.viewer_for_item(item), locals: { item: item, title: media_title(item), request_path: request_path } %>
           <figcaption><%= media_title(item) %></figcaption>
         </figure>
       <% end %>
@@ -38,17 +38,10 @@
     <ul class="digital-assets__others">
       <% others.each_with_index do |(large, thumbnail), index| %>
         <li>
-          <% if image_downloadable?(index + 1) %>
-            <%= link_to large, class: "digital-assets__other", target: "_blank", rel: "noopener",
-                  data: { action: "media-viewer#show", media_viewer_large: large, media_viewer_alt: alt(index + 2) } do %>
-              <%= image_tag thumbnail, alt: t("nexus_ccs.digital_assets.opens_full_size", alt: alt(index + 2)), loading: "lazy", decoding: "async" %>
-            <% end %>
-          <% else %>
-            <%# No link to the file: the thumbnail only changes the image on show %>
-            <button type="button" class="digital-assets__other" data-action="media-viewer#show" data-media-viewer-large="<%= large %>" data-media-viewer-alt="<%= alt(index + 2) %>">
-              <%= image_tag thumbnail, alt: alt(index + 2), loading: "lazy", decoding: "async" %>
-            </button>
-          <% end %>
+          <%# No link to the file (the site offers no downloads, Dean 3 Dec 2026): the thumbnail only changes the image on show %>
+          <button type="button" class="digital-assets__other" data-action="media-viewer#show" data-media-viewer-large="<%= large %>" data-media-viewer-alt="<%= alt(index + 2) %>">
+            <%= image_tag thumbnail, alt: alt(index + 2), loading: "lazy", decoding: "async" %>
+          </button>
         </li>
       <% end %>
     </ul>
@@ -83,9 +76,6 @@
           <button type="button" class="digital-assets__button" hidden
                   data-media-viewer-target="fullscreenButton" data-action="media-viewer#toggleFullscreen"
                   data-label-on="<%= t("nexus_ccs.record_page.media.exit_full_screen") %>" data-label-off="<%= t("nexus_ccs.record_page.media.full_screen") %>"><%= icon("media-fullscreen") %><span data-media-viewer-target="fullscreenLabel"><%= t("nexus_ccs.record_page.media.full_screen") %></span></button>
-        <% end %>
-        <% if download_href %>
-          <a class="digital-assets__primary" href="<%= download_href %>" download aria-label="<%= t("nexus_ccs.record_page.access.download_label", title: title) %>"><%= t("nexus_ccs.record_page.access.download") %></a>
         <% end %>
       </div>
     </div>

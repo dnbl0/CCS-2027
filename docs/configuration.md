@@ -12,7 +12,7 @@ A switch is **on** only for the word `on` (any case); anything else, or unset, t
 | Flag | Default | Turns on or off | Decision |
 |---|---|---|---|
 | `RAILS_RELATIVE_URL_ROOT` | unset (the site at `/`) | Serves the app under a path, such as `/2027` for the 2027 sub site of the 2026 site: config.ru mounts it there, and links, redirects and the session cookie stay inside it (`lib/site_prefix.rb`) | `test/integration/path_prefix_test.rb` |
-| `SAVED_RECORDS` | off | Save buttons, the saved bar, `/bookmarks`, `/saved_searches`, `/lists` and bulk download (a 404 while off) | [ADR 0005](adr/0005-saved-records-hidden-by-default.md) |
+| `SAVED_RECORDS` | off | Save buttons, the saved bar, `/bookmarks`, `/saved_searches`, `/lists` (a 404 while off) | [ADR 0005](adr/0005-saved-records-hidden-by-default.md) |
 | `SEO_INDEXING` | on in production, off elsewhere | Whether search engines may index the site; off makes every page `noindex, nofollow` | [seo-and-bot-controls.md](../ead-ccs-test/docs/seo-and-bot-controls.md) |
 | `SEO_LLMS_TXT` | off | `/llms.txt`; its rights wording is a placeholder awaiting approval | same |
 | `BOT_CONTROLS` | on | Crawler disallow rules in `robots.txt`, 403s for listed crawlers, `noai` tags | same |

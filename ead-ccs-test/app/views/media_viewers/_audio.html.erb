@@ -1,6 +1,5 @@
-<%# locals: item, title, downloadable. As the video partial: the browser's own player, with a transcript link when there is one. %>
-<audio controls <%= "controlsList=nodownload" unless downloadable %> preload="metadata" class="digital-assets__audio" aria-label="<%= title %>">
+<%# locals: item, title. No download (the site offers none): As the video partial: the browser's own player, with a transcript link when there is one. %>
+<audio controls controlsList="nodownload" preload="metadata" class="digital-assets__audio" aria-label="<%= title %>">
   <source src="<%= item[:url] %>"<% if item[:type].to_s.match?(%r{\A(audio|video)/}) %> type="<%= item[:type] %>"<% end %>>
-  <% if downloadable %><a href="<%= item[:url] %>">Download <%= title %></a><% end %>
 </audio>
 <%= render "media_viewers/transcript", item: item, title: title %>
