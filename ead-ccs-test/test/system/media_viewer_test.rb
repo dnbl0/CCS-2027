@@ -21,7 +21,7 @@ class MediaViewerTest < ApplicationSystemTestCase
     assert_selector ".digital-assets__image", visible: true
     assert_no_button "Zoom and pan"
     assert_no_selector ".deep-zoom, .openseadragon-canvas", visible: :all
-    first(".digital-assets__other").click # another image still shows in its place
+    all(".digital-assets__other").last.click # another image still shows in its place (every image is a thumbnail, the first one too)
     assert_match(/image 2 of 2/, find(".digital-assets__image")["alt"])
   end
 

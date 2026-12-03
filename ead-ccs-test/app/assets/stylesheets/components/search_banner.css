@@ -331,7 +331,10 @@ body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
 }
 
 .search-banner:not(.search-banner--no-results) .search-banner__title {
-  font-size: 2.25rem;
+  /* the design's 36px on a wide screen; smaller on a narrow one, as before, so one long word never runs past a 320px window with
+     text at 200% (WCAG 1.4.10), and a word that still would wraps */
+  font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+  overflow-wrap: anywhere;
   line-height: 1.2;
   letter-spacing: -0.36px;
   font-variation-settings: "SOFT" 50, "WONK" 0, "opsz" 72;
@@ -359,9 +362,9 @@ body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
   align-items: center;
   gap: var(--ccs-space-2);
   flex: 1 1 auto;
-  min-width: 2.5rem;
+  min-width: 0;
   height: 100%;
-  padding-inline-start: 0.875rem;
+  padding-inline-start: 14px; /* the design's 14px, in px so large text does not widen the bar */
   background: var(--ccs-white);
 }
 
@@ -369,7 +372,8 @@ body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
 
 .search-terms {
   display: flex;
-  flex: none;
+  flex: 0 1 auto; /* the tags shrink and scroll inside the field rather than widen it (WCAG 1.4.10) */
+  min-width: 0;
   flex-wrap: nowrap;
   gap: var(--ccs-space-2);
   max-width: 60%;
@@ -433,7 +437,24 @@ body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
     height: 2.875rem;
   }
 
-  .search-terms { flex: 0 1 auto; max-width: 70%; }
+  .search-terms { flex: 0 1 auto; max-width: 60%; }
 
-  .search-terms-field > :is(auto-complete, .search-autocomplete-wrapper, input) { min-width: 4rem; }
+  /* px, not rem: with text at 200% a rem minimum doubles and pushes the search button off a 320px row (WCAG 1.4.10); 48px is still
+     twice the 24px target (WCAG 2.5.8) */
+  .search-terms-field > :is(auto-complete, .search-autocomplete-wrapper, input) { min-width: 48px; }
 }
+
+/* The suggestion box and the input fill the field's height (so the input is the bar's full 46px target, WCAG 2.5.8), and the suggestion
+   list opens from the field as before: the box is its positioning context (Bootstrap gave that to the input group's direct child) */
+.search-terms-field > :is(auto-complete, .search-autocomplete-wrapper) { position: relative; align-self: stretch; height: 100%; }
+.search-terms-field .search-q { height: 100%; }
+
+
+/* The sticky strip on a narrow screen has no room for tags beside its scope menu and button (at 320px with text at 200% they pushed the
+   button past the edge, WCAG 1.4.10): the banner it follows shows them; the strip keeps them as hidden fields, so words typed there
+   still add to the search */
+@media (max-width: 575.98px) {
+  .sticky-search .search-terms { display: none; }
+  .sticky-search .search-terms-field { padding-inline-start: 0; }
+}
+
