@@ -36,7 +36,6 @@ module CatalogConfig
         options.merge!(limit: 10, more_limit: 40) if filter.solr == "collection_ssim" && ENV["FILM_ALL_COLLECTIONS"].present?
         options[:helper_method] = VALUE_HELPERS[filter.solr] if VALUE_HELPERS.key?(filter.solr)
         config.add_facet_field solr, **options
-        add_colour_option(config, filter.group) if filter.solr == DIGITAL_ASSET_FORMAT_FIELD
         add_place_hierarchy(config, filter) if filter.solr == REGION_FIELD
       end
 
@@ -60,17 +59,6 @@ module CatalogConfig
     DIGITAL_ASSET_FIELD = SearchDefaults::DIGITAL_ASSET_FIELD
     DIGITAL_ASSET_VALUES = { "with" => "With a digital asset", "without" => "Without a digital asset" }.freeze
 
-    # The Colour filter sits under Digital Asset Format Type (docs/colour-and-clean-up.md)
-    DIGITAL_ASSET_FORMAT_FIELD = "digital_asset_format_ssim"
-    COLOUR_FIELD = "colour_ssim"
-
-    # "Colour": the colour names of the records' images (rake colour:write). Not in the workbook: an addition the owner approved on
-    # 2026-11-17 (docs/decisions-2027.md). Like every list filter, it is not drawn while the index has no values for it.
-    def self.add_colour_option(config, group)
-      config.add_facet_field COLOUR_FIELD, label: I18n.t("colours.filter"), group: group, limit: nil, sort: "count",
-        helper_method: :colour_facet_label, include_in_advanced_search: false, **MULTI_SELECT.call(COLOUR_FIELD)
-    end
-
     # Filters whose stored values are codes, shown through a helper (FacetValuesHelper)
     VALUE_HELPERS = { "dam_access_tier_ssi" => :access_tier_facet_label }.freeze
 
@@ -79,10 +67,10 @@ module CatalogConfig
     MULTI_SELECT = ->(field) { { filter_class: InclusiveFilterField, tag: field, ex: field } }
 
     REGION_FIELD = "region_ssim"
-    PLACE_HIERARCHY_FIELD = Explore::Places::HIERARCHY_FIELD
+    PLACE_HIERARCHY_FIELD = "place_hierarchy_ssim"
 
     # "Place" (Region > Country > State > Place, written by rake geo:write; docs/time-and-place.md): not a workbook filter, an addition
-    # placed straight after the workbook's Region (#14). Every value is asked for (the tree needs its branches); it shows nothing until
+    # placed straight after the workbook's Region (#14); the drill-down filter of CCS-212 (Search filters - dynamic). Every value is asked for (the tree needs its branches); it shows nothing until
     # the index has the field. Not on the Advanced search form.
     def self.add_place_hierarchy(config, region)
       config.add_facet_field PLACE_HIERARCHY_FIELD, label: I18n.t("nexus_ccs.place_hierarchy.facet"), group: region.group, limit: -1,

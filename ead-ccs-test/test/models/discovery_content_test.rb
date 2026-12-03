@@ -39,19 +39,19 @@ class DiscoveryContentTest < ActiveSupport::TestCase
   # --- Categories ---
 
   test "a category value's picture is the first record a result card would show one for, never a withheld or sensitive one, never twice" do
-    documents = [ doc("a", "region_ssim" => [ "Asia" ], "licence_type_ssim" => [ "ICIP Rights" ]),
-                  doc("b", "region_ssim" => [ "Asia" ], "restrictions_tsi" => [ "sensitive" ]),
-                  doc("c", "region_ssim" => [ "Asia", "Europe" ]), doc("d", "region_ssim" => [ "Asia" ]) ]
-    body = { "facet_counts" => { "facet_fields" => { "region_ssim" => [ "Asia", 40, "Europe", 30, "Unknown", 9, "Africa", 2 ] } } }
+    documents = [ doc("a", "named_collection_ssim" => [ "Asia" ], "licence_type_ssim" => [ "ICIP Rights" ]),
+                  doc("b", "named_collection_ssim" => [ "Asia" ], "restrictions_tsi" => [ "sensitive" ]),
+                  doc("c", "named_collection_ssim" => [ "Asia", "Europe" ]), doc("d", "named_collection_ssim" => [ "Asia" ]) ]
+    body = { "facet_counts" => { "facet_fields" => { "named_collection_ssim" => [ "Asia", 40, "Europe", 30, "Unknown", 9, "Africa", 2 ] } } }
     with_search(documents, body) do |seen|
-      rows = Categories.values(Categories.find("regions"))
+      rows = Categories.values(Categories.find("named-collections"))
 
       assert_equal [ "Asia", "Europe", "Africa" ], rows.map { |row| row["value"] } # noise left out
       assert_equal "c", rows[0]["image"]["id"]
       assert_nil rows[1]["image"] # its only record with a picture already gave it to Asia
       assert_nil rows[2]["image"]
       assert_equal 1, seen.size, "one request for the counts and the pictures"
-      assert_equal "{!ex=img}region_ssim", seen.first[:"facet.field"]
+      assert_equal "{!ex=img}named_collection_ssim", seen.first[:"facet.field"]
     end
   end
 
@@ -114,54 +114,5 @@ class DiscoveryContentTest < ActiveSupport::TestCase
     assert_equal "Example story (placeholder)", story.title
     assert_match(/PLACEHOLDER/, File.read(Stories::DIRECTORY.join("example-story.md")))
     assert_nil Stories.find("../config/themes")
-  end
-
-  # --- On this day ---
-
-  test "On this day asks for the day and month as the records write it, and keeps the answer for the day" do
-    date = Date.new(2026, 11, 8)
-    with_search([ doc("a", "production_date_ssim" => [ "8 November 1923" ]), doc("b", "licence_type_ssim" => [ "ICIP Rights" ]) ]) do |seen|
-      result = OnThisDay.for(date)
-
-      assert_equal :day, result.kind
-      assert_equal [ "a" ], result.documents.map(&:id)
-      assert_includes seen.first[:q], "8\\ November*"
-      assert_includes seen.first[:q], "*-11-08*"
-      OnThisDay.for(date)
-      assert_equal 1, seen.size
-    end
-  end
-
-  test "with no record of the day, On this day shows records from this year some years ago" do
-    answer = ->(params) { params[:q].start_with?("production_date") ? [] : [ doc("old", "date_start_isi" => 1926) ] }
-    with_search(answer) do
-      result = OnThisDay.for(Date.new(2026, 11, 18))
-
-      assert_equal :years_ago, result.kind
-      assert_equal 100, result.years_ago
-      assert_equal [ "old" ], result.documents.map(&:id)
-    end
-  end
-
-  test "with Solr down On this day is empty, and Solr is not asked again for a while" do
-    with_search(:down) do |seen|
-      assert_not OnThisDay.for(Date.new(2026, 11, 18)).any?
-      asked = seen.size
-      assert_not OnThisDay.for(Date.new(2026, 11, 18)).any?
-      assert_equal asked, seen.size
-    end
-  end
-
-  # --- Creators ---
-
-  test "a maker's facts come only from records that name them alone, and are empty when the fields are" do
-    entry = Struct.new(:variants).new([ "Grainger, Percy" ])
-    documents = [ SolrDocument.new("creator_ssim" => [ "Grainger, Percy" ], "creator_birth_isim" => [ 1882 ], "creator_death_isim" => [ 1961 ],
-                                   "nationality_ssim" => [ "Australian" ], "creator_role_ssim" => [ "composer" ]),
-                  SolrDocument.new("creator_ssim" => [ "Someone Else", "Grainger, Percy" ], "creator_birth_isim" => [ 1800, 1882 ], "nationality_ssim" => [ "French" ]) ]
-    facts = Browse::Creator.facts(entry, documents)
-
-    assert_equal [ "1882", "1961", "Australian", [ "composer" ] ], [ facts.born, facts.died, facts.nationality, facts.roles ]
-    assert_not Browse::Creator.facts(entry, [ SolrDocument.new("creator_ssim" => [ "Grainger, Percy" ]) ]).any?
   end
 end

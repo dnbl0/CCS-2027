@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-# Galleries, the share dialog and the embed pages in a real browser: axe at desktop and 320px, the keyboard path, and the polite
+# Galleries and the share dialog in a real browser: axe at desktop and 320px, the keyboard path, and the polite
 # "Copied" announcement.
 class SharingSystemTest < ApplicationSystemTestCase
   setup do
@@ -43,14 +43,12 @@ class SharingSystemTest < ApplicationSystemTestCase
     page.driver.browser.keyboard.type(:Enter)
 
     assert_selector "dialog.share__dialog[open]"
-    assert_selector "textarea.share__code", count: 2
+    assert_no_selector "textarea" # no embed code since 3 Dec 2026
     at_sizes { assert_accessible tags: AXE_TAGS + WCAG22_TAGS }
 
     within("dialog.share__dialog") do
       first(:button, "Copy link").click
       assert_selector "[role=status]", text: "Copied"
-      click_button "Copy fixed size code"
-      assert_selector ".cite__copy", text: "Copied"
     end
     page.driver.browser.keyboard.type(:Escape)
     assert_no_selector "dialog[open]"
@@ -69,21 +67,9 @@ class SharingSystemTest < ApplicationSystemTestCase
     assert_accessible tags: AXE_TAGS + WCAG22_TAGS
   end
 
-  test "an embed page is accessible at desktop and 320px" do
-    list = shared_list
-    [ "/embed/records/emu-400198", "/embed/galleries/#{list.share_token}" ].each do |path|
-      at_sizes do |width|
-        visit path
-        assert_selector "h1"
-        assert_accessible tags: AXE_TAGS + WCAG22_TAGS
-        assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, width, "#{path} scrolls sideways at #{width}px"
-      end
-    end
-  end
-
-  test "the record page's Share and embed dialog is accessible" do
+  test "the record page's Share dialog is accessible" do
     visit "/catalog/emu-400198"
-    click_button "Share and embed"
+    click_button "Share"
     assert_selector "dialog.share__dialog[open]"
     assert_accessible tags: AXE_TAGS + WCAG22_TAGS
   end

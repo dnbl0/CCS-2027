@@ -166,10 +166,6 @@ class CatalogController < ApplicationController
   # Does the core have the CJK fields (CCS-56)? Asked on a results page only, at most every ten minutes (CjkIndex)
   before_action(only: :index) { CjkIndex.refresh! }
 
-  # The record page lists the records the visitor opened before (RecentlyViewed); this one is added once the page is drawn,
-  # so it is not listed beside itself
-  after_action :remember_viewed_record, only: :show
-
   # The search box's suggestions: what each one is (a creator, collection, object type or title, CategorisedSuggestions), from facet
   # values so the index needs no change; Blacklight's own suggester terms when nothing is categorised. Never an error page: a
   # failing Solr gives an empty list.
@@ -186,10 +182,6 @@ class CatalogController < ApplicationController
   rescue StandardError => error
     Discovery.log_failure("Suggestions", error)
     []
-  end
-
-  def remember_viewed_record
-    RecentlyViewed.new(session).record(@document.id) if @document && response.successful?
   end
 
   def refuse_removed_record = SuppressedRecord.guard!(params[:id])

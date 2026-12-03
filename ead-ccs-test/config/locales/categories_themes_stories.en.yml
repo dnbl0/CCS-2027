@@ -1,4 +1,4 @@
-# The category, collection, theme and story pages and the home page's On this day (docs/categories-themes-stories.md).
+# The category, collection, theme and story pages (docs/categories-themes-stories.md).
 # PLACEHOLDER wording: every string here needs the collections team's approval.
 en:
   nexus_ccs:
@@ -50,15 +50,6 @@ en:
         heading: "About this story"
         published_html: "This story was first published by %{site}."
         licence_html: "Its text is shared under %{licence}."
-    creator:
-      born: "Born"
-      died: "Died"
-      nationality: "Nationality"
-      roles: "Roles"
-    home_more:
-      on_this_day: "On this day"
-      on_this_day_day: "Records made on %{date} in other years."
-      on_this_day_years: "Records from %{year}, %{count} years ago."
     lists_help:
       title: "How saving and sharing work"
       save: "Select Save on a search result or a record to keep it in Saved records, in this browser."

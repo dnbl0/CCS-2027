@@ -46,7 +46,7 @@
     <% groups.each do |field, label, tiles| %>
       <section class="place-section" aria-labelledby="showcase-<%= label %>">
         <h2 id="showcase-<%= label %>" class="place-section__heading"><%= t("nexus_ccs.showcase.#{label}") %></h2>
-        <%= render "browse_entities/facet_tiles", tiles: tiles, label: t("nexus_ccs.showcase.#{label}"), ordered: field == "date_era_ssim" %>
+        <%= render "browse/facet_tiles", tiles: tiles, label: t("nexus_ccs.showcase.#{label}"), ordered: field == "date_era_ssim" %>
       </section>
     <% end %>
 

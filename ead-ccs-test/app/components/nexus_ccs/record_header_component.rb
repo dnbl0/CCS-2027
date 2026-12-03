@@ -23,9 +23,10 @@ module NexusCcs
       [ type&.to_s&.upcase_first, Array(document["collection_ssim"]).first.presence ].compact.join(" · ").presence
     end
 
-    # [[name, browse path or nil]], the first two creators
+    # [[name, the search filtered to them]], the first two creators
     def creators
-      Array(document["creator_ssim"]).map(&:to_s).compact_blank.reject { |name| name == RecordCardComponent::UNKNOWN_MAKER }.first(2).map { |name| [ name, Browse.path_for("makers", name) ] }
+      Array(document["creator_ssim"]).map(&:to_s).compact_blank.reject { |name| name == RecordCardComponent::UNKNOWN_MAKER }.first(2)
+                                     .map { |name| [ name, helpers.search_action_path(BrowseHubs.query("creator_ssim", name)) ] }
     end
 
     def date = Array(document["production_date_ssim"]).first.presence

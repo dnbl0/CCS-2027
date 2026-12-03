@@ -5,7 +5,7 @@ require "test_helper"
 class ExploreComponentTest < ViewComponent::TestCase
   def tile(label, count, tint) = ExploreEntryPoints::Tile.new(label: label, count: count, query: BrowseHubs.query("collection_ssim", label), image: nil, tint: tint)
 
-  def overview = ExploreEntryPoints::Overview.new([ tile("University Art Collection", 14_537, 1), tile("Medical History Museum", 1, 2) ], [], [], [], [], [], [])
+  def overview = ExploreEntryPoints::Overview.new([ tile("University Art Collection", 14_537, 1), tile("Medical History Museum", 1, 2) ])
 
   # Which collections have records here (LandingHelper#landing_path_for reads Categories.values)
   def with_category_values(values)
@@ -51,7 +51,7 @@ class ExploreComponentTest < ViewComponent::TestCase
   end
 
   test "Solr down and nothing kept: no section" do
-    render_inline NexusCcs::ExploreComponent.new(overview: ExploreEntryPoints::Overview.new([], [], [], [], [], [], []))
+    render_inline NexusCcs::ExploreComponent.new(overview: ExploreEntryPoints::Overview.new([]))
 
     assert_no_selector "section"
   end

@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 module NexusCcs
-  # "Share and embed" on a record page, a shared gallery and (as "Share this list") the owner's list page: a button that opens a
-  # modal dialog (controllers/dialog_controller.js, as CiteComponent's) holding the link with Copy link and, where the browser has
-  # it, the Web Share sheet (controllers/share_controller.js), and the iframe code to embed the page with Copy buttons. Every
-  # copy says "Copied" on the button and in a polite status line (controllers/clipboard_controller.js). No third-party script.
+  # "Share" on a record page, a shared gallery and (as "Share this list") the owner's list page: a button that opens a modal dialog
+  # (controllers/dialog_controller.js, as CiteComponent's) holding the link with Copy link and, where the browser has it, the Web Share
+  # sheet (controllers/share_controller.js). The copy says "Copied" on the button and in a polite status line
+  # (controllers/clipboard_controller.js). No third-party script. (The embed code was removed on 3 Dec 2026: no approved ticket.)
   #
   #   kind: :record    document: the record
   #   kind: :gallery   list: the shared list (a visitor's view of it)
@@ -39,19 +39,6 @@ module NexusCcs
       else "#{base_url}#{helpers.gallery_path(list.share_token)}" if list.shared?
       end
     end
-
-    def embed
-      return @embed if defined?(@embed)
-
-      @embed =
-        if kind == :record
-          EmbedCode.for_record(document, src: "#{base_url}#{helpers.embed_record_path(document.id)}")
-        elsif list.shared?
-          EmbedCode.for_gallery(list, src: "#{base_url}#{helpers.embed_gallery_path(list.share_token)}")
-        end
-    end
-
-    def preview_path = embed&.src&.delete_prefix(base_url)
 
     def link_label = t("nexus_ccs.share.link_label_#{kind == :record ? 'record' : 'gallery'}")
 

@@ -24,9 +24,6 @@ class HomeExploreSystemTest < ApplicationSystemTestCase
     {
       "collections" => [ [ "University Art Collection", 14_537 ], [ "Medical History Museum", 13_979 ], [ "Grainger Museum Collection", 12_849 ],
                          [ "Henry Forman Atkinson Dental Museum", 5331 ], [ "Indigenous Collections", 1540 ], [ "Harry Brookes Allen Museum of Anatomy and Pathology", 1331 ] ],
-      "kinds" => ExploreEntryPoints.kinds.map { |label, values| [ label, 500, values ] },
-      "places" => [ [ "Australia", 8056 ], [ "Europe", 6842 ], [ "Victoria", 4430 ], [ "Melbourne", 3279 ], [ "United Kingdom", 3083 ] ],
-      "periods" => ExploreEntryPoints.periods.to_h { |_label, first, last| [ ExploreEntryPoints.period_key(first, last), 100 ] },
       "images" => with_image ? { "University Art Collection" => image, "Indigenous Collections" => image } : {}
     }
   end
@@ -39,8 +36,7 @@ class HomeExploreSystemTest < ApplicationSystemTestCase
   end
 
   # No picture in the home sections is cropped: each is fitted (contain) or shown at its own shape. The University's listing of its
-  # collections (simple-listing) is the exception by design: its own site fills each 16:10 frame, and the home page follows it; so are
-  # Google Arts & Culture's cluster (On this day), whose cards are filled as Google's are.
+  # collections (simple-listing) is the exception by design: its own site fills each 16:10 frame, and the home page follows it.
   def cropped_pictures
     page.evaluate_script(<<~JS)
       [...document.querySelectorAll('main .home-section img:not(.simple-listing__img, .cluster__image)')].filter(img => {

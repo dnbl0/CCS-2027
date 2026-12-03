@@ -101,12 +101,4 @@ class CookieNoticeSystemTest < ApplicationSystemTestCase
     click_on "Continue"
     assert_selector NOTICE
   end
-
-  test "the cookie notice is not on an embed page" do
-    needs_solr
-    id = Blacklight.default_index.connection.get("select", params: { q: "*:*", fq: "has_digital_asset_ssi:with", rows: 1, fl: "id", wt: "json" }).dig("response", "docs", 0, "id")
-    visit "/embed/records/#{id}"
-
-    assert_no_selector NOTICE
-  end
 end

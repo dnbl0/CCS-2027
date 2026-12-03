@@ -8,10 +8,7 @@ class HomeExploreTest < ActionDispatch::IntegrationTest
 
   PATH = "/digital-assets/thumbs/0000_013_1_pf.jpg"
   COUNTS = {
-    "collections" => [ [ "University Art Collection", 14_537 ], [ "Indigenous Collections", 1540 ] ],
-    "kinds" => [ [ "Prints and drawings", 7192, %w[prints drawings] ], [ "Paintings", 2555, [ "paintings" ] ] ],
-    "places" => [ [ "Japan", 85 ] ],
-    "periods" => { ExploreEntryPoints.period_key(1900, 1999) => 5000, ExploreEntryPoints.period_key(2000, Time.zone.today.year) => 40 }
+    "collections" => [ [ "University Art Collection", 14_537 ], [ "Indigenous Collections", 1540 ] ]
   }.freeze
 
   setup do
@@ -46,10 +43,6 @@ class HomeExploreTest < ActionDispatch::IntegrationTest
     in_solr = connection.get("select", params: { q: %(collection_ssim:"#{name}"), rows: 0 }).dig("response", "numFound")
     assert_equal in_solr, count
     assert_not_includes counts["collections"].map(&:first), "[other]"
-    label, kind_count, values = counts["kinds"].first
-    in_kind = connection.get("select", params: { q: SolrQuery.field("classification_ssim", ExploreEntryPoints.kinds.to_h.fetch(label)), rows: 0 }).dig("response", "numFound")
-    assert_equal in_kind, kind_count
-    assert_not_empty values
   end
 
   test "Solr down and nothing kept: the home page still renders, without the section" do

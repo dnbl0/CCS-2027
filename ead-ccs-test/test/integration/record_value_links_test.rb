@@ -44,12 +44,13 @@ class RecordValueLinksTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "creator, place and subject still open their browse pages; the description is not a link" do
+  test "creator, place and subject open their filtered search (their browse pages were removed); the description is not a link" do
     record_page
 
-    assert_select ".record-details__list a[href^='/browse/makers/']", text: /Lees, Derwent/
-    assert_select ".record-details__list a[href^='/browse/places/']", text: "London"
-    assert_select ".record-details__list a[href^='/browse/subjects/']", text: "hands"
+    assert_select filter_link("creator_ssim", "Lees, Derwent"), text: /Lees, Derwent/
+    assert_select filter_link("production_place_ssim", "London"), text: "London"
+    assert_select filter_link("subject_ssim", "hands"), text: "hands"
+    assert_select ".record-details__list a[href*='/browse/']", count: 0
     assert_select ".record-details__list a", text: /careful study/, count: 0
   end
 

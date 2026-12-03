@@ -20,17 +20,12 @@ class SharingLimitsTest < ActionDispatch::IntegrationTest
     travel_to Time.current.beginning_of_minute + 5.seconds
   end
 
-  test "a gallery, an embed and oEmbed share the record request limit, so a token cannot be guessed at speed" do
+  test "a gallery shares the record request limit, so a token cannot be guessed at speed" do
     token = "a" * 32
     with_env("RATE_LIMIT" => "on", "RATE_LIMIT_RECORD_PER_MINUTE" => "3") do
       3.times { get "/galleries/#{token}", headers: BROWSER }
       assert_response :not_found
       get "/galleries/#{token}", headers: BROWSER
-      assert_response :too_many_requests
-
-      get "/embed/galleries/#{token}", headers: BROWSER
-      assert_response :too_many_requests
-      get "/oembed", params: { url: "http://www.example.com/galleries/#{token}" }, headers: BROWSER
       assert_response :too_many_requests
     end
   end
@@ -57,26 +52,11 @@ class SharingLimitsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "an embed asks Solr once, and oEmbed of a gallery asks it never" do
-    needs_solr
-    list = shared_list(IDS)
-    record = count_requests { get "/embed/records/emu-400198" }
-    gallery = count_requests { get "/embed/galleries/#{list.share_token}" }
-    oembed = count_requests { get "/oembed", params: { url: "http://www.example.com/galleries/#{list.share_token}" } }
-
-    assert_equal 1, record.solr, record.solr_requests.join("\n")
-    assert_equal 1, gallery.solr, gallery.solr_requests.join("\n")
-    assert_equal 0, oembed.solr
-    assert_equal 0, record.sql, "a record embed needs no database"
-  end
-
   test "a gallery page is not publicly cacheable: a revoked link must stop working at once" do
     needs_solr
     list = shared_list(IDS.first(1))
     get "/galleries/#{list.share_token}"
 
-    assert_no_match(/public/, response.headers["Cache-Control"].to_s)
-    get "/embed/galleries/#{list.share_token}"
     assert_no_match(/public/, response.headers["Cache-Control"].to_s)
   end
 end

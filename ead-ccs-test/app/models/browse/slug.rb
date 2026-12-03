@@ -8,8 +8,8 @@ module Browse
   #
   #   deterministic   the same value always gives the same slug, with no table: a link can be built from a record alone
   #   collision-safe  the hash tells values apart that read alike ("Hirschfeld-Mack" and "Hirschfeld Mack" are one entity by
-  #                   design (Browse::Index folds them), "Smith, J" and "Smith J." too); the readable part never decides
-  #   reversible      Index#find_by_slug looks the hash up in the value list and sends a stale or mistyped readable part
+  #                   design (Slug.fold folds them), "Smith, J" and "Smith J." too); the readable part never decides
+  #   reversible      Categories.value_for_slug looks the hash up in the value list and sends a stale or mistyped readable part
   #                   to the right address (301); an unknown hash is a 404
   #   safe            a slug is letters, digits and hyphens: it is never put in a Solr query, the value found by it is
   module Slug

@@ -80,31 +80,12 @@ Rails.application.routes.draw do
   get "help/indigenous-data", to: redirect("help#indigenous", status: 301)
   get "contact", to: redirect("help#contact-us", status: 301)
   get "about", to: "pages#about", as: :about
-  # The pages behind the home page's Explore tiles: every object type, place, period, maker and subject
+  # Browse: the collections and named collections (CCS-19), and the stories, themes and Discover (epic CCS-4). Browse by object type,
+  # classification, material, place, time, maker, subject and colour, and the entity pages, were removed on 3 Dec 2026: no approved
+  # Jira ticket covers them (Dean; docs/decisions-2027.md row 19, restore guide docs/removed-features-2027.md). Their addresses are 404s.
   get "browse", to: "browse#index", as: :browse
-  # Category picture pages, collection and named collection pages, themes and stories (docs/categories-themes-stories.md). Every
-  # list of records on them opens the search page (/catalog) with filters.
-  # One Browse (the IA fixes, 24 Nov 2026, docs/ia-audit-handover.md): every way in lives under /browse. Browse by category merged into
-  # /browse; a category's "See all" page is /browse/<its name>; its duplicates (object types, regions, eras) open the one page for each.
-  # The Explore pages moved here from /explore. Every old address answers 301 with its query kept.
   get "browse/categories", to: redirect("browse", status: 301)
-  get "browse/categories/:slug", to: redirect(status: 301) { |params, request|
-    target = { "object-types" => "browse/object-types", "regions" => "browse/places", "eras" => "browse/time" }[params[:slug]] || "browse/#{params[:slug]}"
-    [ target, request.query_string.presence ].compact.join("?")
-  }, constraints: { slug: /[a-z-]+/ }
-  # Every page under /browse is one template (browse/hub; 25 Nov 2026): its plain address is its All view. Time, places and colours have a
-  # third view, their explorer, at the same address when asked for (?view=timeline or a ?century=, ?view=map, ?view=spectrum or a ?colour=)
-  get "browse/:slug", to: "browse#show", as: :category, constraints: { slug: /classifications|materials|collections|named-collections/ }
-  get "browse/time", to: "explore#time", constraints: ->(request) { request.query_parameters["view"] == "timeline" || request.query_parameters.key?("century") }
-  get "browse/time", to: "browse#show", defaults: { slug: "periods" }, as: :explore_time
-  get "browse/places", to: "explore#places", constraints: ->(request) { request.query_parameters["view"] == "map" }
-  get "browse/places", to: "browse#show", defaults: { slug: "places" }, as: :explore_places
-  get "browse/colours", to: "colours#index", constraints: ->(request) { request.query_parameters["view"] == "spectrum" || request.query_parameters.key?("colour") }
-  get "browse/colours", to: "browse#show", defaults: { slug: "colours" }, as: :explore_colours
-  get "browse/periods", to: redirect(status: 301) { |_params, request| [ "browse/time", request.query_string.presence ].compact.join("?") }
-  %w[time places colours].each do |page|
-    get "explore/#{page}", to: redirect(status: 301) { |_params, request| [ "browse/#{page}", request.query_string.presence ].compact.join("?") }
-  end
+  get "browse/:slug", to: "browse#show", as: :category, constraints: { slug: /collections|named-collections/ }
   get "browse/:kind/:slug", to: "collection_landings#show", as: :collection_landing,
                             constraints: { kind: /collections|named-collections/, slug: /[a-z0-9-]+/ }
   # Stories, themes and Discover sit under Browse (Dean, 26 Nov 2026): one Stories page holds the stories and the themes (after the
@@ -124,7 +105,6 @@ Rails.application.routes.draw do
   get "themes/:slug", to: redirect(status: 301) { |params, request| [ "browse/themes/#{params[:slug]}", request.query_string.presence ].compact.join("?") },
                       as: :legacy_theme, constraints: { slug: /[a-z0-9-]+/ }
   get "discover/frame", to: redirect("browse/discover/frame", status: 301), as: :legacy_discover_frame
-  get "browse/:slug", to: "browse#show", as: :browse_hub
   # Accessibility statement and privacy notice (CCS-148); placeholder wording until the University approves it
   get "accessibility", to: "pages#accessibility", as: :accessibility
   get "privacy", to: "pages#privacy", as: :privacy
@@ -157,12 +137,9 @@ Rails.application.routes.draw do
   # De-bias notices: the page the record page's notice links to (DebiasTerms)
   get "language-in-our-records", to: "pages#language_in_records", as: :language_in_records
 
-  # Galleries, embeds and oEmbed. A gallery is a list its owner has shared by an unguessable link, so galleries and the share
-  # actions follow the saved records setting with the lists; the embed pages and oEmbed work either way. Only /embed/* may be framed.
-  get "embed/records/:id", to: "embeds#record", as: :embed_record, constraints: { id: %r{[^/]+} }, format: false
-  get "oembed", to: "oembeds#show", as: :oembed, format: false
+  # Galleries: a list its owner has shared by an unguessable link (CCS-61), so galleries and the share actions follow the saved records
+  # setting with the lists. (Embeds and oEmbed were removed on 3 Dec 2026: no approved ticket.)
   constraints(->(_request) { Rails.configuration.x.saved_records }) do
-    get "embed/galleries/:token", to: "embeds#gallery", as: :embed_gallery, constraints: { token: /[A-Za-z0-9_-]{32}/ }, format: false
     scope "galleries/:token", constraints: { token: /[A-Za-z0-9_-]{32}/ } do
       get "", to: "galleries#show", as: :gallery
       get "citations", to: "galleries#citations", as: :citations_gallery
@@ -173,19 +150,5 @@ Rails.application.routes.draw do
       post "share/regenerate", to: "list_shares#regenerate", as: :regenerate_list_share
       delete "share", to: "list_shares#destroy"
     end
-  end
-
-  # Discovery (docs/similar-and-trending.md): the Featured and trending page, the short version the home page loads into a lazy
-  # frame, and a record's Similar records (also a lazy frame, on the record page)
-  get "catalog/:id/similar", to: "similar#show", as: :similar, constraints: { id: %r{[^/]+} }, format: false
-  # Colour (docs/colour-and-clean-up.md): browse by colour, and a record's "Looks similar" (a lazy frame on the record page)
-  get "catalog/:id/looks-similar", to: "looks_similar#show", as: :looks_similar, constraints: { id: %r{[^/]+} }, format: false
-
-  # Explore by time and by place (docs/time-and-place.md): lists that open the search with a filter
-
-  # Entity pages (BrowseEntitiesController), under the browse index pages (BrowseController): one maker, place or subject, one century or decade
-  scope "/browse", controller: "browse_entities" do
-    get "periods/:slug", action: :period, as: :browse_period, constraints: { slug: /[a-z0-9-]+/ }
-    get ":kind/:slug", action: :entity, as: :browse_entity, constraints: { kind: /makers|places|subjects/, slug: /[a-z0-9-]+/ }
   end
 end

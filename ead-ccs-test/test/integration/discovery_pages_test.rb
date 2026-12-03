@@ -30,23 +30,23 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
 
   def seed_hub(slug, values) = Rails.cache.write(SuppressedRecord.cache_key("browse_hubs/v1/#{slug}"), values, expires_in: 1.day)
 
-  def seed_wall(slug, entries) = Rails.cache.write(SuppressedRecord.cache_key("browse_cards/v4/#{slug}/wall/v2"), entries, expires_in: 1.day)
+  def seed_wall(slug, entries) = Rails.cache.write(SuppressedRecord.cache_key("browse_cards/v5/#{slug}/wall/v2"), entries, expires_in: 1.day)
 
-  test "a category page is on the one Browse template: its title, All and A–Z as tabs, a mosaic of its values opening the search" do
-    seed_hub("classifications", [ [ "Prints", 8638 ], [ "Paintings", 6840 ] ])
-    seed_wall("classifications", [ { "label" => "Prints", "count" => 8000, "total" => 8638, "image" => PICTURE } ])
+  test "a category page is on the one Browse template: its title, All and A–Z as tabs, a mosaic of its values opening their pages" do
+    seed_hub("named-collections", [ [ "Grimwade Bequest", 8638 ], [ "Herbst Posters", 6840 ] ])
+    seed_wall("named-collections", [ { "label" => "Grimwade Bequest", "count" => 8000, "total" => 8638, "image" => PICTURE } ])
 
-    get "/browse/classifications"
+    get "/browse/named-collections"
 
     assert_response :success
-    assert_select "h1.places-page__title", "Classifications"
+    assert_select "h1.places-page__title", "Named collections"
     assert_select "nav.places-views a.places-views__link", count: 2
     assert_select "nav.places-views a.places-views__link[aria-current=page]", "All"
-    assert_select ".mosaic-flow article.explore-card h3 a[href*='f%5Bclassification_ssim%5D%5B%5D=Prints'][href*='any_assets=1']", text: "Prints"
+    assert_select ".mosaic-flow article.explore-card h3 a[href^='/browse/named-collections/grimwade-bequest-']", text: "Grimwade Bequest"
     assert_select ".mosaic-flow article.explore-card .explore-card__intro", 0 # no counts
 
-    get "/browse/classifications", params: { view: "az" }
-    assert_equal [ "Prints", "Paintings" ], css_select("a.places-list__link").map { |a| a.text.squish }
+    get "/browse/named-collections", params: { view: "az" }
+    assert_equal [ "Grimwade Bequest", "Herbst Posters" ], css_select("a.places-list__link").map { |a| a.text.squish }
     assert_select "nav.places-views a.places-views__link[aria-current=page]", "A–Z"
   end
 
@@ -67,9 +67,9 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
     assert_response :not_found
 
     Outages::SolrDown.active = true
-    get "/browse/materials"
+    get "/browse/named-collections"
     assert_response :service_unavailable
-    assert_select "h1", "Materials"
+    assert_select "h1", "Named collections"
     assert_select ".unavailable-note a", "search all records"
   ensure
     Outages::SolrDown.active = false
@@ -77,30 +77,20 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
 
   test "the Browse page has a section for each way in, each linking to its one page; the old addresses answer 301" do
     Categories.all.each { |dimension| seed(dimension.slug, rows(5)) }
-    picture = { "id" => "r1", "title" => "A print", "path" => "/digital-assets/thumbs/0000_013_1_pf.jpg", "width" => 400, "height" => 300 }
-    { "places" => %w[Australia Japan], "periods" => %w[1900–1999] }.each do |slug, labels|
-      cards = labels.map { |label| { "label" => label, "count" => 5, "image" => picture, "first" => (1900 if slug == "periods"), "last" => (1999 if slug == "periods") }.compact }
-      Rails.cache.write(SuppressedRecord.cache_key("browse_cards/v4/#{slug}"), cards, expires_in: 1.day)
-    end
 
     get "/browse"
 
     assert_response :success
-    { "collections" => "/browse/collections", "object-types" => "/browse/object-types", "classifications" => "/browse/classifications",
-      "materials" => "/browse/materials", "places" => "/browse/places", "periods" => "/browse/time", "named-collections" => "/browse/named-collections" }.each do |slug, path|
+    { "collections" => "/browse/collections", "named-collections" => "/browse/named-collections" }.each do |slug, path|
       assert_select "section.browse-#{slug} a.home-section__link[href='#{path}']"
     end
-    # Places and Time show what their pages show (places; centuries and decades), named as their pages are
-    assert_select "section.browse-places h2", "Places"
-    assert_select "section.browse-places article.explore-card h3", text: "Australia"
-    assert_select "section.browse-periods h2", "Time"
-    # the other ways in, Discover among them, each by its page's own name
-    assert_select "section.browse-more a.browse-more__link[href='/browse/colours']", "Colours"
+    assert_select "section.browse-places, section.browse-periods, section.browse-object-types, section.browse-classifications, section.browse-materials", count: 0
+    # the other ways in, Discover among them, each by its page's own name; no Colours (removed 3 Dec 2026)
     assert_select "section.browse-more a.browse-more__link[href='/browse/discover']"
+    assert_select "section.browse-more a.browse-more__link[href='/browse/stories']"
+    assert_select "section.browse-more a.browse-more__link[href='/browse/colours']", count: 0
 
-    { "/browse/categories" => "/browse", "/browse/categories/regions" => "/browse/places", "/browse/categories/eras" => "/browse/time",
-      "/browse/categories/object-types" => "/browse/object-types", "/browse/categories/materials?sort=az" => "/browse/materials?sort=az",
-      "/explore/colours?colour=teal" => "/browse/colours?colour=teal", "/browse/periods" => "/browse/time", "/collections" => "/browse/collections",
+    { "/browse/categories" => "/browse", "/collections" => "/browse/collections",
       "/saved_searches" => "/saved-searches", "/search_history" => "/search-history" }.each do |old, new|
       get old
       assert_redirected_to new
@@ -116,20 +106,15 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the Browse page on the home page's layouts: stacks and clusters, two on bands of colour, no picture twice" do
+  test "the Browse page on the home page's layouts: a cluster on a band of colour and a stack, no picture twice" do
     Categories.all.each { |dimension| seed(dimension.slug, pictured(dimension.slug, 9)) }
 
     get "/browse"
 
-    # every way in has a section (BrowseHubs: collections, object types, classifications, materials, places, periods, makers,
-    # subjects, named collections), then More ways in. The hubs' sections (places, periods, makers, subjects) come from the index,
-    # so they are there only when it answers; the categories' sections are given here.
-    %w[collections object-types classifications materials named-collections more].each do |slug|
+    # every way in has a section (the collections and named collections), then More ways in
+    %w[collections named-collections more].each do |slug|
       assert_select "main.categories-page > section.home-section.browse-section.browse-#{slug}", 1
     end
-    assert_select "section.browse-object-types.home-section--tinted ul.stack:not(.stack--bare) li.stack__item", 5
-    assert_select "section.browse-classifications ul.cluster[data-count='4'] li", 4
-    assert_select "section.browse-materials ul.stack.stack--bare li.stack__item", 4
     assert_select "section.browse-collections.home-section--tinted ul.cluster[data-count='4']"
     assert_select "section.browse-named-collections ul.stack li.stack__item", 5
     pictures = css_select("main img").map { |img| File.basename(URI(img["src"]).path) } # every picture, by its file name
@@ -198,20 +183,21 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
 
   test "the new pages are indexed with a canonical address, and are in the sitemap" do
     seed("collections", [ { "value" => "Grainger Museum Collection", "count" => 12, "image" => nil }, { "value" => "Tiny", "count" => 2, "image" => nil } ])
-    seed("classifications", rows(2))
+    seed_hub("named-collections", [ [ "Grimwade Bequest", 20 ] ])
     with_env("SEO_INDEXING" => "on") do
-      get "/browse/classifications", params: { sort: "az" }
+      get "/browse/named-collections", params: { sort: "az" }
       assert_select "meta[name='robots']:not([content*='noindex'])"
-      assert_select "link[rel='canonical'][href='http://www.example.com/browse/classifications']"
+      assert_select "link[rel='canonical'][href='http://www.example.com/browse/named-collections']"
 
       Rails.cache.write(SuppressedRecord.cache_key("sitemap/records/v1"), []) # the record pages, as if already listed
       get "/sitemaps/1.xml"
     end
 
     assert_response :success
-    %w[/browse/classifications /browse/time /browse/places /browse/colours /browse/stories].each do |path|
+    %w[/browse/collections /browse/named-collections /browse/stories].each do |path|
       assert_includes response.body, "<loc>http://www.example.com#{path}</loc>", path
     end
+    %w[/browse/classifications /browse/time /browse/places /browse/colours].each { |path| assert_not_includes response.body, "<loc>http://www.example.com#{path}</loc>", path }
     assert_includes response.body, "/browse/collections/#{Browse::Slug.build('collections', 'Grainger Museum Collection')}"
     assert_not_includes response.body, Browse::Slug.build("collections", "Tiny") # fewer than 5 records
     assert_not_includes response.body, "/browse/themes/grainger-in-the-1920s" # placeholder wording: kept out until it is written
@@ -223,8 +209,7 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
 
     assert_select "#site-nav-browse a[href='/browse']"
     # every Browse page from the one list, in the Browse page's order, then Stories (with the themes) and Discover
-    expected = %w[/browse/collections /browse/object-types /browse/classifications /browse/materials /browse/places /browse/time /browse/makers
-                  /browse/subjects /browse/named-collections /browse/colours /browse/stories /browse/discover]
+    expected = %w[/browse/collections /browse/named-collections /browse/stories /browse/discover]
     assert_equal expected, css_select("#site-nav-browse li a").map { |link| link["href"] }
     assert_select "#site-nav-saved a[href='/compare']", text: "Compare images"
     assert_select "#site-nav-saved a[href='/search-history']"

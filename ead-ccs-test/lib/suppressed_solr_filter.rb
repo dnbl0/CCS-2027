@@ -2,7 +2,7 @@
 
 # The one place a suppressed record (SuppressedRecord, CCS-112) is kept out of what Solr answers. Prepended to RSolr::Client
 # (config/initializers/suppressed_records.rb), so it covers Blacklight's repository (search results, facets, a record page, the
-# facet "more" lists), Discovery.search, Browse::Profile, RecordSummaries, SimilarRecords, RelatedObjects, the sitemap, the browse
+# facet "more" lists), Discovery.search, RecordSummaries, RelatedObjects, the sitemap, the browse
 # counts and anything written later that asks Solr through the client. It adds one filter query; the request is otherwise
 # unchanged. Handlers that are not searches (admin, update, the suggester) are left alone.
 module SuppressedSolrFilter

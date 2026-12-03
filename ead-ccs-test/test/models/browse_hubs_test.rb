@@ -30,17 +30,18 @@ class BrowseHubsTest < ActiveSupport::TestCase
   end
 
   test "each way in has a slug, a title and the field it lists; an unknown slug is nil" do
-    hub = BrowseHubs.find("object-types")
+    hub = BrowseHubs.find("named-collections")
 
-    assert_equal "object_type_ssim", hub.field
-    assert_equal "Object types", hub.title
+    assert_equal "named_collection_ssim", hub.field
+    assert_equal "Named collections", hub.title
     assert_nil BrowseHubs.find("nonsense")
-    assert_equal %w[object-types places periods makers subjects classifications materials collections named-collections colours], BrowseHubs.all.map(&:slug)
+    assert_nil BrowseHubs.find("object-types") # removed 3 Dec 2026: no approved ticket
+    assert_equal %w[collections named-collections], BrowseHubs.all.map(&:slug)
   end
 
   test "the values of a field come with their counts, the most records first, from one request that is then kept" do
-    connection = FakeConnection.new(facets: { "object_type_ssim" => [ "harp", 5, "lyre", 9, "bell", 2 ] })
-    hub = BrowseHubs.find("object-types")
+    connection = FakeConnection.new(facets: { "named_collection_ssim" => [ "harp", 5, "lyre", 9, "bell", 2 ] })
+    hub = BrowseHubs.find("named-collections")
 
     2.times { assert_equal [ [ "lyre", 9 ], [ "harp", 5 ], [ "bell", 2 ] ], BrowseHubs.values(hub, connection) }
 
@@ -49,18 +50,12 @@ class BrowseHubsTest < ActiveSupport::TestCase
     assert_equal 1, connection.params[:"facet.mincount"]
   end
 
-  test "an unknown maker is not listed" do
-    connection = FakeConnection.new(facets: { "creator_ssim" => [ "Unknown", 900, "Yamada", 3 ] })
-
-    assert_equal [ [ "Yamada", 3 ] ], BrowseHubs.values(BrowseHubs.find("makers"), connection)
-  end
-
   test "Solr being down gives the last good list, or none, and a failed answer is not kept" do
-    hub = BrowseHubs.find("places")
+    hub = BrowseHubs.find("collections")
     assert_nil BrowseHubs.values(hub, FakeConnection.new(raise: Errno::ECONNREFUSED))
 
-    BrowseHubs.values(hub, FakeConnection.new(facets: { "production_place_ssim" => [ "Japan", 4 ] }))
-    Rails.cache.delete("browse_hubs/v1/places")
+    BrowseHubs.values(hub, FakeConnection.new(facets: { "collection_ssim" => [ "Japan", 4 ] }))
+    Rails.cache.delete("browse_hubs/v1/collections")
     assert_equal [ [ "Japan", 4 ] ], BrowseHubs.values(hub, FakeConnection.new(raise: Errno::ECONNREFUSED))
   end
 
@@ -71,20 +66,6 @@ class BrowseHubsTest < ActiveSupport::TestCase
     assert_equal [ [ "Étui", 2 ] ], BrowseHubs.for_letter(values, "E")
     assert_equal [ [ "(unnamed)", 1 ], [ "1973 print", 1 ] ], BrowseHubs.for_letter(values, "#")
     assert_equal [], BrowseHubs.for_letter(values, "Z")
-  end
-
-  test "the periods are one scheme of centuries, chronological, the current one to today, leaving out the empty ones" do
-    periods = BrowseHubs.periods(2030)
-    queries = periods.to_h { |_label, from, to| [ ExploreEntryPoints.period_query(from, to), 0 ] }
-    one = periods.find { |label, *| label == "1900–1999" }
-    queries[ExploreEntryPoints.period_query(one[1], one[2])] = 12
-
-    result = BrowseHubs.period_values(FakeConnection.new(queries: queries), 2030)
-
-    assert_equal "Before 1000", periods.first.first
-    assert_equal [ "1000–1099", 1000, 1099 ], periods[1]
-    assert_equal [ "2000 to today", 2000, 2099 ], periods.last # no decades here: they are on a century's own page
-    assert_equal [ [ "1900–1999", 12, 1900, 1999 ] ], result
   end
 
   test "the search a value opens finds all its records, not only those with images" do

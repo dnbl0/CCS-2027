@@ -1,6 +1,10 @@
 # Explore by colour, Looks similar, and cleaner filters
 
-Approved by the owner on 2026-11-17 (decision 15 in [decisions-2027.md](../../docs/decisions-2027.md)). Inspired by Google Arts &
+> **Removed from the site on 3 Dec 2026.** Browse by colour, the Colour filter and Looks similar were removed (the Materials and Nationality clean-up stays: see [clean-filters.md](../clean-filters.md)). No approved Jira ticket covers it, and Dean chose the backlog-only scope
+> (decision 19 in [decisions-2027.md](../../../docs/decisions-2027.md)). The code is kept on the tag `archive-2027-before-backlog-scope`;
+> see [removed-features-2027.md](../../../docs/removed-features-2027.md) to bring it back. This document is kept as it was, for that.
+
+Approved by the owner on 2026-11-17 (decision 15 in [decisions-2027.md](../../../docs/decisions-2027.md)). Inspired by Google Arts &
 Culture's colour exploration; nothing was copied from it (no code, images, branding or wording).
 
 ## In plain language
@@ -22,7 +26,7 @@ image a visitor may see get colours; nothing withheld or sensitive appears in Lo
 ## Run order (on the owner's laptop)
 
 After any `bin/rails dam:copy_index` and `bin/rails dam:write` (or `dam:sync`), with `DAM_SOLR_URL` set to the DAM sync's own core
-([dam-sync.md](dam-sync.md)):
+([dam-sync.md](../dam-sync.md)):
 
 ```
 export DAM_SOLR_URL=http://127.0.0.1:8985/solr/blacklight-core

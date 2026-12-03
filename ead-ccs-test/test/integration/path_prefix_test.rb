@@ -59,7 +59,7 @@ class PathPrefixTest < ActionDispatch::IntegrationTest
   test "old addresses redirect inside the sub site" do
     { "/contact" => "#{PREFIX}/help#contact-us", "/help/indigenous-data" => "#{PREFIX}/help#indigenous",
       "/help/search-tips" => "#{PREFIX}/catalog/advanced#advanced-search-tips-title", "/stock/abc" => "#{PREFIX}/catalog/abc",
-      "/collections" => "#{PREFIX}/browse/collections", "/explore/places" => "#{PREFIX}/browse/places",
+      "/collections" => "#{PREFIX}/browse/collections",
       "/stories/csirac-collection" => "#{PREFIX}/browse/stories/csirac-collection", "/access_requests/new" => "#{PREFIX}/access-requests/new" }.each do |old, new|
       get_prefixed old
       assert_response :moved_permanently

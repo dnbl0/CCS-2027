@@ -1,6 +1,6 @@
 <%# The one template of every page under /browse (BrowseHubs; after Google Arts & Culture's category pages, looked at 2026-11-25): the
     breadcrumb, the centred title and its line, then the page's own part (yielded): the hub's search, views and mosaic or list
-    (browse/hub), or an explorer drawn as the third view (the timeline, the map, the spectrum). Nothing above the views differs from
+    (browse/hub). Nothing above the views differs from
     one page to the next, so the pages cannot drift apart.
     locals: hub (BrowseHubs::Hub), title (the document title's first part), main (extra attributes for main, optional) %>
 <% content_for :body_class, "page-browse page-places page-browse-#{hub.slug}" %>

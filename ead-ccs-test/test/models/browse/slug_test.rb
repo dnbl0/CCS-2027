@@ -50,12 +50,4 @@ class BrowseSlugTest < ActiveSupport::TestCase
 
     assert_equal %(creator_ssim:("a\\" OR id:* OR \\"b\\\\")), filter
   end
-
-  test "a path is built from a value alone, and noise has no page" do
-    assert_match %r{\A/browse/places/australia-\h{10}\z}, Browse.path_for("places", "Australia")
-    assert_nil Browse.path_for("makers", "Unknown")
-    assert_nil Browse.path_for("makers", "Unknown (posters)")
-    assert_nil Browse.path_for("makers", "")
-    assert_nil Browse.path_for("colours", "Red")
-  end
 end

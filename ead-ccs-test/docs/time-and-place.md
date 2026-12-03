@@ -1,5 +1,10 @@
 # Explore by time and by place
 
+> **The Explore by time and by place pages (the timeline, the map and their lists) were removed on 3 Dec 2026**: no approved Jira ticket
+> covers them (decision 19 in [decisions-2027.md](../../docs/decisions-2027.md); restore guide [removed-features-2027.md](../../docs/removed-features-2027.md)).
+> What stays is the **Place** filter (Region > Country > State > Place, the drill-down of CCS-212) and the geocoding that feeds it
+> (`geo:geocode`, `geo:write`): the parts of this document about those still apply.
+
 ## In plain language
 
 Two new pages let visitors start from **when** and **where** instead of a search box (approved by the product owner on

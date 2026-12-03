@@ -70,15 +70,6 @@ class CookieNoticePagesTest < ActionDispatch::IntegrationTest
     assert_select NOTICE, 1
   end
 
-  test "embed pages show no notice, run no script and set no cookie at all" do
-    with_records(stub_document("open-1", "thumbnail_path_ssi" => "/digital-assets/thumbs/x.jpg")) { get "/embed/records/open-1" }
-
-    assert_response :success
-    assert_select NOTICE, 0
-    assert_select "script", 0
-    assert_nil response.headers["set-cookie"]
-  end
-
   test "the pages set only cookies the notice lists as essential, and no optional cookie before consent" do
     declared = (CookieNotice.essential.map(&:name) + CookieNotice.optional.flat_map { |c| c.cookies.map(&:name) }).uniq
     PAGES.each do |path|

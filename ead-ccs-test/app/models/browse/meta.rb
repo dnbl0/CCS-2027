@@ -17,46 +17,6 @@ module Browse
       new(hub.title, "#{hub.intro} #{I18n.t('browse.hub_description')}", false, nil, %w[letter page], [ [ I18n.t("browse.title"), SitePrefix.path("/browse") ] ])
     end
 
-    def self.entity(entry, result)
-      span = span_of(result)
-      description = I18n.t(span ? "browse.entity.description_dates" : "browse.entity.description", count: ActiveSupport::NumberHelper.number_to_delimited(result.total), name: entry.name, span: span)
-      new(entry.name, description, result.total < MIN_INDEXED_RECORDS, about_entity(entry, result), %w[page],
-          [ [ I18n.t("browse.title"), SitePrefix.path("/browse") ], [ entry.kind.plural, SitePrefix.path("/browse/#{entry.kind.key}") ] ])
-    end
-
-    def self.period(period, total)
-      new(period.label, I18n.t("browse.period.description", count: ActiveSupport::NumberHelper.number_to_delimited(total), span: period.span), total < MIN_INDEXED_RECORDS,
-          { "@type" => "DefinedTerm", "name" => period.label }, %w[page],
-          [ [ I18n.t("browse.title"), SitePrefix.path("/browse") ], [ I18n.t("browse.periods"), SitePrefix.path("/browse/periods") ] ])
-    end
-
-    def self.span_of(result)
-      return unless result.first_year && result.last_year
-
-      from = Browse.year(result.first_year)
-      to = Browse.year(result.last_year)
-      from == to ? from : "#{from} to #{to}"
-    end
-
-    # Person only when the records show life dates ("Name (1882 – 1961) Role"); an organisation or a maker of unknown kind is a
-    # plain Thing, so a company is never called a person.
-    def self.about_entity(entry, result)
-      type = entry.kind.schema_type
-      type = "Thing" if type == "Person" && !result.documents.any? { |document| Meta.life_dates(document, entry.variants) }
-      { "@type" => type, "name" => entry.name }
-    end
-
-    # "8 July 1882 – 20 February 1961" from a record's creator_display_ssim for one of the creator's spellings, or nil
-    def self.life_dates(document, names)
-      Array(document["creator_display_ssim"]).each do |display|
-        names.each do |name|
-          dates = display.to_s[/\A#{Regexp.escape(name)} \(([^)]*\d{3,4}[^)]*)\)/, 1]
-          return dates if dates && !dates.match?(/estab/i)
-        end
-      end
-      nil
-    end
-
     def thin? = thin
 
     def json_ld(base_url, url)

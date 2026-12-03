@@ -3,7 +3,7 @@ require_relative "../support/discovery_records"
 require_relative "../support/env_override"
 require_relative "../support/request_counter"
 
-# Similar records, Featured, Pick of the day and Trending (docs/similar-and-trending.md). Solr is stood in for (DiscoveryRecords), so
+# Featured, Pick of the day and Trending (docs/similar-and-trending.md; Similar records removed 3 Dec 2026). Solr is stood in for (DiscoveryRecords), so
 # these run in the CI job that has no core; the system test and the model tests check the real thing where there is one.
 class DiscoveryTest < ActionDispatch::IntegrationTest
   include DiscoveryRecords
@@ -35,72 +35,7 @@ class DiscoveryTest < ActionDispatch::IntegrationTest
     with_seeded_menu_cache { with_canned_search(answer, &block) }
   end
 
-  # --- Similar records ---
-
-  test "a record's similar objects come as a Turbo frame of the site's result cards, without the record, a withheld or a sensitive one" do
-    solr { get "/catalog/emu-source/similar" }
-
-    assert_response :success
-    assert_select "turbo-frame#similar-records[target=_top] section#similar-objects[aria-labelledby=similar-objects-heading]" do
-      assert_select "h2#similar-objects-heading", text: "Similar objects"
-      assert_select "li.discover-cards__item", count: 2
-      assert_select "h3 a[href='/catalog/emu-a']"
-      assert_select "h3 a[href='/catalog/emu-b']"
-    end
-    assert_select "a[href='/catalog/emu-source']", count: 0
-    assert_no_match(/withheld-asset|sensitive-asset/, response.body)
-    assert_no_match(/emu-withheld|emu-sensitive/, response.body)
-  end
-
-  test "records the page already lists as Related objects are left out of the similar records" do
-    solr { get "/catalog/emu-source/similar", params: { exclude: "emu-a,emu-b" } }
-
-    assert_response :no_content
-  end
-
-  test "the fragment is kept out of search results and is not a page of its own" do
-    solr { get "/catalog/emu-source/similar" }
-
-    assert_includes response.headers["X-Robots-Tag"], "noindex"
-    assert_includes response.headers["X-Robots-Tag"], "nofollow"
-    assert_no_match(/<html/i, response.body)
-  end
-
-  test "fewer than two similar records leave the section out: 204, no content" do
-    solr(discovery_solr(records: records, similar: { "emu-a" => 50 })) { get "/catalog/emu-source/similar" }
-
-    assert_response :no_content
-    assert_empty response.body
-  end
-
-  test "a withheld record and a sensitive record get no section, and Solr is asked for no recommendations" do
-    %w[emu-withheld emu-sensitive].each do |id|
-      solr { |seen| get "/catalog/#{id}/similar"; assert(seen.none? { |params| params.to_h.key?(:sim_mlt) }, "#{id} was given recommendations") }
-
-      assert_response :no_content, id
-    end
-  end
-
-  test "an id that is not in the index is a 404" do
-    solr { get "/catalog/emu-nothing/similar" }
-    assert_response :not_found
-  end
-
-  test "Solr failing leaves the section out with no error" do
-    solr(->(_params) { raise Blacklight::Exceptions::ECONNREFUSED, "down" }) { get "/catalog/emu-source/similar" }
-    assert_response :no_content
-
-    solr(->(_params) { raise Faraday::TimeoutError }) { get "/catalog/emu-source/similar" }
-    assert_response :no_content
-  end
-
-  test "an id made to look like part of a query is only an id" do
-    solr { |seen| get "/catalog/#{ERB::Util.url_encode('x" OR *:*')}/similar" }
-
-    assert_response :not_found
-  end
-
-  # --- The record page's frame ---
+  # --- The record page (Similar objects removed 3 Dec 2026: no approved ticket) ---
 
   def with_found_record(document)
     original = Blacklight::Solr::Repository.instance_method(:find)
@@ -116,22 +51,15 @@ class DiscoveryTest < ActionDispatch::IntegrationTest
     with_seeded_menu_cache { with_found_record(document) { get "/catalog/#{document['id']}", headers: { "User-Agent" => agent } } }
   end
 
-  test "the record page holds an empty lazy frame that loads the similar records, and no recommendations of its own" do
-    record_page(open_record("emu-source"))
-
-    assert_response :success
-    assert_select "turbo-frame#similar-records[loading=lazy][src='/catalog/emu-source/similar']"
-    assert_select "turbo-frame#similar-records *", count: 0
-    assert_select "#similar-records-heading", count: 0
-  end
-
-  test "a record with a withheld asset, or a sensitive one, has no Similar records section at all" do
-    [ withheld_record("emu-withheld"), sensitive_record("emu-sensitive") ].each do |document|
+  test "the record page has no Similar objects frame, for any record" do
+    [ open_record("emu-source"), withheld_record("emu-withheld"), sensitive_record("emu-sensitive") ].each do |document|
       record_page(document)
 
       assert_response :success
       assert_select "turbo-frame#similar-records", count: 0
     end
+    get "/catalog/emu-source/similar"
+    assert_response :not_found
   end
 
   # --- Counting views ---
@@ -295,18 +223,15 @@ class DiscoveryTest < ActionDispatch::IntegrationTest
 
   # --- Performance, against the real index ---
 
-  test "the record page still makes one Solr request, and the similar frame two: the record, then its neighbours" do
+  test "the record page still makes one Solr request" do
     needs_solr
-    page = frame = nil
+    page = nil
     with_seeded_menu_cache do
       get "/catalog/emu-10247"
       page = count_requests { get "/catalog/emu-10247" }
-      frame = count_requests { get "/catalog/emu-10247/similar" }
     end
 
     assert_equal 1, page.solr, page.solr_requests.join("\n")
-    assert_equal 2, frame.solr, frame.solr_requests.join("\n")
-    assert_operator frame.sql, :<=, 2
     assert_response :success
   end
 

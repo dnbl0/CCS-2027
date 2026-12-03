@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
-# The Browse pages' tiles (browse/hub): each value as a tile of the home page's mosaic (NexusCcs::MosaicComponent), its picture whole with
-# its name under it (no number of records: the site shows no counts, docs/handover-home-bento.md), opening its own page (a place, maker, subject or period) or else its records in the search
-module PlacesHelper
+# The tiles of the Browse pages, the collection pages, the Stories and Themes pages: each value as a tile of the home page's mosaic
+# (NexusCcs::MosaicComponent), its picture whole with its name under it (no number of records: the site shows no counts,
+# docs/handover-home-bento.md), opening its own page or else its records in the search. (Was PlacesHelper; its map, timeline and
+# record-tile helpers went with the pages removed on 3 Dec 2026.)
+module TilesHelper
   def hub_tile(card, list)
     image = NexusCcs::ExploreCardComponent.image?(card, remote: true) ? card.image : nil
     HomeSections::Tile.new(title: card.label, text: nil,
@@ -10,39 +12,11 @@ module PlacesHelper
                            lead: false, cta: nil, external: false, width: image&.width, height: image&.height)
   end
 
-  # Explore by place's pins (place_explorer_controller.js): every place on the map, with its region and line, and for a place with a card
-  # (Explore::PlaceCards) its own page and a small picture for its popup; any other place opens its records in the search
-  def place_explorer_markers(places, cards)
-    by_key = cards.index_by(&:key)
-    places.markers.each_with_index.map do |marker, key|
-      card = by_key[key]
-      picture = DamImage.sized(AssetVersion.url(card.image.path), 400) if card && NexusCcs::ExploreCardComponent.image?(card, remote: true)
-      { key: key, label: marker.label, where: Explore::PlaceCards.where(marker.path), region: Explore::PlaceCards.region(marker.path),
-        lat: marker.lat, lon: marker.lon, count: marker.count, href: card&.path || search_action_path(marker.search_query), card: card.present?, image: picture }
-    end
-  end
-
-  # One value of an entity page's ways in (a kind of record, a period, a place, a maker, a subject) as a mosaic tile: its name and a picture of one of them (Browse::FacetPictures; nil: listed after the mosaic, browse_entities/_facet_tiles)
+  # One value of a collection page's ways in as a mosaic tile: its name and a picture of one of them (Browse::FacetPictures; nil: listed
+  # after the mosaic, browse/_facet_tiles)
   def facet_tile(label, path, picture)
     HomeSections::Tile.new(title: label.to_s.upcase_first, text: nil, path: path,
                            image: picture && DamImage.sized(AssetVersion.url(picture.src), 600), lead: false, cta: nil, external: false, width: nil, height: nil)
-  end
-
-  # A period of Explore by time (Explore::Timeline::Period): its own page (Browse::Periods, from the year 1000, and "before 1000"), or
-  # nil for an earlier one (its records open in the search)
-  def timeline_period_path(period)
-    return Browse::Periods.before.path if period.before? && period.last == Browse::Periods::FIRST_CENTURY - 1
-    return if period.before? || period.first < Browse::Periods::FIRST_CENTURY
-
-    Browse::Periods.for_span(period.first, period.last)&.path
-  end
-
-  # A record (On this day, Recently viewed) as the home page's picture tile: its title, its maker and date (RecordCardComponent's line), and
-  # its picture where a result card would show one (AccessPolicy, Sensitivity)
-  def record_tile(document, lead: false)
-    card = NexusCcs::RecordCardComponent.new(document: document)
-    HomeSections::Tile.new(title: card.title, text: card.meta.presence, path: solr_document_path(document), image: card.image_path,
-                           lead: lead, cta: nil, external: false, width: nil, height: nil)
   end
 
   # A category's value (Categories::Tile) as a mosaic tile: a collection or named collection opens its own page

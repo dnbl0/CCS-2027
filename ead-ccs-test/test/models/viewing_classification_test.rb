@@ -27,7 +27,7 @@ class ViewingClassificationTest < ActiveSupport::TestCase
 
   test "the picture pools leave restricted ratings out" do
     assert_equal '-digital_asset_advisory_classification_ssim:("MA 15+" "R 18+" "X 18+" "RC" "CTC")', ViewingClassification::EXCLUDE_RESTRICTED
-    [ FeaturedRecords::POOL_FILTERS, SimilarRecords::ASSET_FILTERS, Browse::Cards::THUMBNAIL_FILTERS ].each do |filters|
+    [ FeaturedRecords::POOL_FILTERS, Browse::Cards::THUMBNAIL_FILTERS ].each do |filters|
       assert_includes filters, ViewingClassification::EXCLUDE_RESTRICTED
     end
   end

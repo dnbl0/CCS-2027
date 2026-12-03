@@ -38,7 +38,7 @@ class ExploreEntryPointsImagesTest < ActiveSupport::TestCase
   end
 
   test "tiles carry the kept image, and a tile without one has none" do
-    counts = { "collections" => [ [ "Grainger Museum Collection", 3 ], [ "Medical History Museum", 2 ] ], "kinds" => [], "places" => [], "periods" => {},
+    counts = { "collections" => [ [ "Grainger Museum Collection", 3 ], [ "Medical History Museum", 2 ] ],
                "images" => { "Grainger Museum Collection" => { id: "d", title: "Record d", path: PATH, width: 10, height: 10 } } }
 
     tiles = ExploreEntryPoints.overview(counts).collections
@@ -48,7 +48,7 @@ class ExploreEntryPointsImagesTest < ActiveSupport::TestCase
   end
 
   test "a kept image of the Indigenous Collections tile is never used, and none is looked for" do
-    counts = { "collections" => [ [ "Indigenous Collections", 3 ] ], "kinds" => [], "places" => [], "periods" => {},
+    counts = { "collections" => [ [ "Indigenous Collections", 3 ] ],
                "images" => { "Indigenous Collections" => { id: "d", title: "Record d", path: PATH, width: 10, height: 10 } } }
 
     assert_nil ExploreEntryPoints.overview(counts).collections.first.image

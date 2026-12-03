@@ -3,10 +3,10 @@
 require "test_helper"
 require_relative "../support/outages"
 
-# The pages behind the home page's Explore tiles: every object type, place, period, maker and subject, each opening its records.
+# The Browse pages: /browse and its collections and named collections pages (CCS-19). The other ways in were removed on 3 Dec 2026.
 class BrowsePagesTest < ActionDispatch::IntegrationTest
   include Outages
-  VALUES = [ [ "lyre", 120 ], [ "harp", 40 ], [ "bell", 3 ], [ "Étui", 1 ], [ "1973 print", 1 ] ].freeze
+  VALUES = [ [ "Grimwade Bequest", 120 ], [ "Herbst Posters", 40 ], [ "Buxton Collection", 3 ], [ "Ewing Gift", 1 ], [ "1973 Gift", 1 ] ].freeze
 
   setup do
     @cache = Rails.cache
@@ -17,65 +17,52 @@ class BrowsePagesTest < ActionDispatch::IntegrationTest
 
   def seed(slug, values) = Rails.cache.write("browse_hubs/v1/#{slug}", values, expires_in: 1.day)
 
-  # The cards of a hub as Browse::Cards keeps them (label, count, a picture, the description; a period has its years)
-  def seed_cards(slug, entries) = Rails.cache.write(SuppressedRecord.cache_key("browse_cards/v4/#{slug}"), entries, expires_in: 1.day)
-
-  def entry(label, **extra) = { "label" => label, "count" => 5, "intro" => "Includes prints. Held in University Art Collection.", "image" => nil }.merge(extra.transform_keys(&:to_s))
-
-  test "the Browse page: makers and subjects as their hubs' cards, each section linking to its full list, and the other ways in last" do
-    image = { id: "r1", title: "A print", path: "https://dam.example.org/a.jpg", width: nil, height: nil }
-    seed_cards("makers", [ entry("Ramsay, Hugh", "image" => image) ] + (1..7).map { |number| entry("Maker #{number}") })
-    seed_cards("subjects", [ entry("Portraits") ])
-
-    get "/browse"
-
-    assert_response :success
-    assert_select "h1", "Browse the collections"
-    { "makers" => "Makers", "subjects" => "Subjects" }.each do |slug, title|
-      assert_select "section.browse-#{slug}[aria-labelledby='browse-#{slug}'] h2#browse-#{slug}", title
-      assert_select "section.browse-#{slug} a.home-section__link[href='/browse/#{slug}']"
-    end
-    assert_select "section.browse-makers article.explore-card", count: 8
-    assert_select "section.browse-makers .explore-card__intro", text: "Includes prints. Held in University Art Collection.", count: 8
-    assert_select "section.browse-makers article.explore-card img[src*='dam.example.org']", count: 1
-    assert_select "section.browse-more h2", "More ways in"
-  end
-
-  test "with nothing to show, a way in is left out and the page still answers" do
+  test "the Browse page offers only the approved ways in: collections, named collections, stories and Discover" do
     with_solr_down { get "/browse" }
 
     assert_response :success
-    assert_select "section.browse-makers", count: 0
+    assert_select "h1", "Browse the collections"
+    assert_select "section.browse-makers, section.browse-subjects, section.browse-places, section.browse-periods, section.browse-object-types", count: 0
     assert_select "section.browse-more h2", "More ways in"
+    assert_select "section.browse-more a.browse-more__link", count: 2
+    assert_select "section.browse-more a[href='/browse/colours']", count: 0
   end
 
-  test "a way in lists the most common values first, each opening all its records, with no count" do
-    seed("object-types", VALUES)
+  test "the removed Browse pages are not found" do
+    %w[/browse/object-types /browse/classifications /browse/materials /browse/places /browse/time /browse/colours /browse/makers /browse/subjects
+       /browse/makers/ramsay-hugh-abc123 /browse/periods/1900-1999 /explore/time].each do |path|
+      get path
+      assert_response :not_found, path
+    end
+  end
 
-    get "/browse/object-types", params: { view: "az" } # every Browse page opens on "All", the mosaic; the list is "A–Z"
+  test "a way in lists the most common values first, each opening its own page, with no count" do
+    seed("named-collections", VALUES)
+
+    get "/browse/named-collections", params: { view: "az" } # every Browse page opens on "All", the mosaic; the list is "A–Z"
 
     assert_response :success
-    assert_select "h1", "Object types"
+    assert_select "h1", "Named collections"
     links = css_select("a.places-list__link").map { |a| a.text.squish }
-    assert_equal [ "Lyre", "Harp", "Bell", "Étui", "1973 print" ], links # names only: the site shows no counts
-    assert_select "a.places-list__link[href*='f%5Bobject_type_ssim%5D%5B%5D=lyre'][href*='any_assets=1']"
+    assert_equal [ "Grimwade Bequest", "Herbst Posters", "Buxton Collection", "Ewing Gift", "1973 Gift" ], links # names only: the site shows no counts
+    assert_select "a.places-list__link[href^='/browse/named-collections/grimwade-bequest-']"
   end
 
   test "a letter shows the values that start with it, alphabetically, and says which letter it is" do
-    seed("object-types", VALUES)
+    seed("named-collections", VALUES)
 
-    get "/browse/object-types", params: { letter: "B" }
+    get "/browse/named-collections", params: { letter: "B" }
 
     assert_select "a.places-list__link", count: 1
-    assert_select "a.places-list__link", text: /Bell/
+    assert_select "a.places-list__link", text: /Buxton/
     assert_select "nav.places-letters a[aria-current='page']", text: "B"
     assert_select "nav[aria-label='Browse by letter'] a", text: "Z", count: 0 # only letters that have records
   end
 
   test "a letter that does not exist is the default list, not an error" do
-    seed("object-types", VALUES)
+    seed("named-collections", VALUES)
 
-    get "/browse/object-types", params: { letter: "<script>", view: "az" }
+    get "/browse/named-collections", params: { letter: "<script>", view: "az" }
 
     assert_response :success
     assert_select "a.places-list__link", count: 5
@@ -91,13 +78,13 @@ class BrowsePagesTest < ActionDispatch::IntegrationTest
     original = SolrGuard.method(:run)
     SolrGuard.define_singleton_method(:run) { |*| raise Errno::ECONNREFUSED }
     begin
-      get "/browse/places"
+      get "/browse/named-collections"
     ensure
       SolrGuard.define_singleton_method(:run, original)
     end
 
     assert_response :service_unavailable
-    assert_select "h1", "Places"
+    assert_select "h1", "Named collections"
     assert_select ".unavailable-note", /cannot be shown right now\. Please try again in a few minutes/ # the one sentence
   end
 
@@ -109,36 +96,27 @@ class BrowsePagesTest < ActionDispatch::IntegrationTest
     assert_select "section.explore a.home-section__link[href='/browse/collections']"
   end
 
-  # --- Entity pages (BrowseEntitiesController) and the filter box ---
-
-  test "makers, places and subjects link to their entity pages, with spelling variants as one" do
-    seed("subjects", [ [ "Portraits", 190 ], [ "portraits", 3 ], [ "Archaeology", 20 ] ])
-
-    get "/browse/subjects", params: { view: "az" }
-
-    assert_equal [ "Portraits", "Archaeology" ], css_select("a.places-list__link").map { |a| a.text.squish }
-    assert_select "a.places-list__link[href='#{Browse.path_for('subjects', 'Portraits')}']"
-  end
+  # --- The filter box ---
 
   test "the type-to-filter box is a plain GET form, narrows the list and says when nothing matches" do
-    seed("places", [ [ "Australia", 20 ], [ "Austria", 5 ], [ "Japan", 9 ] ])
+    seed("named-collections", [ [ "Grimwade Bequest", 20 ], [ "Grimes Gift", 5 ], [ "Ewing Gift", 9 ] ])
 
-    get "/browse/places", params: { filter: "austr" }
+    get "/browse/named-collections", params: { filter: "grim" }
 
-    assert_select "form[method=get][action='/browse/places'] input[type=search][name=filter][value=austr]"
+    assert_select "form[method=get][action='/browse/named-collections'] input[type=search][name=filter][value=grim]"
     assert_select "form label[for=filter]"
-    assert_equal [ "Australia", "Austria" ], css_select("a.places-list__link").map { |a| a.text.squish } # Places has its own page
-    get "/browse/places", params: { filter: "zzz" }
-    assert_select ".browse-empty", /No place matches “zzz”/
+    assert_equal [ "Grimwade Bequest", "Grimes Gift" ], css_select("a.places-list__link").map { |a| a.text.squish }
+    get "/browse/named-collections", params: { filter: "zzz" }
+    assert_select ".browse-empty", /No named collection matches “zzz”/
   end
 
   test "a long list under a letter is paged" do
-    seed("places", (1..130).map { |n| [ "Place #{format('%03d', n)}", n ] })
+    seed("named-collections", (1..130).map { |n| [ "Gift #{format('%03d', n)}", n ] })
 
-    get "/browse/places", params: { letter: "P" }
+    get "/browse/named-collections", params: { letter: "G" }
     assert_select "a.places-list__link", count: BrowseList::PAGE_SIZE
     assert_select "nav.browse-pager a[rel=next]"
-    get "/browse/places", params: { letter: "P", page: 2 }
+    get "/browse/named-collections", params: { letter: "G", page: 2 }
     assert_select "a.places-list__link", count: 10
   end
 end

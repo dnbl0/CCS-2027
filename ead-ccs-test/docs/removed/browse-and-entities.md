@@ -1,5 +1,9 @@
 # Browse hubs and entity pages
 
+> **Removed from the site on 3 Dec 2026.** The browse hubs other than collections and named collections, and every entity page, were removed. No approved Jira ticket covers it, and Dean chose the backlog-only scope
+> (decision 19 in [decisions-2027.md](../../../docs/decisions-2027.md)). The code is kept on the tag `archive-2027-before-backlog-scope`;
+> see [removed-features-2027.md](../../../docs/removed-features-2027.md) to bring it back. This document is kept as it was, for that.
+
 ## In plain language
 
 The site now has a **Browse** section, in the spirit of Europeana's pages for people, places and topics and Google Arts &

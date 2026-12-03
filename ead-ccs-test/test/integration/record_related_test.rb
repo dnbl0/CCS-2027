@@ -2,8 +2,8 @@
 
 require "test_helper"
 
-# The record page's "Related objects" and "Recently viewed" tiles: more to look at without searching again (as Google Arts &
-# Culture and Europeana offer). They need the Solr core, so they skip where there is none (the "rails" CI job).
+# The record page has no "Related objects", "Recently viewed" or "Similar objects" sections (Similar objects and the recently viewed list
+# were removed on 3 Dec 2026: no approved Jira ticket). These need the Solr core, so they skip where there is none (the "rails" CI job).
 class RecordRelatedTest < ActionDispatch::IntegrationTest
   setup do
     @cache = Rails.cache
@@ -20,16 +20,14 @@ class RecordRelatedTest < ActionDispatch::IntegrationTest
 
   def path_for(doc) = "/catalog/#{ERB::Util.url_encode(doc['id'])}"
 
-  # The showcase record page has one "Similar objects" section (a lazy frame, image-only) in place of Related objects and Recently
-  # viewed; the recently viewed list is still kept for My data.
-  test "a record page has the Similar objects frame, and no Related objects or Recently viewed sections" do
+  test "a record page has no Similar objects frame, and no Related objects or Recently viewed sections" do
     first, second = records_of_one_type
 
     get path_for(first)
     get path_for(second)
 
     assert_response :success
-    assert_select "turbo-frame#similar-records[src][loading=lazy]"
+    assert_select "turbo-frame#similar-records", count: 0
     assert_select "section#related-objects", count: 0
     assert_select "section#recently-viewed", count: 0
   end
@@ -42,13 +40,13 @@ class RecordRelatedTest < ActionDispatch::IntegrationTest
     assert_select "section#recently-viewed", count: 0
   end
 
-  test "Delete my data empties the recently viewed list, and My data lists it first" do
+  test "My data holds no recently viewed list, and the record pages still show none after Delete my data" do
     first, second = records_of_one_type
     get path_for(first)
     get path_for(second)
 
     get "/my-data"
-    assert_select "section ul", text: /2 records in your recently viewed list/
+    assert_no_match(/recently viewed/, response.body)
 
     delete "/my-data"
     get path_for(second)
