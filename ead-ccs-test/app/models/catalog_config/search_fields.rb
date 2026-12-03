@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module CatalogConfig
-  # The search field menu (all fields, title, creator, subject, description). The qf/pf values are in the /select handler of solr/conf/solrconfig.xml.
+  # The search field menu (all fields, title, creator, subject, description, accession number). The qf/pf values are in the /select handler of solr/conf/solrconfig.xml.
   module SearchFields
     def self.apply(config)
       # ================================================================
@@ -58,6 +58,14 @@ module CatalogConfig
           qf: "description_tsim",
           pf: "description_tsim"
         }
+      end
+
+      # Accession number (CCS-561), after Description in the menu and in the Advanced search form (the Jira ACs). The number is
+      # matched exactly or as the start of the record's number (AccessionSearch): in the search box by the query builder, in the
+      # Advanced search form by AdvancedRules.
+      config.add_search_field(AccessionSearch::KEY) do |field|
+        field.label = "Accession number"
+        field.query_builder = AccessionSearch.method(:build_query)
       end
     end
   end

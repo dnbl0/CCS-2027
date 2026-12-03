@@ -3,7 +3,7 @@
 # The rules of the Advanced search form. A rule is one row: a field (the search fields), a match (how the term is read) and a term.
 # It travels in the address as Blacklight's own clause parameter, so every old link keeps working:
 #
-#   clause[N][field]  title, creator, subject, description, all_fields
+#   clause[N][field]  title, creator, subject, description, accession, all_fields
 #   clause[N][query]  the term
 #   clause[N][op]     must / should / must_not (Blacklight's; the form's "match all / any" menu is the default for a row)
 #   clause[N][match]  NEW: how the term is read. Blank (or "contains") is what a row has always been: the term goes to Solr as
@@ -80,6 +80,8 @@ module AdvancedRules
 
   # The matches a field offers, in the order of the menu
   def self.matches_for(field)
+    return %w[contains not] if field.to_s == AccessionSearch::KEY # a number is matched whole or by its start (AccessionSearch)
+
     list = %w[contains all phrase not]
     list.insert(3, "begins") if PREFIX_FIELD.key?(field.to_s)
     list.concat(PRESENCE) if PRESENCE_FIELD.key?(field.to_s)
@@ -116,6 +118,8 @@ module AdvancedRules
   def self.solr_clause(rule, field_config, default_op)
     return unless rule.active? && field_config
 
+    return accession_clause(rule, default_op) if rule.field == AccessionSearch::KEY
+
     op, query = case rule.match
     when "all" then [ default_op, edismax(field_config, words(rule.query).map { |word| %(+"#{word}") }.join(" ")) ]
     when "phrase" then [ default_op, edismax(field_config, (phrase = words(rule.query).join(" ")).empty? ? nil : %("#{phrase}")) ]
@@ -126,6 +130,14 @@ module AdvancedRules
     end
     [ op, query ] if query
   end
+
+  # The Accession number row (CCS-561): "contains" finds the records whose number is the one typed or begins with it; "does not
+  # contain" leaves them out
+  def self.accession_clause(rule, default_op)
+    query = AccessionSearch.clause(rule.query)
+    [ rule.negated? ? :must_not : default_op, query ] if query
+  end
+  private_class_method :accession_clause
 
   def self.edismax(field_config, text, **extra)
     return if text.blank?

@@ -97,6 +97,9 @@ module NexusCcs
       line_fields.map(&:last)
     end
 
+    # At the bottom of the card, under the lines and why it matched (CCS-561 AC#4): the number staff and researchers quote
+    def accession_number = Array(document["accession_number_ssim"]).first.presence
+
     # A line as it is drawn: the creator's has the searched words marked when that is where they matched (CCS-39)
     def line_html(field, value)
       field && match&.matched_in?(field) ? match.mark(value) : value

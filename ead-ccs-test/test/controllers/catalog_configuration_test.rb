@@ -23,8 +23,9 @@ class CatalogConfigurationTest < ActiveSupport::TestCase
     assert_equal "title_si desc", config.sort_fields["title-desc"].sort
   end
 
-  test "search fields: all, title, creator, subject, description, the CJK one and Full text (the last two shown only when the core has them)" do
-    assert_equal %w[all_fields cjk creator description full_text subject title], config.search_fields.keys.sort
+  test "search fields: all, title, creator, subject, description, accession number, the CJK one and Full text (the last two shown only when the core has them)" do
+    assert_equal %w[accession all_fields cjk creator description full_text subject title], config.search_fields.keys.sort
+    assert_equal "Accession number", config.search_fields["accession"].label
   end
 
   test "advanced search is on and carries the facets" do

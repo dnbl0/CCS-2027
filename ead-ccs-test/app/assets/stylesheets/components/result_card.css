@@ -116,6 +116,21 @@
   overflow-wrap: anywhere;
 }
 
+/* The accession number (CCS-561), at the bottom of the card's text: small and secondary, like the "Matched in" line above it */
+.result-card__content > .result-card__accession {
+  margin: 0;
+  padding-top: var(--ccs-space-3);
+  font-size: var(--ccs-font-size-sm);
+  line-height: var(--ccs-line-height-normal);
+  color: var(--ccs-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.result-card__accession-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--ccs-text-primary);
+}
+
 /* Mosaic: the same cards, laid out by the masonry polyfill; the image keeps its own proportions */
 .documents-masonry .result-card {
   width: 100%;

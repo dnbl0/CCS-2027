@@ -1,0 +1,22 @@
+<%# What the request is about (CCS-501): one required choice, as radio buttons in a fieldset whose legend is the question.
+    The hint and any error are read with the legend (aria-describedby on the fieldset). The first radio carries the id the
+    error summary links to. locals: form %>
+<% error = form.object.errors.messages_for(:request_type).first %>
+<% key = "nexus_ccs.access_requests.request_types" %>
+<% id = "access_request_request_type" %>
+<fieldset class="access-form__field access-form__choices<%= " access-form__field--error" if error %>" aria-describedby="<%= ["#{id}-hint", (error ? "#{id}-error" : nil)].compact.join(" ") %>">
+  <legend class="access-form__label"><%= t("#{key}.legend") %> <span aria-hidden="true">*</span></legend>
+  <p id="<%= id %>-hint" class="access-form__hint"><%= t("#{key}.hint") %></p>
+  <% if error %>
+    <p id="<%= id %>-error" class="access-form__error"><%= image_tag "site/icon-error.svg", alt: "", class: "access-form__error-icon" %><span class="visually-hidden">Error: </span><%= error %></p>
+  <% end %>
+  <% AccessRequest::OFFERED_TYPES.each_with_index do |type, index| %>
+    <% radio_id = index.zero? ? id : "#{id}_#{type}" %>
+    <div class="form-check access-form__choice">
+      <%= form.radio_button :request_type, type, id: radio_id, class: "form-check-input", required: true,
+                            "aria-describedby": "#{radio_id}-hint" %>
+      <label class="form-check-label" for="<%= radio_id %>"><%= t("#{key}.#{type}.label") %></label>
+      <p id="<%= radio_id %>-hint" class="access-form__choice-hint"><%= t("#{key}.#{type}.hint") %></p>
+    </div>
+  <% end %>
+</fieldset>

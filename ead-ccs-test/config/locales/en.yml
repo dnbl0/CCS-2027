@@ -67,8 +67,10 @@ en:
             organisation:
               too_long: "Your organisation must be %{count} characters or fewer"
             purpose:
-              blank: "Enter how you plan to use the record"
-              too_long: "How you plan to use the record must be %{count} characters or fewer"
+              blank: "Enter your request"
+              too_long: "Your request must be %{count} characters or fewer"
+            request_type:
+              inclusion: "Choose what your request is about"
         list:
           attributes:
             base:
@@ -100,16 +102,41 @@ en:
         anchor: "contact-us"
         text: "Contact the team to ask a question, suggest a correction or arrange to see the object. Say which record you mean by quoting its ID or accession number; the email we start for you already does."
     access_requests:
-      title: "Request access"
-      # Placeholder wording throughout this block: the University must approve the privacy, retention and next-steps text.
-      description_view: "This record is not available to view online. You can ask for access, and the collection's staff will decide."
-      description_download: "This record can be viewed online but not downloaded. You can ask for a copy, and the collection's staff will decide."
+      # The Contact us form (CCS-501). Placeholder wording throughout this block: the University must approve the request types,
+      # privacy, retention and next-steps text.
+      title: "Contact us"
+      description: "Ask the collection team about this record. Staff read every request and reply by email."
       record_label: "Record"
       # Placeholder wording: the University must approve what it calls the identifier staff and reusers quote.
       identifier_label: "Collection and ID"
-      type_label: "What you are asking for"
-      type_view: "Permission to view this record"
-      type_download: "A copy of this record to download"
+      type_view: "View digital assets"
+      type_use: "Use of digital assets"
+      type_more_information: "More information"
+      type_digitisation: "Digitisation"
+      type_physical_access: "Physical access"
+      type_contribute: "Contribute information"
+      type_download: "A copy of this record to download" # asked before CCS-501; still shown for those requests
+      request_types:
+        legend: "What is your request about?"
+        hint: "Choose one. You can say more in your request below."
+        use:
+          label: "Use of digital assets"
+          hint: "Permission to use an image or file, for example in a publication, exhibition or teaching."
+        view:
+          label: "View digital assets"
+          hint: "See images or files of this record that are not shown on this site."
+        more_information:
+          label: "More information"
+          hint: "Ask a question about this record or the object."
+        digitisation:
+          label: "Digitisation"
+          hint: "Ask for the object to be photographed or scanned."
+        physical_access:
+          label: "Physical access"
+          hint: "Arrange to see the object in person."
+        contribute:
+          label: "Contribute information"
+          hint: "Tell the team something you know about this record, or suggest a correction."
       back_to_record: "Back to the record"
       required_note: "Fields marked * are required."
       too_many: "Too many requests were sent from your connection. Wait an hour, then try again."
@@ -123,8 +150,8 @@ en:
         email_hint: "The staff reply here. For example, name@example.com."
         organisation: "Organisation (optional)"
         organisation_hint: "For example, your university, museum or community group."
-        purpose: "How you plan to use this record"
-        purpose_hint: "Tell the staff what the record is for, such as research, teaching, an exhibition or a publication."
+        purpose: "Your request"
+        purpose_hint: "Tell the staff what you need. If you want to use or view the record, say what for, such as research, teaching, an exhibition or a publication."
         honeypot: "Website"
       privacy_title: "How we use your details"
       privacy_link: "What this site stores about you, and your choices"
@@ -139,7 +166,7 @@ en:
         name: "Name"
         email: "Email address"
         organisation: "Organisation"
-        purpose: "How you plan to use it"
+        purpose: "Your request"
         next_title: "What happens next"
         # Placeholder wording: the University must approve the next steps and any time frame.
         next: "Staff who manage this collection will read your request and reply to the email address above. You do not need to send it again. [Placeholder wording: the University must confirm the process and how long it takes.]"
@@ -345,6 +372,9 @@ en:
       read_html: "Read <a href=\"%{help}\">Indigenous cultural data and access</a>, or <a href=\"%{contact}\">contact the collection team</a> before you use this record."
 
     # Placeholder wording (CCS-167): the University must approve it, and set the limits (BulkDownload::MAX_*).
+    # The result card's accession number line (CCS-561 AC#4, NexusCcs::ResultCardComponent)
+    result_card:
+      accession_number: "Accession number:"
     # Why a result matched (CCS-39, NexusCcs::MatchRationaleComponent). Placeholder wording for the collections team to approve.
     rationale:
       matched_in: "Matched in: %{fields}"

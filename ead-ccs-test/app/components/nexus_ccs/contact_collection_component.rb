@@ -5,8 +5,8 @@ module NexusCcs
   # an email address get a mailto link that starts a message with the record's ID as the subject and its title, link and
   # accession number in the body, so the team knows which record it is about (the Jira story: the team must know where a
   # request came from). Museums & Collections' collections get the Smartsheet form, which opens in a new tab. A collection
-  # not in CollectionContact points to the Help page. Contact us is for questions; "Request access" (AccessPolicy,
-  # AccessRequestsController) is for viewing or downloading a record's digital assets, so it is offered only when they are gated.
+  # not in CollectionContact points to the Help page. Above them, "Contact us" (CCS-501) opens the site's own request form
+  # (AccessRequestsController), which asks what the request is about; "Request access" opens the same form for a gated record.
   class ContactCollectionComponent < ViewComponent::Base
     def initialize(document:, url:)
       @document = document
@@ -27,5 +27,8 @@ module NexusCcs
 
     def request_access? = AccessPolicy.tier(document) != :open || AccessPolicy.withheld_assets(document).positive?
     def request_access_path = AccessPolicy.request_path(document)
+
+    # The Contact us form for this record (CCS-501). A gated record's form starts on the request its tier calls for.
+    def contact_path = AccessPolicy.request_path(document)
   end
 end
