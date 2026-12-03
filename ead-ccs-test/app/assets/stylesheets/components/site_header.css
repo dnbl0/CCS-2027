@@ -51,7 +51,10 @@ a.site-header__title:hover { color: var(--ccs-cyan-400); text-decoration: underl
 .site-version ul { display: flex; margin: 0; padding: 0; list-style: none; border: 2px solid var(--ccs-cyan-400); }
 .site-version__link { display: flex; align-items: center; min-height: 28px; padding: 0 var(--ccs-space-4); font-size: var(--ccs-font-size-lg); font-weight: var(--ccs-font-weight-semibold); line-height: 24px; color: var(--ccs-white); text-decoration: none; white-space: nowrap; }
 .site-version__link[aria-current="true"] { background: var(--ccs-cyan-400); color: var(--ccs-navy-1100); }
-.site-version__link:hover { text-decoration: underline; }
+/* The hover keeps each button's own text colour (white on navy, navy on cyan): page rules such as static_shared.css's
+   ":where(body.page-help, ...) a:hover" (0,1,1) would otherwise turn the inactive one's text navy, invisible on navy */
+.site-version__link:hover { color: var(--ccs-white); text-decoration: underline; }
+.site-version__link[aria-current="true"]:hover { color: var(--ccs-navy-1100); }
 .site-header .site-version__link:focus-visible { outline: 2px solid var(--ccs-white); outline-offset: 2px; }
 /* Below 360px the 142px group would run under the Menu button (about 129px between it and the logo at 320px): narrower buttons */
 @media (max-width: 359px) { .site-version__link { padding: 0 var(--ccs-space-2); } }
@@ -115,6 +118,11 @@ a.site-header__title:hover { color: var(--ccs-cyan-400); text-decoration: underl
   .site-header__bar:has(.site-version) { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
   .site-header__bar:has(.site-header__section:not([hidden])) .site-version { display: none; }
   .site-version { margin-right: 0; }
+  /* Stacked, the title and the switch are held to the bar's width (in a column they would take their own): the title ends in "…" as
+     it did beside the logo, and with large text the two buttons wrap under each other, so nothing scrolls sideways at 320px with
+     text at 200% (WCAG 1.4.10; responsive_test.rb) */
+  .site-header__bar:has(.site-version) > * { max-width: 100%; }
+  .site-version ul { flex-wrap: wrap; }
 
   /* Menu button: 32px icon over a 14px label, like the UniMelb mobile header */
   .site-header__menu { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--ccs-space-1); width: 74px; height: 96px; padding: 0; border: 0; background: none; color: var(--ccs-white); font: inherit; font-size: var(--ccs-font-size-sm); line-height: 14px; cursor: pointer; }

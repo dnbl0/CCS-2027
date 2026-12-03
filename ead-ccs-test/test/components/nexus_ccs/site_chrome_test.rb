@@ -31,10 +31,16 @@ class SiteChromeTest < ActiveSupport::TestCase
     ActionController::Base.relative_url_root = before
   end
 
-  test "at the root of its own host (no 2026 site beside it) there is no switch" do
+  test "at the root of its own host (a local preview, CI) the switch is there too, its 2026 link from CCS_2026_URL (Dean, 4 Dec 2026)" do
     render_header
+    assert_selector ".site-version a[href='/'][aria-current='true']", text: "2027"
+    assert_selector ".site-version a[href='http://localhost:3004/']:not([aria-current])", text: "2026" # the 2026 app's local port
 
-    assert_no_selector ".site-version"
+    ENV["CCS_2026_URL"] = "https://example.test/"
+    render_header
+    assert_selector ".site-version a[href='https://example.test/']", text: "2026"
+  ensure
+    ENV.delete("CCS_2026_URL")
   end
 
   test "header has the audience links, search toggle and a Search collections menu that lists the home page's collections" do

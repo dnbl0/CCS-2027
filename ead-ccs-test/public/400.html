@@ -113,11 +113,29 @@
         }
       }
 
+      /* the "2026 | 2027" bar (every page has it; same look as the header's switch, components/site_header.css) */
+      body{padding-top:48px}
+      .version-bar{position:absolute;inset:0 0 auto 0;height:48px;display:flex;align-items:center;padding:0 1rem;background:#000f46;font-size:16px;letter-spacing:normal;line-height:1.5}
+      .site-version ul{display:flex;margin:0;padding:0;list-style:none;border:2px solid #47c8f0}
+      .site-version__link{display:flex;align-items:center;min-height:28px;padding:0 1rem;font-size:1.125rem;font-weight:600;line-height:24px;color:#fff;text-decoration:none;white-space:nowrap}
+      .site-version__link[aria-current="true"]{background:#47c8f0;color:#000f46}
+      .site-version__link:hover{text-decoration:underline}
+      .site-version__link:focus-visible{outline:2px solid #fff;outline-offset:2px}
+      .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
     </style>
 
   </head>
 
   <body>
+    <!-- The "2026 | 2027" switch, as the /2027 sub site's (every page has it; StaticPagesVersionSwitchTest) -->
+    <div class="version-bar">
+      <nav class="site-version" aria-label="Site version">
+        <ul>
+          <li><a href="/" class="site-version__link">2026<span class="visually-hidden"> site</span></a></li>
+          <li><a href="/2027/" class="site-version__link" aria-current="true">2027<span class="visually-hidden"> prototype</span></a></li>
+        </ul>
+      </nav>
+    </div>
 
     <!-- This file lives in public/400.html -->
 

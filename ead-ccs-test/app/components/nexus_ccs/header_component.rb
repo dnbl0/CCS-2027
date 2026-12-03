@@ -47,10 +47,12 @@ module NexusCcs
 
     def audience_links = SiteNavigation::AUDIENCE
 
-    # "2026 | 2027" by the title, only as the /2027 sub site of the 2026 site (SitePrefix): its 2026 link goes to the host's root,
-    # outside this app on purpose. At the root of its own host there is no 2026 site beside it, so no switch.
+    # "2026 | 2027" by the title, on every page (Dean, 4 Dec 2026). As the /2027 sub site of the 2026 site (SitePrefix) its 2026 link
+    # goes to the host's root, outside this app on purpose. At the root of its own host (a local preview, CI) the 2026 site is
+    # elsewhere: CCS_2026_URL, by default the 2026 app's local port.
     def site_version_switch
-      SiteVersionSwitchComponent.new(current: "2027", url_2026: SitePrefix.root.present? ? "/" : nil, url_2027: SitePrefix.path("/"))
+      url_2026 = SitePrefix.root.present? ? "/" : ENV.fetch("CCS_2026_URL", "http://localhost:3004/")
+      SiteVersionSwitchComponent.new(current: "2027", url_2026: url_2026, url_2027: SitePrefix.path("/"))
     end
 
     # The Search collections menu's links: the home page's collections (HomeCollections, the University's listing), in its order, each to
