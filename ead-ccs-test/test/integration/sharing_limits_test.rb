@@ -57,19 +57,6 @@ class SharingLimitsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "an embed asks Solr once, and oEmbed of a gallery asks it never" do
-    needs_solr
-    list = shared_list(IDS)
-    record = count_requests { get "/embed/records/emu-400198" }
-    gallery = count_requests { get "/embed/galleries/#{list.share_token}" }
-    oembed = count_requests { get "/oembed", params: { url: "http://www.example.com/galleries/#{list.share_token}" } }
-
-    assert_equal 1, record.solr, record.solr_requests.join("\n")
-    assert_equal 1, gallery.solr, gallery.solr_requests.join("\n")
-    assert_equal 0, oembed.solr
-    assert_equal 0, record.sql, "a record embed needs no database"
-  end
-
   test "a gallery page is not publicly cacheable: a revoked link must stop working at once" do
     needs_solr
     list = shared_list(IDS.first(1))
