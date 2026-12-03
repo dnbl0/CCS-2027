@@ -139,12 +139,19 @@ class RecordPageLayoutSystemTest < ApplicationSystemTestCase
       open_record(VARIANTS.fetch("per-asset licences, one shown and one withheld"), width)
 
       assert_selector ".digital-assets__main img[src^='#{LARGE.first}']"
+      # a tooltip: closed, only its button shows; opened, its popover holds the notice and the request link; Escape closes it
+      assert_no_selector ".access-notice--partly-withheld"
+      find(".digital-assets .access-tip__button", text: "1 more digital asset is not shown").click
+      assert_selector ".access-tip__button[aria-expanded=true]"
       assert_selector ".digital-assets .access-notice--partly-withheld", text: "1 other digital asset of this record is not shown here"
       assert_selector ".access-notice--partly-withheld a[href='/access-requests/new?document_id=emu-9044']", text: "Request access to it"
+      notice = page.evaluate_script("(() => { const r = document.querySelector('.access-notice--partly-withheld').getBoundingClientRect(); return [r.left >= 0, r.right <= window.innerWidth] })()")
+      assert_equal [ true, true ], notice, "the tooltip fits the width"
+      assert_accessible(tags: AXE_TAGS + WCAG22_TAGS, within: ".access-tip")
+      find(".access-tip__button").send_keys(:escape)
+      assert_no_selector ".access-notice--partly-withheld"
       assert_no_selector "a[download]"
       assert_selector ".digital-assets__licence", text: "CC BY"
-      notice = page.evaluate_script("(() => { const r = document.querySelector('.access-notice--partly-withheld').getBoundingClientRect(); return [r.left >= 0, r.right <= window.innerWidth] })()")
-      assert_equal [ true, true ], notice, "the notice fits the width"
     end
   end
 

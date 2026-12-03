@@ -204,13 +204,16 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "/browse/categories"
   end
 
-  test "the header's Browse menu opens the browse page and every way in, in the Browse page's order; Saved explains saving and compares" do
+  test "the header's Browse menu opens the browse page and lists every collection, alphabetically, each opening its search; Saved explains saving and compares" do
+    seed("collections", [ { "value" => "Medical History Museum", "count" => 9, "image" => nil }, { "value" => "Grainger Museum Collection", "count" => 12, "image" => nil },
+                          { "value" => "Ánother Collection", "count" => 2, "image" => nil } ])
     get "/browse/stories"
 
-    assert_select "#site-nav-browse a[href='/browse']"
-    # every Browse page from the one list, in the Browse page's order, then Stories (with the themes) and Discover
-    expected = %w[/browse/collections /browse/named-collections /browse/stories /browse/discover]
-    assert_equal expected, css_select("#site-nav-browse li a").map { |link| link["href"] }
+    assert_select "#site-nav-browse a.site-nav__panel-title[href='/browse']"
+    links = css_select("#site-nav-browse ul.site-nav__panel-list--columns li a")
+    assert_equal [ "Ánother Collection", "Grainger Museum Collection", "Medical History Museum" ], links.map { |a| a.text.squish }
+    assert_equal "/catalog?any_assets=1&f%5Bcollection_ssim%5D%5B%5D=Grainger+Museum+Collection&search_field=all_fields", links[1]["href"]
+    assert_select "#site-nav-browse a[href='/browse/stories'], #site-nav-browse a[href='/browse/discover']", count: 0
     assert_select "#site-nav-saved a[href='/compare']", text: "Compare images"
     assert_select "#site-nav-saved a[href='/search-history']"
     assert_select "#site-nav-saved a[href='/lists#how-saving-works']", text: "How saving and sharing work"

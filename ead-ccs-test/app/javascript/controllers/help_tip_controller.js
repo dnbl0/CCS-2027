@@ -30,4 +30,9 @@ export default class extends Controller {
   focusout(event) {
     if (!this.element.contains(event.relatedTarget)) this.close()
   }
+
+  // A click anywhere outside the tip closes it, as the University's popovers do (its header's login menu)
+  clickAway(event) {
+    if (!this.panelTarget.hidden && !this.element.contains(event.target)) this.close()
+  }
 }

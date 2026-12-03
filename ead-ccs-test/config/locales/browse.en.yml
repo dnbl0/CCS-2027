@@ -37,6 +37,8 @@ en:
       most: "Most records"
     title: "Browse"
     footer_link: "Browse the collections"
+    # the header's Browse menu: the list of every collection (HeaderComponent#browse_collection_links)
+    collections_label: "Every collection in Collections Navigator"
     index_intro: "No search term needed. Start from a collection or a named collection, or from a story."
     more:
       heading: "More ways in"

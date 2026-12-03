@@ -62,7 +62,62 @@
   outline-offset: 2px;
 }
 
-/* Under the shown media of a record whose other assets are withheld (DigitalAssetsComponent): the same card, a step below */
-.digital-assets .access-notice--partly-withheld {
-  margin-top: var(--ccs-space-3);
+/* Under the shown media of a record whose other assets are withheld (DigitalAssetsComponent): a short line that opens a tooltip in the
+   University's popover style (unimelb.edu.au's header login menu, uom-web-components .uom-login-menu__popover): the navy popover
+   panel with its top rule and the design system's popover shadow (0 4px 48px 4px rgb(0 0 0 / 12%)), 18rem wide, fading in over
+   150ms. The button is 24px high at least (WCAG 2.5.8) and its focus ring is the site's. */
+.access-tip {
+  position: relative;
+  display: inline-block;
+  margin-top: var(--ccs-space-2);
+}
+
+.access-tip__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ccs-space-1);
+  min-height: 1.5rem;
+  padding: var(--ccs-space-1) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--ccs-font-size-sm);
+  font-weight: var(--ccs-font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.access-tip__button svg { flex: none; }
+.access-tip__button:hover { text-decoration-thickness: 2px; }
+.access-tip__button:focus-visible { outline: 3px solid var(--ccs-focus-ring); outline-offset: 2px; }
+
+.access-tip__popover {
+  position: absolute;
+  top: calc(100% + var(--ccs-space-2));
+  left: 0;
+  z-index: calc(var(--ccs-z-raised) + 10); /* over the media toolbar under it, under the header */
+  width: min(18rem, calc(100vw - 2rem));
+  padding: var(--ccs-space-4);
+  border-top: 2px solid var(--ccs-cyan-400);
+  background: var(--ccs-navy-1200);
+  box-shadow: 0 4px 48px 4px rgb(0 0 0 / 12%);
+  color: var(--ccs-white);
+  font-size: var(--ccs-font-size-sm);
+  line-height: 1.5;
+  text-align: left;
+  animation: access-tip-in 150ms ease-in-out;
+}
+
+.access-tip__popover[hidden] { display: none; }
+.access-tip__popover .access-notice__body { margin: 0 0 var(--ccs-space-2); }
+.access-tip__popover .access-notice__action a { color: var(--ccs-white); }
+.access-tip__popover .access-notice__action a:hover { color: var(--ccs-cyan-400); }
+.access-tip__popover .access-notice__action a:focus-visible { outline: 3px solid var(--ccs-cyan-400); outline-offset: 2px; }
+
+@keyframes access-tip-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .access-tip__popover { animation: none; }
 }

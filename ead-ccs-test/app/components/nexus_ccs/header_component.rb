@@ -92,13 +92,13 @@ module NexusCcs
       links
     end
 
-    # The Browse menu: every way in, in the order of the Browse page's sections (docs/ia-audit-handover.md), then themes and stories
-    def browse_more_links
-      # every Browse page from the one list (BrowseHubs), in the Browse page's order and by its own title, then Stories (which holds the
-      # themes) and Discover: the menu cannot drift from the pages
-      links = BrowseHubs.in_menu_order.map { |hub| [ hub.title, hub.path ] } +
-              [ [ I18n.t("nexus_ccs.stories.title"), helpers.stories_path ], [ I18n.t("nexus_ccs.discover.title"), helpers.discover_path ] ]
-      links.map { |label, href| SiteNavigation::Link.new(label, href) }
+    # The Browse menu: every collection in Collections Navigator (Dean, 3 Dec 2026), alphabetically (docs/conventions.md), each opening its
+    # records in the search (BrowseHubs.query), as the home page's tiles do. The list is the kept category list (Categories.kept_values),
+    # so the header still asks Solr nothing; before anything is kept (a cold start) the menu has its title link only.
+    def browse_collection_links
+      @browse_collection_links ||= Categories.kept_values(Categories.find("collections")).to_a.map { |row| row["value"].to_s }
+                                             .sort_by { |name| I18n.transliterate(name).downcase }
+                                             .map { |name| SiteNavigation::Link.new(name, helpers.search_action_path(BrowseHubs.query(BrowseMenu::COLLECTION_FIELD, name))) }
     end
 
     def about = SiteNavigation::Link.new(SiteNavigation::ABOUT_LABEL, helpers.about_path)
