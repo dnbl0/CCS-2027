@@ -115,6 +115,11 @@ a.site-header__title:hover { color: var(--ccs-cyan-400); text-decoration: underl
   .site-header__bar:has(.site-version) { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
   .site-header__bar:has(.site-header__section:not([hidden])) .site-version { display: none; }
   .site-version { margin-right: 0; }
+  /* Stacked, the title and the switch are held to the bar's width (in a column they would take their own): the title ends in "…" as
+     it did beside the logo, and with large text the two buttons wrap under each other, so nothing scrolls sideways at 320px with
+     text at 200% (WCAG 1.4.10; responsive_test.rb) */
+  .site-header__bar:has(.site-version) > * { max-width: 100%; }
+  .site-version ul { flex-wrap: wrap; }
 
   /* Menu button: 32px icon over a 14px label, like the UniMelb mobile header */
   .site-header__menu { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--ccs-space-1); width: 74px; height: 96px; padding: 0; border: 0; background: none; color: var(--ccs-white); font: inherit; font-size: var(--ccs-font-size-sm); line-height: 14px; cursor: pointer; }
