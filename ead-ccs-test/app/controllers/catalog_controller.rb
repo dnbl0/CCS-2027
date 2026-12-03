@@ -27,7 +27,7 @@ class CatalogController < ApplicationController
   # Retries a zero-result search using Solr's spelling collation
   self.search_service_class = ::SearchService
 
-  # A record taken out of the site (CCS-112) is a 410 Gone page, before anything else is asked of Solr (SimilarController inherits this)
+  # A record taken out of the site (CCS-112) is a 410 Gone page, before anything else is asked of Solr
   before_action :refuse_removed_record, only: %i[show citation track]
 
   configure_blacklight do |config|
@@ -40,6 +40,21 @@ class CatalogController < ApplicationController
 
     # Blacklight's default is 'select', which solrconfig.xml now declares.
     # config.solr_path = 'select'
+
+    # The record page's request: the record by its id, with Solr's More Like This for the Related records (Blacklight's
+    # MoreLikeThisComponent, NexusCcs::RelatedRecordsComponent). Blacklight's default, the real-time get handler, has no More Like
+    # This, so the request goes to the search handler. defType lucene: edismax (the handler's default) ignores the term query.
+    # Records sharing the object type, maker, subject or place are related; Solr weighs each shared value by how rare it is, so
+    # "Unknown" or a common type counts for little. mlt.count asks for more than the four shown: a removed record (CCS-112) is left
+    # out afterwards (SolrDocument#more_like_this), as Solr does not apply filter queries to its matches.
+    config.document_solr_path = "select"
+    config.document_unique_id_param = :id
+    config.default_document_solr_params = {
+      q: "{!term f=id v=$id}", defType: "lucene", rows: 1, facet: false, spellcheck: false,
+      mlt: true, "mlt.fl": "object_type_ssim,creator_ssim,subject_ssim,production_place_ssim",
+      "mlt.qf": "object_type_ssim^4 creator_ssim^3 subject_ssim^2 production_place_ssim^2", "mlt.boost": true,
+      "mlt.mintf": 1, "mlt.mindf": 2, "mlt.count": SolrDocument::RELATED_LIMIT * 2
+    }
 
     # solr field configuration for search results/index views
     config.header_component = NexusCcs::HeaderComponent

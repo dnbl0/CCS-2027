@@ -2,8 +2,9 @@
 
 require "test_helper"
 
-# The record page has no "Related objects", "Recently viewed" or "Similar objects" sections (Similar objects and the recently viewed list
-# were removed on 3 Dec 2026: no approved Jira ticket). These need the Solr core, so they skip where there is none (the "rails" CI job).
+# The record page lists up to four Related records: Blacklight's More Like This, from Solr (Dean, 4 Dec 2026). It has no "Recently
+# viewed" or "Similar objects" sections (removed on 3 Dec 2026: no approved Jira ticket). These need the Solr core, so they skip where
+# there is none (the "rails" CI job).
 class RecordRelatedTest < ActionDispatch::IntegrationTest
   setup do
     @cache = Rails.cache
@@ -20,7 +21,19 @@ class RecordRelatedTest < ActionDispatch::IntegrationTest
 
   def path_for(doc) = "/catalog/#{ERB::Util.url_encode(doc['id'])}"
 
-  test "a record page has no Similar objects frame, and no Related objects or Recently viewed sections" do
+  test "a record page lists up to four related records, never the record itself" do
+    first, = records_of_one_type
+
+    get path_for(first)
+
+    assert_response :success
+    assert_select "#related-records-heading", text: "Related records"
+    links = css_select("li.more_like_this_document a")
+    assert_includes 1..4, links.size
+    assert(links.none? { |link| link["href"].end_with?(path_for(first)) }, "the record is not related to itself")
+  end
+
+  test "a record page has no Similar objects frame, and no Recently viewed section" do
     first, second = records_of_one_type
 
     get path_for(first)
@@ -28,7 +41,6 @@ class RecordRelatedTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#similar-records", count: 0
-    assert_select "section#related-objects", count: 0
     assert_select "section#recently-viewed", count: 0
   end
 

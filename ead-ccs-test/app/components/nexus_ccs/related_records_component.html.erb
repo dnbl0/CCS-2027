@@ -1,0 +1,12 @@
+<section class="card related-records" aria-labelledby="related-records-heading">
+  <h2 class="card-header related-records__title" id="related-records-heading"><%= t("nexus_ccs.record_page.sections.related_records") %></h2>
+  <div class="card-body">
+    <ul>
+      <% @document.more_like_this.each do |document| %>
+        <li class="more_like_this_document">
+          <span class="mlt_title"><%= link_to_document document %></span>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</section>

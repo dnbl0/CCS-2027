@@ -23,6 +23,7 @@ en:
         copyright: "Copyright and use"
         about: "About this record"
         actions: "Use this record"
+        related_records: "Related records"
       key_facts:
         date: "Date"
         materials: "Materials"

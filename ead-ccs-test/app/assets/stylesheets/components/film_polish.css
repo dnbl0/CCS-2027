@@ -22,6 +22,7 @@ form.advanced .advanced-facet-limits .facet-label-and-count label { align-items:
 .record--classic .record-summary__actions { order: 2; max-width: none; justify-self: stretch; }
 .record--classic .record-main__details { order: 3; }
 .record--classic .record-copyright { order: 4; }
+.record--classic .related-records { order: 5; } /* Blacklight's More Like This card (RelatedRecordsComponent), last, as in Blacklight's show sidebar */
 @media (min-width: 1024px) {
   .record--classic .record-main__inner { grid-template-columns: minmax(0, 1fr) 25.625rem; grid-template-rows: auto 1fr; }
   .record--classic .record-summary { grid-column: 1; grid-row: 1; }
