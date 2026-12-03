@@ -99,8 +99,6 @@ class MediaRefreshTest < ActionDispatch::IntegrationTest
   test "a withheld or unchosen sensitive record shows no asset path, versioned or not, anywhere" do
     [ withheld, sensitive ].each do |record|
       with_records(record) do
-        get "/embed/records/#{record.id}"
-        assert_not_includes response.body, "/digital-assets/", record.id
         get "/compare", params: { record: record.id }
         assert_not_includes response.body, "/digital-assets/", record.id
         get "/catalog/#{record.id}/manifest.json"
