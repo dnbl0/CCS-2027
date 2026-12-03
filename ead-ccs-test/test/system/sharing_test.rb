@@ -43,7 +43,7 @@ class SharingSystemTest < ApplicationSystemTestCase
     page.driver.browser.keyboard.type(:Enter)
 
     assert_selector "dialog.share__dialog[open]"
-    assert_selector "textarea.share__code", count: 2
+    assert_no_selector "textarea" # no embed code since 3 Dec 2026
     at_sizes { assert_accessible tags: AXE_TAGS + WCAG22_TAGS }
 
     within("dialog.share__dialog") do

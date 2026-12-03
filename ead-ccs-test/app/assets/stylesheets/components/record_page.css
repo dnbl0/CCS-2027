@@ -618,3 +618,16 @@ body.blacklight-catalog-show #main-container .page-sidebar {
     gap: var(--ccs-space-5);
   }
 }
+
+/* A record's place, subject and maker values link to their filtered search. Several links in one row were inline and close together,
+   which fails the 24px target size rule (WCAG 2.5.8): each linked value sits on its own line, and the link has a 24px box. (Moved here
+   from browse_entities.css when the entity pages were removed, 3 Dec 2026.) */
+.record-details__row dd .record-details__value:has(> a) {
+  display: block;
+}
+
+.record-details__row dd .record-details__value > a {
+  display: inline-block;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+}
