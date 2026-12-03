@@ -13,7 +13,7 @@
 }
 
 .search-banner__inner {
-  max-width: var(--layout-container); /* the one page container: content lines up with the footer and the results */
+  max-width: 1240px; /* Dean, 3 Dec 2026 */
   margin-inline: auto;
   padding: 3.5rem var(--space-32) var(--ccs-space-8);
 }
@@ -293,9 +293,9 @@
   color: var(--ccs-text-primary);
 }
 
-/* (results_layout.css lets the results page's band run full width; this one keeps the page container, as the message below does) */
+/* (every banner's content is the 1240px column, Dean 3 Dec 2026) */
 body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
-  max-width: var(--layout-container);
+  max-width: 1240px;
   padding-block: var(--ccs-space-5);
 }
 .search-banner--no-results .search-banner__search { margin-top: 0; }
@@ -312,9 +312,9 @@ body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
 .search-banner--no-results .advanced_search:focus-visible { outline-color: var(--ccs-focus-ring); }
 
 @media (max-width: 767px) {
-  /* (results_layout.css lets the results page's band run full width; this one keeps the page container, as the message below does) */
+  /* (every banner's content is the 1240px column, Dean 3 Dec 2026) */
 body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
-  max-width: var(--layout-container);
+  max-width: 1240px;
   padding-block: var(--ccs-space-5);
 }
 }
@@ -489,5 +489,22 @@ body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
   min-width: 0;
   max-width: 50%;
   overflow-x: auto;
+}
+
+/* The results' count and filters (#appliedParams) in a full-width band between the search banner and the results, in the banner's
+   1240px column (Dean, 3 Dec 2026): white, ruled off from the results below */
+.applied-params-band {
+  border-bottom: 1px solid var(--ccs-border-default);
+  background: var(--ccs-white);
+}
+
+.applied-params-band__inner {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: var(--ccs-space-4) var(--space-32);
+}
+
+@media (max-width: 768px) {
+  .applied-params-band__inner { padding-inline: var(--space-16); }
 }
 

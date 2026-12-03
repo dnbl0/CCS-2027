@@ -27,11 +27,11 @@ class ResultsLayoutTest < ActiveSupport::TestCase
     assert_match(/body\.blacklight-catalog-index #main-container \{\s+padding-inline: 0;/, css)
   end
 
-  test "the results page has no maximum width, on the main container or the search banner; 16px gutters on a phone" do
+  test "the results page has no maximum width on the main container; the search banner keeps its 1240px column; 16px gutters on a phone" do
     css = STYLES.join("results_layout.css").read
 
     assert_match(/body\.blacklight-catalog-index #main-container \{\s+width: 100%;\s+max-width: none;\s+margin-inline: 0;\s+padding-inline: 0;/, css)
-    assert_match(/body\.blacklight-catalog-index \.search-banner__inner \{\s+max-width: none;/, css)
+    assert_match(/body\.blacklight-catalog-index \.search-banner__inner \{\s+max-width: 1240px;/, css)
     assert_match(/@media \(max-width: 768px\) \{\s+body\.blacklight-catalog-index #content \{\s+padding-inline: var\(--space-16\);/, css)
   end
 

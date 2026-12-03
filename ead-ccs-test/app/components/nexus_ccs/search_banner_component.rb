@@ -32,6 +32,13 @@ module NexusCcs
       { controller: "select-dropdown", "select-dropdown-selector-value": "select.search-field" }
     end
 
+    # The results' count and filters in their own band under the banner: on a results page that found something (the empty page has its
+    # own Filters row, catalog/_zero_results)
+    def applied_params?
+      response = helpers.instance_variable_get(:@response)
+      helpers.controller_name == "catalog" && helpers.action_name == "index" && response && !response.empty? && helpers.has_search_parameters?
+    end
+
     # A search that found nothing: the band is the static site's no-results search (Figma "section/no-results"), light grey
     # with only the form; no title and no count
     def no_results?

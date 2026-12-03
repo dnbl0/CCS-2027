@@ -29,8 +29,10 @@ class DigitalAssetSwitchIntegrationTest < ActionDispatch::IntegrationTest
     assert_select "#sortAndPerPage .search-widgets > .asset-switch + .sort-dropdown"
     assert_select "button#digital-asset-switch[role=switch][aria-checked=true]", text: "With a digital asset"
     assert_select "#digital-asset-switch-hint.visually-hidden"
-    assert_select "#sortAndPerPage .filter-has_digital_asset", count: 0
-    assert_select "#sortAndPerPage .filter-collection_ssim"
+    # the filters are in their own band under the banner (#appliedParams), the switch is not one of them
+    assert_select ".applied-params-band #appliedParams .filter-has_digital_asset", count: 0
+    assert_select ".applied-params-band #appliedParams .filter-collection_ssim"
+    assert_select "#sortAndPerPage #appliedParams", count: 0
     assert_select "#facet-has_digital_asset", count: 0
     assert_select ".filter-sidebar__heading", text: "Search filters (1)"
   end

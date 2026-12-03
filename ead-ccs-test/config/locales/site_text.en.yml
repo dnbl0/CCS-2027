@@ -30,6 +30,7 @@ en:
     # The line of filters above the results (ConstraintsComponent), as Blacklight's demo has it
     constraints:
       selections: "Your selections:"
+      band_label: "Results and your selections"
       start_over: "Start over"
     # The removable tags of the terms already searched (SearchTermTagsComponent, TermsSearchBarComponent)
     search_terms:

@@ -85,4 +85,19 @@ class SearchBannerTest < ViewComponent::TestCase
     assert_equal({ "date_start_isi" => { "begin" => "1900", "end" => "1950" } }, params["range"])
     assert_equal "title", params["sort"]
   end
+
+  test "the count and filters are a full-width band under the banner on a results page, and not on one that found nothing" do
+    found = Blacklight::Solr::Response.new({ "response" => { "numFound" => 12, "start" => 0, "docs" => [ { "id" => "r1" } ] } }, {}, blacklight_config: CatalogController.blacklight_config)
+    none = Blacklight::Solr::Response.new({ "response" => { "numFound" => 0, "start" => 0, "docs" => [] } }, {}, blacklight_config: CatalogController.blacklight_config)
+    [ [ found, 1 ], [ none, 0 ] ].each do |response, count|
+      with_controller_class(CatalogController) do
+        with_request_url("/catalog?q=art&f[collection_ssim][]=Grainger+Museum+Collection") do
+          vc_test_controller.instance_variable_set(:@response, response)
+          vc_test_controller.action_name = "index" # a results page
+          render_inline(NexusCcs::SearchBannerComponent.new(blacklight_config: CatalogController.blacklight_config))
+        end
+      end
+      assert_selector "section.search-banner + section.applied-params-band #appliedParams .filter-collection_ssim", count: count
+    end
+  end
 end
