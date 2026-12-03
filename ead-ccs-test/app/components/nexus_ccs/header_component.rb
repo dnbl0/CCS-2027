@@ -94,11 +94,17 @@ module NexusCcs
 
     # The Browse menu: every collection in Collections Navigator (Dean, 3 Dec 2026), alphabetically (docs/conventions.md), each opening its
     # records in the search (BrowseHubs.query), as the home page's tiles do. The list is the kept category list (Categories.kept_values),
-    # so the header still asks Solr nothing; before anything is kept (a cold start) the menu has its title link only.
+    # so the header still asks Solr nothing; before anything is kept (a cold start) the menu has its title link only. A value that is not a
+    # collection ("[other]") is left out, as on the home page (config/explore_kinds.yml), and a collection the home page names otherwise
+    # is named as there ("University Art Collection" is the University of Melbourne Art Collection).
     def browse_collection_links
-      @browse_collection_links ||= Categories.kept_values(Categories.find("collections")).to_a.map { |row| row["value"].to_s }
-                                             .sort_by { |name| I18n.transliterate(name).downcase }
-                                             .map { |name| SiteNavigation::Link.new(name, helpers.search_action_path(BrowseHubs.query(BrowseMenu::COLLECTION_FIELD, name))) }
+      @browse_collection_links ||= begin
+        hidden = ExploreEntryPoints.config.dig("collections", "hide").to_a
+        titles = HomeCollections.museums.to_h { |item| [ item.value, item.title ] }
+        Categories.kept_values(Categories.find("collections")).to_a.map { |row| row["value"].to_s }.reject { |name| hidden.include?(name) }
+                  .map { |name| SiteNavigation::Link.new(titles.fetch(name, name), helpers.search_action_path(BrowseHubs.query(BrowseMenu::COLLECTION_FIELD, name))) }
+                  .sort_by { |link| I18n.transliterate(link.label).downcase }
+      end
     end
 
     def about = SiteNavigation::Link.new(SiteNavigation::ABOUT_LABEL, helpers.about_path)

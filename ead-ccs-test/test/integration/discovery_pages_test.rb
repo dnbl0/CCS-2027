@@ -206,12 +206,14 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
 
   test "the header's Browse menu opens the browse page and lists every collection, alphabetically, each opening its search; Saved explains saving and compares" do
     seed("collections", [ { "value" => "Medical History Museum", "count" => 9, "image" => nil }, { "value" => "Grainger Museum Collection", "count" => 12, "image" => nil },
-                          { "value" => "Ánother Collection", "count" => 2, "image" => nil } ])
+                          { "value" => "Ánother Collection", "count" => 2, "image" => nil }, { "value" => "[other]", "count" => 5, "image" => nil },
+                          { "value" => "University Art Collection", "count" => 14, "image" => nil } ])
     get "/browse/stories"
 
     assert_select "#site-nav-browse a.site-nav__panel-title[href='/browse']"
     links = css_select("#site-nav-browse ul.site-nav__panel-list--columns li a")
-    assert_equal [ "Ánother Collection", "Grainger Museum Collection", "Medical History Museum" ], links.map { |a| a.text.squish }
+    # "[other]" is not a collection; the Art Collection has the home page's name
+    assert_equal [ "Ánother Collection", "Grainger Museum Collection", "Medical History Museum", "University of Melbourne Art Collection" ], links.map { |a| a.text.squish }
     assert_equal "/catalog?any_assets=1&f%5Bcollection_ssim%5D%5B%5D=Grainger+Museum+Collection&search_field=all_fields", links[1]["href"]
     assert_select "#site-nav-browse a[href='/browse/stories'], #site-nav-browse a[href='/browse/discover']", count: 0
     assert_select "#site-nav-saved a[href='/compare']", text: "Compare images"
