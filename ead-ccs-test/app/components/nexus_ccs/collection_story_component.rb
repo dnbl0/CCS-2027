@@ -23,7 +23,7 @@ module NexusCcs
 
     def classes
       card = !feature?
-      [ ("result-card" if card), ("result-card--media" if card && picture), "collection-story", "collection-story--#{@layout}",
+      [ ("card-shell card-shell--boxed result-card" if card), ("result-card--media" if card && picture), "collection-story", "collection-story--#{@layout}",
         ("collection-story--text" unless picture) ].compact.join(" ")
     end
 

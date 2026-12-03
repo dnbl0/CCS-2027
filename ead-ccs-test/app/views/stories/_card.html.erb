@@ -4,7 +4,7 @@
     month_only (a story first published elsewhere is dated by its month), feature (false), heading (:h3) %>
 <% feature = local_assigns.fetch(:feature, false) %>
 <% heading = local_assigns.fetch(:heading, :h3) %>
-<%= tag.article class: [ "story-card", ("story-card--feature" if feature) ],
+<%= tag.article class: [ "card-shell", "card-shell--link", "story-card", ("story-card--feature" if feature) ],
                 data: ({ controller: "story-image", story_image_fallback_value: tile.fallback, story_image_text_class_value: "story-card--text" }.compact if tile.image) do %>
   <%# A story's own picture may come from a site that refuses it: story_image_controller.js then shows its record's, or no picture %>
   <%= link_to tile.path, class: "story-card__media", tabindex: -1, "aria-hidden": true, data: ({ story_image_target: "media" } if tile.image) do %>
@@ -12,7 +12,7 @@
   <% end %>
   <div class="story-card__body">
     <p class="story-card__kind"><%= kind %></p>
-    <%= content_tag heading, class: "story-card__title" do %><%= link_to tile.title, tile.path, class: "story-card__link" %><% end %>
+    <%= content_tag heading, class: "story-card__title" do %><%= link_to tile.title, tile.path, class: "card-shell__link story-card__link" %><% end %>
     <% if tile.text.present? %><p class="story-card__summary"><%= tile.text %></p><% end %>
     <% if local_assigns[:date] %><p class="story-card__date"><%= l(date, format: local_assigns[:month_only] ? "%B %Y" : "%-d %B %Y") %></p><% end %>
   </div>

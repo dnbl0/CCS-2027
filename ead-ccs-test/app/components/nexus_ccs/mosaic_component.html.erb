@@ -3,7 +3,7 @@
     <li class="mosaic-flow__item<%= " mosaic-flow__item--lead" if tile.lead %>" <%= tag.attributes(style: item_style(tile)) %>>
       <%# The site's card (result card, as ExploreCardComponent), in its tile variant: the picture whole above, the name and line below
           on white; the lead adds its call to action. The title is the link text, so the picture's own link is hidden. %>
-      <article class="result-card explore-card explore-card--tile<%= " explore-card--lead" if tile.lead %>">
+      <article class="card-shell card-shell--boxed result-card explore-card explore-card--tile<%= " explore-card--lead" if tile.lead %>">
         <% if tile.image %>
           <%= link_to tile.path, class: "result-card__media", tabindex: -1, "aria-hidden": true do %>
             <%= image_tag tile.image, alt: "", loading: "lazy", decoding: "async", width: tile.width, height: tile.height %>

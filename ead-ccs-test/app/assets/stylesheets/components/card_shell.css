@@ -1,0 +1,53 @@
+/* One card shell for the site's cards (handover T9): the search results' card (ResultCardComponent, which the Explore cards, a record's
+   story grid and the Browse mosaics reuse), the record page's card (RecordCardComponent), the Stories cards (stories/_card) and the
+   home page's stack and cluster cards (StackComponent, ClusterComponent). Each card's own file keeps only what makes it that card:
+   its picture frame, its type and its spacing.
+
+   .card-shell                a column: picture, then text
+   .card-shell--boxed         a white box with a hairline border that darkens on hover (--card-shell-border sets the border's colour)
+   .card-shell--link          the whole card is one link: the title's link (.card-shell__link) is stretched over it (above the card's
+                              own layers when --card-shell-link-layer is set), and the card draws the focus ring, --card-shell-focus-offset
+                              away (2px unless a card sets it)
+   .card-shell--ring-inside   the ring is drawn inside the card instead: for cards that overlap or touch their neighbours (the stack's
+                              fan, the cluster's tiles), whose outside ring would be hidden
+   (Not .ccs-card: that is the home page's older card, pages/static_shared.css.) */
+.card-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-shell--boxed {
+  overflow: hidden;
+  border: 1px solid var(--card-shell-border, var(--ccs-border-default));
+  background: var(--ccs-white);
+}
+
+.card-shell--boxed:hover {
+  border-color: var(--ccs-border-strong);
+}
+
+.card-shell--link {
+  position: relative;
+}
+
+.card-shell--link:not(.card-shell--ring-inside):has(.card-shell__link:focus-visible) {
+  outline: 3px solid var(--ccs-focus-ring);
+  outline-offset: var(--card-shell-focus-offset, 2px);
+}
+
+/* The title's box covers the card, so there is one target and no nested link */
+.card-shell__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--card-shell-link-layer, auto);
+}
+
+.card-shell__link:focus-visible {
+  outline: none; /* the card draws the focus ring */
+}
+
+.card-shell--ring-inside .card-shell__link:focus-visible::after {
+  outline: 3px solid var(--ccs-focus-ring);
+  outline-offset: -3px;
+}

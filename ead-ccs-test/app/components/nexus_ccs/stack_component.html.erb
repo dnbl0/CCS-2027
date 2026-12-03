@@ -5,12 +5,12 @@
     <% tiles.each_with_index do |tile, index| %>
       <li class="stack__item<%= " is-centre" if index == centre %>" style="--i: <%= index %>" data-away="<%= (index - centre).abs %>" data-side="<%= index <=> centre %>"
           data-stack-target="card" data-action="mouseenter->stack#point focusin->stack#point">
-        <article class="stack__card">
+        <article class="card-shell card-shell--link card-shell--ring-inside stack__card">
           <div class="stack__media" aria-hidden="true">
             <% if tile.image %><img src="<%= tile.image %>" alt="" loading="lazy" decoding="async"><% end %>
           </div>
           <div class="stack__body">
-            <h3 class="stack__title"><%= link_to tile.title, tile.path, class: "stack__link" %></h3>
+            <h3 class="stack__title"><%= link_to tile.title, tile.path, class: "card-shell__link stack__link" %></h3>
             <% if captions && tile.text.present? %><p class="stack__text"><%= tile.text %></p><% end %>
           </div>
           <span class="stack__shade" aria-hidden="true"></span>
