@@ -57,6 +57,14 @@ class ResponsiveTest < ApplicationSystemTestCase
     assert heights.all? { |height| height >= 44 }, "a menu link is under 44px: #{heights}"
   end
 
+  test "at 320px the site name beside the 2026 | 2027 switch is shown whole" do
+    page.current_window.resize_to(320, 844)
+    visit search_catalog_path(any_assets: "1", q: "skull", view: "list")
+    assert_selector ".site-header nav.site-version"
+    cut = page.evaluate_script("(() => { const t = document.querySelector('.site-header__title'); return t.scrollWidth - t.clientWidth })()")
+    assert_operator cut, :<=, 0, "the site name is cut short by #{cut}px"
+  end
+
   test "large text does not make a results page scroll sideways at 320px" do
     page.current_window.resize_to(320, 844)
     visit search_catalog_path(any_assets: "1", q: "skull", view: "list")
