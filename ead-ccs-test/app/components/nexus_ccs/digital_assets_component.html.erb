@@ -2,7 +2,7 @@
   <h2 id="digital-assets-heading" class="visually-hidden"><%= t("nexus_ccs.digital_assets.heading", count: count + media.size) %></h2>
 
   <%# The image sits on the page, whole, at its own shape: the width and height attributes hold its space while it loads (a flat tint,
-      never a tall dark band). Dark only in full screen and in the zoom viewer. %>
+      never a tall dark band). Dark only in full screen. No zoom viewer (Dean, 3 Dec 2026). %>
   <div class="digital-assets__stage" data-media-viewer-target="stage">
     <div class="digital-assets__media-area">
       <% if withheld? %>
@@ -16,7 +16,6 @@
         <figure class="digital-assets__main<%= ' digital-assets__main--sized' if ratio %>"<% if ratio %> style="--digital-assets-ratio: <%= ratio %>"<% end %>>
           <%= image_tag main.first, alt: alt(1), class: "digital-assets__image", data: { media_viewer_target: "image" },
                 fetchpriority: "high", decoding: "async", **image_size(main.first) %>
-          <%= render NexusCcs::DeepZoomComponent.new(sources: zoom_sources, label: alt(1)) %>
         </figure>
       <% end %>
 

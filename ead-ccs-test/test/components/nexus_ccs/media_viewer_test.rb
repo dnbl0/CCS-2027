@@ -2,8 +2,8 @@ require "test_helper"
 require "view_component/test_helpers"
 require "capybara/minitest"
 
-# CCS-57, CCS-58: the zoom viewer's and compare actions' markup on the record page, per access tier. Neither may put an image
-# address in the page for a record whose images are not being shown.
+# The record page's media markup, per access tier: no image address in the page for a record whose images are not being shown.
+# The zoom viewer (CCS-57) was removed from the record page at Dean's request on 3 Dec 2026; Compare (CCS-58) is in the actions column.
 class MediaViewerComponentTest < ActiveSupport::TestCase
   include ViewComponent::TestHelpers
   include Capybara::Minitest::Assertions
@@ -19,15 +19,13 @@ class MediaViewerComponentTest < ActiveSupport::TestCase
     render_inline(NexusCcs::DigitalAssetsComponent.new(presenter: Presenter.new(SolrDocument.new(fields))))
   end
 
-  test "an open record offers zoom and pan, with the image sources the viewer may open, and compare" do
+  test "an open record shows its image with no zoom viewer (no Zoom and pan, no IIIF viewer)" do
     render_for({ MediaTypes::IIIF_INFO_FIELD => [ "https://iiif.example.org/a/info.json", "" ] })
 
-    assert_selector "[data-controller=deep-zoom] button[aria-pressed=false][hidden]", text: "Zoom and pan", visible: :all
-    sources = JSON.parse(page.find("[data-controller=deep-zoom]", visible: :all)["data-deep-zoom-sources-value"])
-    assert_equal [ "/digital-assets/large/a.jpg", "/digital-assets/large/b.jpg" ], sources.map { |source| source["url"] }
-    assert_equal "https://iiif.example.org/a/info.json", sources.first["info"]
-    assert_equal "A portrait, image 1 of 2", sources.first["alt"]
-    %w[Zoom\ in Zoom\ out Reset\ view].each { |name| assert_selector ".deep-zoom__controls button", text: name, visible: :all }
+    assert_selector "img.digital-assets__image[src='/digital-assets/large/a.jpg']"
+    assert_no_selector ".deep-zoom, [data-controller=deep-zoom]", visible: :all
+    assert_no_text "Zoom and pan"
+    assert_not_includes rendered_content, "info.json"
     assert_no_selector ".compare-actions" # Compare is in the actions column (RecordActionsComponent)
   end
 
@@ -39,10 +37,10 @@ class MediaViewerComponentTest < ActiveSupport::TestCase
     assert_not_includes rendered_content, "/digital-assets/"
   end
 
-  test "a view-only record offers both, and no link to the file" do
+  test "a view-only record shows its image, and no link to the file" do
     render_for("licence_type_ssim" => [ "Copyright - Current" ])
 
-    assert_selector ".deep-zoom", visible: :all
+    assert_selector "img.digital-assets__image"
     assert_no_selector "a[href='/digital-assets/large/b.jpg']"
   end
 
@@ -73,12 +71,10 @@ class MediaViewerComponentTest < ActiveSupport::TestCase
 
   DAM_LARGE = "https://unimelbourne.widen.net/content/abc123/jpeg/portrait.jpg?w=2000".freeze
 
-  test "a DAM image opens in the zoom viewer as a plain image, at its own address (no IIIF info.json needed)" do
+  test "a DAM image is shown at its own address" do
     render_for("digital_asset_large_paths_ssim" => [ DAM_LARGE ], "digital_asset_paths_ssim" => [ DAM_LARGE ])
 
-    sources = JSON.parse(page.find("[data-controller=deep-zoom]", visible: :all)["data-deep-zoom-sources-value"])
-    assert_equal [ DAM_LARGE ], sources.map { |source| source["url"] }
-    assert_nil sources.first["info"]
+    assert_selector "img.digital-assets__image[src='#{DAM_LARGE}']"
   end
 
   test "DAM audio and video play inline from their own address; a type the browser cannot use is left for it to work out" do

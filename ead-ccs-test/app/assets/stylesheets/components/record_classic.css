@@ -38,7 +38,6 @@
 .record--classic .digital-assets__button:hover { background: rgb(255 255 255 / 10%); }
 .record--classic .digital-assets__button svg { color: currentColor; }
 .record--classic .digital-assets__panel { color: var(--ccs-text-primary); }
-.record--classic .deep-zoom__toggle { box-shadow: 0 0 0 1px rgb(255 255 255 / 30%); }
 
 /* Summary: title, creator and date, the Collection ID, tags; the actions on the right */
 .record--classic .record-summary__inner,
