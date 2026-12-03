@@ -56,6 +56,9 @@ CMD ["bash", "-lc", "bundle exec rails db:prepare && { [ \"$AUTO_INDEX\" = true 
 FROM solr:10.0 AS solr
 ENV SOLR_MODULES=analysis-extras
 COPY solr/security.json /opt/solr/server/solr/
+# Solr 10 reads security.json from SOLR_HOME (/var/solr/data), not from the folder above: this script copies it there before every
+# start, so the core always asks for a password (and does not start without the file)
+COPY --chmod=755 solr/initdb/10-security-json.sh /docker-entrypoint-initdb.d/
 COPY solr/conf /opt/solr/server/solr/configsets/blacklight-conf
 
 CMD ["solr-precreate", "blacklight-core", "/opt/solr/server/solr/configsets/blacklight-conf"]
