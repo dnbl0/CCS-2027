@@ -118,7 +118,8 @@ a.site-header__title:hover { color: var(--ccs-cyan-400); text-decoration: underl
 
   /* Menu button: 32px icon over a 14px label, like the UniMelb mobile header */
   .site-header__menu { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--ccs-space-1); width: 74px; height: 96px; padding: 0; border: 0; background: none; color: var(--ccs-white); font: inherit; font-size: var(--ccs-font-size-sm); line-height: 14px; cursor: pointer; }
-  .site-header__menu svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .site-header__menu svg { display: block; width: 32px; height: 32px; }
+  .site-header__menu-open { fill: none; stroke: currentColor; stroke-width: 2; }
   .site-header__menu .site-header__menu-close { display: none; }
   .site-header__menu[aria-expanded="true"] .site-header__menu-open { display: none; }
   .site-header__menu[aria-expanded="true"] .site-header__menu-close { display: block; }
@@ -172,21 +173,24 @@ a.site-header__title:hover { color: var(--ccs-cyan-400); text-decoration: underl
 }
 @media (prefers-reduced-motion: reduce) { .site-nav__trigger img { transition: none; } }
 
-/* Search collections menu (BrowseMenu): the collections with their record counts, then the links under them */
-.site-nav__group-title { margin: 0 0 var(--ccs-space-2); font-size: var(--ccs-font-size-sm); font-weight: var(--ccs-font-weight-semibold); letter-spacing: 0.02em; color: var(--ccs-cyan-250); }
-.site-nav__panel--browse .site-nav__panel-list a { align-items: baseline; justify-content: space-between; }
-.site-nav__browse-more { display: flex; flex-wrap: wrap; gap: var(--ccs-space-2) var(--ccs-space-6); margin: var(--ccs-space-5) 0 0; padding: var(--ccs-space-4) 0 0; border-top: 1px solid var(--ccs-navy-750); list-style: none; }
-.site-nav__browse-more a { font-weight: var(--ccs-font-weight-semibold); color: var(--ccs-white); text-decoration: none; }
+/* Search collections menu: the University mega menu's multi-column panel (designsystem.web.unimelb.edu.au, its "Components" menu):
+   the title, a hairline, the home page's collections (HomeCollections) as 18px / 600 links with 20px arrows in four columns filled top
+   to bottom, then a hairline and the links under them, as the menu's closing link. Full width under the header, from the logo block. */
+.site-nav__browse-more { display: flex; flex-wrap: wrap; gap: var(--ccs-space-2) var(--ccs-space-8); margin: var(--ccs-space-4) 0 0; padding: var(--ccs-space-4) 0 0; border-top: 1px solid var(--ccs-navy-750); list-style: none; }
+.site-nav__browse-more a { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 1.5rem; font-size: var(--ccs-font-size-lg); font-weight: var(--ccs-font-weight-semibold); line-height: 1.2; color: var(--ccs-white); text-decoration: none; }
+.site-nav__browse-more a img { width: 20px; height: 20px; flex: none; }
 .site-nav__browse-more a:hover { text-decoration: underline; color: var(--ccs-cyan-400); }
 
+/* The arrow drawn by CSS, not an img in each of the 25 links: the header is on every page, so its size counts on every page */
+.site-nav__panel-list--columns a::before { content: ""; flex: none; width: 20px; height: 20px; background: url("../site/icon-arrow-footer.svg") center / 20px 20px no-repeat; }
+
 @media (min-width: 1024px) {
-  .site-nav__panel--browse { width: min(28rem, calc(100vw - 2rem)); }
-  .site-nav__groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ccs-space-6); margin-top: var(--ccs-space-2); padding-top: var(--ccs-space-4); border-top: 1px solid var(--ccs-navy-750); }
-  .site-nav__panel--browse .site-nav__panel-list { margin: 0; padding: 0; border-top: 0; }
+  /* left: past the 110px logo block and its 1px rule, as the University's panel starts beside its logo */
+  .site-nav__panel--browse { left: 111px; right: 0; width: auto; max-width: none; }
+  .site-nav__panel-list--columns { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(var(--menu-rows, 7), auto); grid-auto-flow: column; column-gap: var(--ccs-space-6); }
 }
 
 @media (max-width: 1023px) {
-  .site-nav__group-title { margin: 0; padding: var(--ccs-space-4) 18px var(--ccs-space-2); border-bottom: 1px solid var(--ccs-navy-750); }
   .site-nav__browse-more { display: block; margin: 0; padding: 0; border-top: 0; }
   .site-nav__browse-more li { border-bottom: 1px solid var(--ccs-navy-750); }
   .site-nav__browse-more a { display: flex; align-items: center; min-height: 57px; padding: var(--ccs-space-4) 18px; }

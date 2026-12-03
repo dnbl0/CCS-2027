@@ -147,17 +147,41 @@ class ResultsLayoutTest < ActiveSupport::TestCase
     end
   end
 
-  test "the toolbar line is the count and 'for' with the search as a pill" do
+  test "with only words searched there is nothing to show: no count, no label, no Clear filters" do
     render_constraints(url: "/catalog?q=art", total: 1234)
 
-    assert_selector ".constraints-label", text: "1,234 results for"
-    assert_selector ".applied-filter.query", text: "art"
-    assert_no_selector ".catalog_startOverLink"
+    assert_no_selector ".constraints-container"
   end
 
-  test "with nothing applied the line is just the count, and a single result is singular" do
-    render_constraints(url: "/catalog?q=", total: 1)
-    assert_selector ".constraints-label", text: "1 result", exact_text: true
+  test "'Filters', each value its own pill with its filter's name, then Clear filters; no count" do
+    render_constraints(url: "/catalog?q=art&f[collection_ssim][]=Grainger+Museum+Collection&f[classification_ssim][]=prints&f[classification_ssim][]=drawings", total: 12)
+
+    assert_no_selector ".constraints-label"
+    assert_selector ".constraints-container[role=group][aria-labelledby=applied-filters-label] > .constraints-selections#applied-filters-label:first-child", text: "Filters", exact_text: true
+    pills = page.all(".applied-filter").map { |pill| [ pill.find(".filter-name").text, pill.find(".filter-value").text ] }
+    assert_equal [ [ "Collection Title", "Grainger Museum Collection" ], [ "Classification", "prints" ], [ "Classification", "drawings" ] ], pills
+    assert_no_selector ".applied-filter.query"
+    # each value comes off on its own, keeping the others and the words
+    remove = page.find(".applied-filter.filter-classification_ssim", text: "prints").find("a.remove")[:href]
+    params = Rack::Utils.parse_nested_query(URI(remove).query)
+    assert_equal [ "drawings" ], params.dig("f", "classification_ssim")
+    assert_equal "art", params["q"]
+    # Clear filters takes the filters off and keeps the words, as the sidebar's Clear filters does
+    clear = page.find(".constraints-container > a.constraints-start-over:last-child", text: "Clear filters")[:href]
+    clear_params = Rack::Utils.parse_nested_query(URI(clear).query)
+    assert_equal "art", clear_params["q"]
+    assert_nil clear_params["f"]
+  end
+
+  test "an Advanced search row alone is a pill but not a filter: no Clear filters, which would change nothing" do
+    render_constraints(url: "/catalog?clause[0][field]=title&clause[0][query]=skull", total: 3)
+    assert_selector ".applied-filter"
+    assert_no_selector ".constraints-start-over"
+  end
+
+  test "the Digital asset switch alone is not a filter to show" do
+    render_constraints(url: "/catalog?q=&f[has_digital_asset][]=with", total: 1)
+    assert_no_selector ".constraints-container"
   end
 
   test "the page-header copy of the constraints renders nothing, so it appears once" do

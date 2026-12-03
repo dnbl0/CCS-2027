@@ -139,12 +139,115 @@ class RecordPageLayoutSystemTest < ApplicationSystemTestCase
       open_record(VARIANTS.fetch("per-asset licences, one shown and one withheld"), width)
 
       assert_selector ".digital-assets__main img[src^='#{LARGE.first}']"
+      # a tooltip: closed, only its button shows; opened, its popover holds the notice and the request link; Escape closes it
+      assert_no_selector ".access-notice--partly-withheld"
+      find(".digital-assets .access-tip__button", text: "1 more digital asset is not shown").click
+      assert_selector ".access-tip__button[aria-expanded=true]"
       assert_selector ".digital-assets .access-notice--partly-withheld", text: "1 other digital asset of this record is not shown here"
       assert_selector ".access-notice--partly-withheld a[href='/access-requests/new?document_id=emu-9044']", text: "Request access to it"
+      notice = page.evaluate_script("(() => { const r = document.querySelector('.access-notice--partly-withheld').getBoundingClientRect(); return [r.left >= 0, r.right <= window.innerWidth] })()")
+      assert_equal [ true, true ], notice, "the tooltip fits the width"
+      assert_accessible(tags: AXE_TAGS + WCAG22_TAGS, within: ".access-tip")
+      find(".access-tip__button").send_keys(:escape)
+      assert_no_selector ".access-notice--partly-withheld"
       assert_no_selector "a[download]"
       assert_selector ".digital-assets__licence", text: "CC BY"
-      notice = page.evaluate_script("(() => { const r = document.querySelector('.access-notice--partly-withheld').getBoundingClientRect(); return [r.left >= 0, r.right <= window.innerWidth] })()")
-      assert_equal [ true, true ], notice, "the notice fits the width"
+    end
+  end
+
+  # The colour behind an element: the first ancestor (or itself) with a background that is not transparent
+  BACKGROUND_JS = "(el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c } return 'rgb(255, 255, 255)' }".freeze
+
+  def contrast(foreground, background)
+    light = ->(css) do
+      channels = css.scan(/\d+(?:\.\d+)?/).first(3).map { |value| value.to_f / 255 }.map { |c| c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055)**2.4 }
+      (0.2126 * channels[0]) + (0.7152 * channels[1]) + (0.0722 * channels[2])
+    end
+    lighter, darker = [ light.call(foreground), light.call(background) ].minmax.reverse
+    (lighter + 0.05) / (darker + 0.05)
+  end
+
+  def measure(selector, script)
+    page.evaluate_script("(() => { const background = #{BACKGROUND_JS}; const el = document.querySelector(#{selector.to_json}); #{script} })()")
+  end
+
+  SIZES.each_key do |size|
+    test "the partly-withheld tooltip meets WCAG 2.2 AA at #{size} width: name and state, keyboard, focus, contrast, size, reflow" do
+      open_record(VARIANTS.fetch("per-asset licences, one shown and one withheld"), size == "desktop" ? "desktop" : "phone")
+      page.current_window.resize_to(*SIZES.fetch(size))
+      button = ".access-tip__button"
+
+      # 4.1.2: a real button, named by its text, its state and the popover it controls
+      assert_selector "button#{button}[type=button][aria-expanded=false][aria-controls=access-tip-withheld]", text: "1 more digital asset is not shown"
+      assert_selector "#access-tip-withheld[hidden]", visible: :all
+      # 2.5.8: at least 24 by 24 CSS pixels
+      width, height = measure(button, "const r = el.getBoundingClientRect(); return [r.width, r.height]")
+      assert_operator height, :>=, 24
+      assert_operator width, :>=, 24
+      # 1.4.3: the button's text against what is behind it
+      fg, bg = measure(button, "return [getComputedStyle(el).color, background(el)]")
+      assert_operator contrast(fg, bg), :>=, 4.5, "button text #{fg} on #{bg}"
+
+      # 2.1.1, 2.4.7, 1.4.11: opened from the keyboard; the focus ring is visible and stands out from what is behind it
+      find(button).execute_script("this.focus()")
+      page.driver.browser.keyboard.type(:Enter)
+      assert_selector "#{button}[aria-expanded=true]"
+      ring, ring_width, behind = measure(button, "const s = getComputedStyle(el); return [s.outlineColor, parseFloat(s.outlineWidth), background(el.parentElement)]")
+      assert_operator ring_width, :>=, 2
+      assert_operator contrast(ring, behind), :>=, 3, "focus ring #{ring} on #{behind}"
+
+      # 1.4.3: the popover's text and link, once it has faded in
+      wait_for_animations
+      text, panel = measure(".access-tip__popover .access-notice__body", "return [getComputedStyle(el).color, background(el)]")
+      assert_operator contrast(text, panel), :>=, 4.5
+      link, = measure(".access-tip__popover .access-notice__action a", "return [getComputedStyle(el).color]")
+      assert_operator contrast(link, panel), :>=, 4.5
+      # 1.4.10: the popover fits the window, with no sideways scroll
+      fits = measure(".access-tip__popover", "const r = el.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth")
+      assert fits, "the popover fits the window at #{size}"
+      assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth"), "no sideways scroll at #{size}"
+
+      # 2.4.11: Tab moves into the popover's link, which nothing covers
+      page.driver.browser.keyboard.type(:Tab)
+      assert page.evaluate_script("document.activeElement.matches('.access-tip__popover a')"), "Tab goes to the request link"
+      uncovered = measure(".access-tip__popover a", "el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return el === hit || el.contains(hit)")
+      assert uncovered, "the focused link is not obscured"
+      wait_for_animations # the popover fades in over 150ms: axe reads its colours once it is whole
+      assert_accessible(tags: AXE_TAGS + WCAG22_TAGS, within: ".access-tip")
+
+      # Escape closes it and puts focus back on the button (2.1.2: no keyboard trap); a click elsewhere closes it too
+      page.driver.browser.keyboard.type(:Escape)
+      assert_selector "#{button}[aria-expanded=false]"
+      assert page.evaluate_script("document.activeElement.matches('.access-tip__button')"), "focus is back on the button"
+      find(button).click
+      assert_selector "#{button}[aria-expanded=true]"
+      find("h1", match: :first).click
+      assert_selector "#{button}[aria-expanded=false]"
+    end
+  end
+
+  WIDTHS.each_key do |width|
+    test "several images at #{width} width: every one is a thumbnail, the one on show is pressed, choosing another shows it and moves the press" do
+      open_record(VARIANTS.fetch("several images, view-only"), width)
+
+      thumbs = all(".digital-assets__others button.digital-assets__other")
+      assert_equal LARGE.size, thumbs.size, "every image, the first among them"
+      assert_equal [ "true" ] + [ "false" ] * (LARGE.size - 1), thumbs.map { |b| b["aria-pressed"] }
+      assert_selector ".digital-assets__main img.digital-assets__image.is-revealed[src^='#{LARGE.first}']"
+
+      thumbs.last.click
+      assert_selector ".digital-assets__main img.digital-assets__image.is-revealed[src^='#{LARGE.last}']"
+      assert_selector ".digital-assets__main img.digital-assets__image:not(.is-failed)"
+      assert_match(/image #{LARGE.size} of #{LARGE.size}/, find(".digital-assets__image")["alt"])
+      assert_equal [ "false" ] * (LARGE.size - 1) + [ "true" ], all(".digital-assets__other").map { |b| b["aria-pressed"] }
+      # the chosen one has its frame; keyboard focus has its own ring
+      frame = page.evaluate_script("getComputedStyle(document.querySelector('.digital-assets__other[aria-pressed=true]')).borderTopColor")
+      assert_equal "rgb(71, 200, 240)", frame
+      all(".digital-assets__other").first.execute_script("this.focus()")
+      page.driver.browser.keyboard.type(:Enter) # Enter on a focused thumbnail chooses it
+      assert_equal "true", all(".digital-assets__other").first["aria-pressed"]
+      assert_selector ".digital-assets__image[src^='#{LARGE.first}']"
+      assert_accessible(tags: AXE_TAGS + WCAG22_TAGS, within: ".digital-assets")
     end
   end
 

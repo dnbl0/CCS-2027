@@ -35,7 +35,11 @@
         <div class="site-nav__search">
           <%= form_with url: all_records_path, method: :get, html: { role: "search" } do |form| %>
             <%= form.label :q, "Search Collections Navigator", for: "site-nav-q", class: "visually-hidden" %>
-            <%= form.search_field :q, id: "site-nav-q", placeholder: t("nexus_ccs.header.search"), autocomplete: "off", maxlength: QueryRules::MAX_LENGTH %>
+            <%# On a results page, the terms already searched as removable tags, as in every search bar (SearchTermTagsComponent) %>
+            <div class="search-terms-field">
+              <%= render NexusCcs::SearchTermTagsComponent.new(query: current_query, params: current_search_params, search_field: helpers.params[:search_field]) %>
+              <%= form.search_field :q, id: "site-nav-q", value: nil, placeholder: (current_terms? ? t("nexus_ccs.search_terms.add_placeholder") : t("nexus_ccs.header.search")), autocomplete: "off", maxlength: QueryRules::MAX_LENGTH %>
+            </div>
             <button type="submit" aria-label="<%= t("nexus_ccs.header.search") %>"><%= image_tag "site/icon-search-onaccent.svg", alt: "" %></button>
           <% end %>
         </div>
@@ -51,39 +55,20 @@
               <%= link_to all_records_link_path, class: "site-nav__panel-title" do %>
                 <%= image_tag "site/icon-arrow-footer.svg", alt: "" %><%= t("nexus_ccs.header.search_all") %>
               <% end %>
-              <div class="site-nav__groups">
-                <% browse_groups.each do |group| %>
-                  <div class="site-nav__group">
-                    <p class="site-nav__group-title" id="site-nav-group-<%= group.id %>"><%= group.heading %></p>
-                    <ul class="site-nav__panel-list" aria-labelledby="site-nav-group-<%= group.id %>">
-                      <% group.items.each do |item| %>
-                        <li><%= link_to browse_path(item) do %><span class="site-nav__item-label"><%= item.label %></span><% end %></li>
-                      <% end %>
-                    </ul>
-                  </div>
+              <%# The University mega menu (designsystem.web.unimelb.edu.au, its "Components" menu): the title, a hairline, the links in
+                  four columns filled top to bottom, a hairline, then the links under them. The collections are the home page's
+                  (HomeCollections), each opening what its home page tile opens: its records in the search, or its page on the
+                  University's sites, said in words before it is followed. %>
+              <ul class="site-nav__panel-list site-nav__panel-list--columns" aria-label="<%= t("home.collections.label") %>" style="--menu-rows: <%= (collection_links.size / 4.0).ceil %>">
+                <% collection_links.each do |link| %>
+                  <li>
+                    <%= link_to link.href do %><span><%= link.label %><% if link.external %><span class="visually-hidden"> (<%= t("home.collections.away") %>)</span><% end %></span><% end %>
+                  </li>
                 <% end %>
-              </div>
-              <ul class="site-nav__browse-more">
-                <li><%= link_to with_images_path do %><%= t("nexus_ccs.header.with_images") %><% end %></li>
-                <li><%= link_to t("nexus_ccs.header.advanced_search"), helpers.advanced_search_catalog_path %></li>
               </ul>
-            </div>
-          </li>
-
-          <li>
-            <button type="button" class="site-nav__trigger" aria-expanded="false" aria-controls="site-nav-browse"
-                    data-site-header-target="trigger" data-action="site-header#toggleSection">
-              <%= t("browse.title") %><%= image_tag "site/icon-expand.svg", alt: "" %>
-            </button>
-            <div id="site-nav-browse" class="site-nav__panel">
-              <button type="button" class="site-nav__back" data-action="site-header#back"><%= back_label %></button>
-              <%= link_to helpers.browse_path, class: "site-nav__panel-title", aria: { current: (helpers.controller_name.start_with?("browse") ? "page" : nil) } do %>
-                <%= image_tag "site/icon-arrow-footer.svg", alt: "" %><%= t("browse.footer_link") %>
-              <% end %>
-              <ul class="site-nav__panel-list">
-                <% browse_more_links.each do |link| %>
-                  <li><%= link_to link.href, aria: { current: (helpers.current_page?(link.href) ? "page" : nil) } do %><%= image_tag "site/icon-arrow-footer.svg", alt: "" %><%= link.label %><% end %></li>
-                <% end %>
+              <ul class="site-nav__browse-more">
+                <li><%= link_to with_images_path do %><%= image_tag "site/icon-arrow-footer.svg", alt: "" %><%= t("nexus_ccs.header.with_images") %><% end %></li>
+                <li><%= link_to helpers.advanced_search_catalog_path do %><%= image_tag "site/icon-arrow-footer.svg", alt: "" %><%= t("nexus_ccs.header.advanced_search") %><% end %></li>
               </ul>
             </div>
           </li>
@@ -139,7 +124,7 @@
   <button type="button" class="site-header__menu" aria-expanded="false" aria-controls="site-nav"
           data-site-header-target="menu" data-action="site-header#toggleMenu">
     <svg class="site-header__menu-open" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
-    <svg class="site-header__menu-close" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19" /><line x1="19" y1="5" x2="5" y2="19" /></svg>
+    <%= render NexusCcs::Icons::CloseComponent.new(classes: "site-header__menu-close", aria_hidden: true) %>
     <span data-site-header-target="menuLabel"><%= t("nexus_ccs.header.menu") %></span>
   </button>
 </header>

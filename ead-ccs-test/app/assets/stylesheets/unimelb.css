@@ -196,23 +196,6 @@ dialog.modal {
   padding-bottom: 0.5rem !important; /* to override Blacklight's default */
 }
 
-/* Applied filters --------------------------------- */
-.constraints-container .applied-filter {
-  --bs-btn-border-radius: var(--ccs-radius-pill);
-  font-size: var(--ccs-font-size-2xs);
-}
-
-/* Every pill shows just the value, as on CCS-Static ("With a digital asset", "Grainger Museum Collection"); the filter name
-   stays for screen readers */
-.constraints-container .applied-filter .filter-name {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .documentHeader h1 {
   color: var(--uom-navy)
 }

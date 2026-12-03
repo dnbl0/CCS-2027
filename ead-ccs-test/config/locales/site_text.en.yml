@@ -19,14 +19,28 @@ en:
       licence_prefix: "Licence:"
       metadata_heading: "Media metadata"
       image_of: "%{title}, image %{position} of %{count}"
+      # the list of thumbnails under a record's image (DigitalAssetsComponent)
+      thumbnails: "Images of this record (%{count})"
       metadata:
         licence: "Licence type"
         advisory: "Advisory"
         terms: "Terms of use"
         producer: "Producer"
     # The search page banner (SearchBannerComponent)
+    # The line of filters above the results (ConstraintsComponent), as Blacklight's demo has it
+    constraints:
+      selections: "Filters"
+      band_label: "Applied filters"
+      start_over: "Clear filters"
+    # The removable tags of the terms already searched (SearchTermTagsComponent, TermsSearchBarComponent)
+    search_terms:
+      label: "Your search terms"
+      remove: "Remove the search term %{term}"
+      add_placeholder: "Add additional search terms to broaden your search..."
     search_banner:
-      title: "Search the collections"
+      # Figma "searchBanner" (263:5579): the title, then "1-40 search results for TERM"
+      title: "Search the collection"
+      results_for_html: "%{range} of %{total} search results for <strong>%{query}</strong>"
       description: >-
         Explore artworks, objects, manuscripts, photographs and recordings held across the University of Melbourne's cultural
         collections.

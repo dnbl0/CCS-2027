@@ -34,10 +34,37 @@
   color: var(--col-text-primary);
 }
 
-/* Bootstrap's mx-1 on the pills made the gaps uneven; the container's gap spaces them */
+/* "FILTERS" before the pills (styled as the no-results page's label, .no-results__filters-label) and "Clear filters" after them */
+.constraints-selections {
+  font-size: var(--ccs-font-size-sm);
+  font-weight: var(--ccs-font-weight-semibold);
+  line-height: var(--ccs-line-height-tight);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ccs-text-brand);
+}
+
+.constraints-start-over {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  font-size: var(--ccs-font-size-sm);
+  font-weight: var(--ccs-font-weight-semibold);
+  color: var(--ccs-text-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.constraints-start-over:hover { color: var(--ccs-text-link-hover); text-decoration-thickness: 2px; }
+.constraints-start-over:focus-visible { outline: 3px solid var(--ccs-focus-ring); outline-offset: 2px; }
+
+/* A filter pill (Blacklight's .applied-filter, Dean, 3 Dec 2026): sage, square, the search-term tags' type (14px semibold capitals,
+   0.08em apart, 24px lines) and their 24px X (NexusCcs::Icons::CloseComponent) flush at the end. Every rule for the pill is here.
+   Bootstrap's mx-1 on the pills made the gaps uneven; the container's gap spaces them. */
 .constraints-container .applied-filter {
   margin: 0 !important;
   display: inline-flex;
+  align-items: stretch;
   max-width: 100%;
   overflow: hidden;
   border-radius: var(--ccs-radius-none);
@@ -47,7 +74,7 @@
 .constraints-container .applied-filter .btn {
   display: inline-flex;
   align-items: center;
-  min-height: 1.5rem;
+  min-height: 1.75rem;
   border: 0;
   border-radius: var(--ccs-radius-none);
   background: transparent;
@@ -59,22 +86,50 @@
   color: var(--ccs-text-brand);
 }
 
-/* The whole value shows: Blacklight cuts it at clamp(288px, 30vw, 500px) with an ellipsis; here a long one wraps inside the
-   pill (and a long unbroken word breaks), so nothing is hidden at any width or text size (WCAG 1.4.4, 1.4.10) */
+/* The name, the separator and the value on one centre line, 8px in from the start and 4px before the X. The whole value shows:
+   Blacklight cuts it at clamp(288px, 30vw, 500px) with an ellipsis; here a long one wraps inside the pill (and a long unbroken word
+   breaks), so nothing is hidden at any width or text size (WCAG 1.4.4, 1.4.10) */
 .constraints-container .applied-filter .constraint-value {
+  flex-wrap: wrap;
   min-width: 0;
   max-width: none;
   overflow: visible;
-  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-8);
+  padding: var(--space-2) var(--ccs-space-1) var(--space-2) var(--ccs-space-2);
   text-align: start;
   text-overflow: clip;
   white-space: normal;
   overflow-wrap: anywhere;
 }
 
-.constraints-container .applied-filter .remove {
-  padding-inline: var(--ccs-space-2);
+/* "Collection Title" in the regular weight, then Blacklight's chevron (its .filter-name:after) centred on the text with 8px either
+   side; Blacklight's own mask had no size or position, sat on the text's bottom and pulled itself 0.2rem towards the value */
+.constraints-container .applied-filter .filter-name {
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--ccs-font-weight-regular);
 }
+
+.constraints-container .applied-filter .constraint-value .filter-name::after {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-inline: var(--ccs-space-2);
+  mask-position: center;
+  mask-size: contain;
+  vertical-align: middle;
+}
+
+.constraints-container .applied-filter .filter-value { min-width: 0; }
+
+/* The X: the tags' 24px icon in a 28px square, the pill's full height */
+.constraints-container .applied-filter .remove {
+  flex: none;
+  justify-content: center;
+  width: 1.75rem;
+  padding: 0;
+}
+
+.constraints-container .applied-filter .remove svg { display: block; }
 
 .constraints-container .applied-filter .remove:hover,
 .constraints-container .applied-filter .remove:focus-visible {

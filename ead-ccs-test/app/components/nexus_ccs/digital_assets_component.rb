@@ -87,7 +87,6 @@ module NexusCcs
     end
 
     def media_title(item) = item[:label].presence || title
-    def others = images.drop(1)
 
     def count = large_paths.size
 

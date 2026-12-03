@@ -1,5 +1,7 @@
-<%# Blacklight's search_bar_component.html.erb, with the suggestion list's id taken from #popup_id (the gem fixes it as "autocomplete-popup") %>
-<search aria-label="<%= search_label %>">
+<%# Blacklight's search_bar_component.html.erb with two changes: the terms already searched as removable tags at the start of the field
+    (SearchTermTagsComponent; the field then holds only new words, which broaden the search), and the suggestion list's id taken from
+    #popup_id (the gem fixes it as "autocomplete-popup", so two bars on one page would repeat it) %>
+<search <%= tag.attributes(aria: { label: search_label }) %>>
   <%= form_with url: @url, local: true, method: @method, class: @classes.join(' '), scope: @prefix, **@form_options do |f| %>
     <%= render Blacklight::HiddenSearchStateComponent.new(params: @params) %>
     <% if search_fields.length > 1 %>
@@ -22,14 +24,17 @@
       <% end %>
 
       <%= f.label @query_param, scoped_t('search.label'), class: 'visually-hidden' %>
+      <div class="search-terms-field">
+      <%= render NexusCcs::SearchTermTagsComponent.new(query: @q, params: @params, search_field: @search_field) %>
       <% if autocomplete_path.present? %>
         <auto-complete src="<%= autocomplete_path %>" for="<%= popup_id %>" class="search-autocomplete-wrapper form-control <%= rounded_border_class %>">
-          <%= f.search_field @query_param, value: @q, placeholder: scoped_t('search.placeholder'), class: "search-q q form-control #{rounded_border_class}", autofocus: @autofocus, aria: { label: scoped_t('search.label'), autocomplete: 'list', controls: popup_id } %>
+          <%= f.search_field @query_param, value: field_value, placeholder: placeholder, class: "search-q q form-control #{rounded_border_class}", autofocus: @autofocus, aria: { label: scoped_t('search.label'), autocomplete: 'list', controls: popup_id } %>
           <ul id="<%= popup_id %>" class="dropdown-menu" role="listbox" aria-label="<%= scoped_t('search.label') %>" hidden></ul>
         </auto-complete>
       <% else %>
-        <%= f.search_field @query_param, value: @q, placeholder: scoped_t('search.placeholder'), class: "search-q q form-control #{rounded_border_class}", autofocus: @autofocus, aria: { label: scoped_t('search.label') } %>
+        <%= f.search_field @query_param, value: field_value, placeholder: placeholder, class: "search-q q form-control #{rounded_border_class}", autofocus: @autofocus, aria: { label: scoped_t('search.label') } %>
       <% end %>
+      </div>
 
       <%= append %>
       <%= search_button || render(Blacklight::SearchButtonComponent.new(id: "#{@prefix}search", text: scoped_t('submit'))) %>

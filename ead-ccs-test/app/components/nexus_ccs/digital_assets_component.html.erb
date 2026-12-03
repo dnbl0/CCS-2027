@@ -33,13 +33,16 @@
     <% end %>
   </div>
 
-  <% if others.any? %>
-    <ul class="digital-assets__others">
-      <% others.each_with_index do |(large, thumbnail), index| %>
+  <% if images.size > 1 %>
+    <%# Every image as a thumbnail, the first among them (Dean, 3 Dec 2026), the one on show marked as chosen: aria-pressed for screen
+        readers and a frame for the eye, moved by media-viewer#show. No link to the file (the site offers no downloads, Dean 3 Dec
+        2026): a thumbnail only changes the image on show. %>
+    <ul class="digital-assets__others" aria-label="<%= t("nexus_ccs.digital_assets.thumbnails", count: images.size) %>">
+      <% images.each_with_index do |(large, thumbnail), index| %>
         <li>
-          <%# No link to the file (the site offers no downloads, Dean 3 Dec 2026): the thumbnail only changes the image on show %>
-          <button type="button" class="digital-assets__other" data-action="media-viewer#show" data-media-viewer-large="<%= large %>" data-media-viewer-alt="<%= alt(index + 2) %>">
-            <%= image_tag thumbnail, alt: alt(index + 2), loading: "lazy", decoding: "async" %>
+          <button type="button" class="digital-assets__other" aria-pressed="<%= index.zero? %>" data-media-viewer-target="thumbnail"
+                  data-action="media-viewer#show" data-media-viewer-large="<%= large %>" data-media-viewer-alt="<%= alt(index + 1) %>">
+            <%= image_tag thumbnail, alt: alt(index + 1), loading: (index.zero? ? nil : "lazy"), decoding: "async" %>
           </button>
         </li>
       <% end %>
@@ -47,11 +50,21 @@
   <% end %>
 
   <% if withheld_count.positive? %>
-    <%# Some assets are withheld while these are shown (AccessPolicy.withheld_assets): said in plain words, with the request link.
-        Static text, there when the page loads, so no live region. PLACEHOLDER WORDING (config/locales/en.yml). %>
-    <div class="access-notice access-notice--partly-withheld">
-      <p class="access-notice__body"><%= t("nexus_ccs.record_page.media.partly_withheld.body", count: withheld_count) %></p>
-      <p class="access-notice__action"><a class="access-notice__link" href="<%= request_path %>"><%= t("nexus_ccs.record_page.media.partly_withheld.link", count: withheld_count) %></a></p>
+    <%# Some assets are withheld while these are shown (AccessPolicy.withheld_assets): a short line that opens a tooltip with the notice
+        and the request link (Dean, 3 Dec 2026: not the large card). The University's popover (unimelb.edu.au's header login menu,
+        uom-web-components uom-login-menu__popover): a button with aria-expanded and aria-controls, a panel that closes on Escape, on a
+        click outside it, or when focus leaves it. A toggletip (help_tip_controller.js, as CCS-101's help tips): the notice is real
+        text in the page, read when opened. PLACEHOLDER WORDING (config/locales/record_page.en.yml). %>
+    <div class="access-tip" data-controller="help-tip"
+         data-action="keydown->help-tip#escape focusout->help-tip#focusout click@window->help-tip#clickAway">
+      <button type="button" class="access-tip__button" aria-expanded="false" aria-controls="access-tip-withheld" data-help-tip-target="button" data-action="help-tip#toggle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
+        <span><%= t("nexus_ccs.record_page.media.partly_withheld.label", count: withheld_count) %></span>
+      </button>
+      <div class="access-tip__popover access-notice--partly-withheld" id="access-tip-withheld" hidden data-help-tip-target="panel">
+        <p class="access-notice__body"><%= t("nexus_ccs.record_page.media.partly_withheld.body", count: withheld_count) %></p>
+        <p class="access-notice__action"><a class="access-notice__link" href="<%= request_path %>"><%= t("nexus_ccs.record_page.media.partly_withheld.link", count: withheld_count) %></a></p>
+      </div>
     </div>
   <% end %>
 

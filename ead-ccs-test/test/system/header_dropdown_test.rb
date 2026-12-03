@@ -1,22 +1,25 @@
 require "application_system_test_case"
 
-# The header's dropdown panel is a block flush with the right edge under the header (as on unimelb.edu.au), not a bar across the
-# whole window, and the page below the header is dimmed while it is open; clicking the dimmed page closes it.
+# The header's dropdown panels under the header (as on unimelb.edu.au; Search collections is the full-width mega menu), and the page below the header is dimmed while it is open; clicking the dimmed page closes it.
 class HeaderDropdownTest < ApplicationSystemTestCase
   setup do
     page.driver.set_cookie("country_acknowledged", "1")
     page.current_window.resize_to(1400, 900)
   end
 
-  test "the open Search collections panel is narrower than the window and sits against the header's right edge" do
-    visit root_path
+  test "the open Search collections panel is the University mega menu: full width beside the logo, the collections in four columns" do
+    visit search_catalog_path(q: "print", search_field: "all_fields")
     find(".site-nav__trigger", text: "Search collections").click
     assert_selector "#site-nav-records", visible: :visible
 
-    box = page.evaluate_script("(() => { const r = document.getElementById('site-nav-records').getBoundingClientRect(); const h = document.querySelector('.site-header').getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, top: r.top, headerBottom: h.bottom, headerRight: h.right, vw: document.documentElement.clientWidth } })()")
-    assert_operator box["width"], :<, box["vw"] * 0.6, "the panel should not run the full window width"
-    assert_in_delta box["headerRight"], box["right"], 1, "the panel is flush with the header's right edge"
+    box = page.evaluate_script("(() => { const r = document.getElementById('site-nav-records').getBoundingClientRect(); const h = document.querySelector('.site-header').getBoundingClientRect(); const b = document.querySelector('.site-header__brand').getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, headerBottom: h.bottom, headerRight: h.right, brandRight: b.right } })()")
+    assert_in_delta box["headerRight"], box["right"], 1, "the panel runs to the header's right edge"
+    assert_in_delta box["brandRight"], box["left"], 2, "the panel starts beside the logo block"
     assert_in_delta box["headerBottom"], box["top"], 1, "the panel starts directly under the header"
+    lefts = page.evaluate_script("[...document.querySelectorAll('#site-nav-records .site-nav__panel-list--columns > li')].map(li => Math.round(li.getBoundingClientRect().left))")
+    assert_equal 4, lefts.uniq.size, "four columns"
+    assert_equal lefts.sort, lefts, "filled top to bottom, column by column"
+    assert_accessible(tags: AXE_TAGS + WCAG22_TAGS, within: "#site-nav-records")
   end
 
   test "the page below the header is dimmed while a dropdown is open, and clicking it closes the dropdown" do
@@ -28,7 +31,7 @@ class HeaderDropdownTest < ApplicationSystemTestCase
     assert_selector ".site-nav__trigger[aria-expanded=true]"
     assert_equal "rgba(0, 0, 0, 0.65)", page.evaluate_script(dim)
 
-    page.driver.click(200, 600) # on the dimmed page, away from the panel
+    page.driver.click(200, 880) # on the dimmed page, below the full-width panel
     assert_no_selector ".site-nav__trigger[aria-expanded=true]"
     assert_nil page.evaluate_script(dim)
   end

@@ -35,10 +35,23 @@ class LandingTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the sticky bar keeps the current query" do
+  test "the sticky bar keeps the current query, as a removable tag like the banner's" do
     get "/catalog", params: { q: "skull", any_assets: "1", search_field: "all_fields" }
 
-    assert_select ".sticky-search input#sticky_q[value=skull]"
+    assert_select ".sticky-search .search-terms__tag", text: "skull"
+    assert_select ".sticky-search input[type=hidden][name='terms[]'][value=skull]"
+    assert_select ".sticky-search input#sticky_q[placeholder='Add additional search terms to broaden your search...']"
+  end
+
+  test "words typed beside the tags broaden the search: one query, the new words another term joined with OR" do
+    get "/catalog", params: { terms: [ "skull" ], q: "jaw bone", search_field: "all_fields", f: { collection_ssim: [ "Medical History Museum" ] } }
+
+    assert_response :redirect
+    target = Rack::Utils.parse_nested_query(URI(response.location).query)
+    assert_equal "skull OR (jaw bone)", target["q"]
+    assert_nil target["terms"]
+    assert_equal [ "Medical History Museum" ], target.dig("f", "collection_ssim")
+    assert_equal "all_fields", target["search_field"]
   end
 
   test "no id is used twice on the page with the sticky strip, with the search banner" do

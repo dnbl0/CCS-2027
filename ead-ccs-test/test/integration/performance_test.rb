@@ -126,7 +126,10 @@ class PerformanceTest < ActionDispatch::IntegrationTest
   # 1,460 bytes (14,600 bytes), which the "14 kB" rule stood for. On a day that has a Look closer record its band adds about 9 kB
   # (0.5 kB compressed: one picture's address repeated for each close-up), 3 Dec 2026: 99.4 kB, 14.9 kB compressed, so 100 kB and
   # 15 kB until the band is made lighter (one round trip is the aim; follow-up)
-  { "/" => 100_000, "/help" => 56_000, "/about" => 50_000 }.each do |path, budget|
+  # The header's Search collections menu became the University mega menu of the home page's 25 collections (every page, 3 Dec 2026;
+  # its arrows are CSS, not 25 img tags): about 3.7 kB, the worst case here with no index, where every collection links to its
+  # University page by its full address. /help 56 kB to 61 kB and /about 50 kB to 55 kB; compressed they stay under 15 kB.
+  { "/" => 100_000, "/help" => 61_000, "/about" => 55_000 }.each do |path, budget|
     test "#{path} stays within its HTML size budget (#{budget / 1000} kB, 15 kB compressed)" do
       get path, headers: { "Accept-Encoding" => "identity" }
       assert_operator response.body.bytesize, :<=, budget

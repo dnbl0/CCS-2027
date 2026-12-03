@@ -53,18 +53,27 @@ module NexusCcs
       SiteVersionSwitchComponent.new(current: "2027", url_2026: SitePrefix.root.present? ? "/" : nil, url_2027: SitePrefix.path("/"))
     end
 
-    # The Search collections menu: the collections (counts only decide which to list; none is shown), then the records with images
-    def browse_counts = @browse_counts ||= BrowseMenu.counts
-
-    def browse_groups = BrowseMenu.groups(browse_counts)
-
-    # a collection opens its own page (as everywhere else on the site: the menu lists only collections with records, so each has one; the
-    # address is built, never looked up, so the header asks Solr nothing); any other value, its records in the search
-    def browse_path(item)
-      return helpers.collection_landing_path(kind: "collections", slug: Browse::Slug.build("collections", item.value)) if item.field == BrowseMenu::COLLECTION_FIELD
-
-      helpers.search_action_path(BrowseMenu.query(item.field, item.value))
+    # The Search collections menu's links: the home page's collections (HomeCollections, the University's listing), in its order, each to
+    # what its home page tile opens (its records in the search, or its page on the University's sites: external). Which collections have
+    # records comes from the kept list only (Categories.kept_values), so the header still asks Solr nothing; before anything is kept (a
+    # cold start, until the cache warmer has loaded /browse) a collection opens its University page.
+    CollectionLink = Data.define(:label, :href, :external)
+    def collection_links
+      @collection_links ||= begin
+        with_records = Categories.kept_values(Categories.find("collections")).to_a.to_set { |row| row["value"] }
+        HomeCollections.museums.map do |item|
+          href = HomeCollections.path(item, helpers, with_records: with_records)
+          CollectionLink.new(item.title, href, HomeCollections.external?(href))
+        end
+      end
     end
+
+    # The search on show, on a results page only (the phone menu's search shows its terms as tags): its query and its other parameters
+    def current_query = (helpers.params[:q] if helpers.controller_name == "catalog" && helpers.action_name == "index")
+
+    def current_search_params = current_query ? helpers.search_state.params_for_search.except(:q) : {}
+
+    def current_terms? = SearchTerms.split(current_query).any?
 
     def with_images_path = helpers.search_action_path(f: { has_digital_asset: [ "with" ] }, search_field: "all_fields")
 
@@ -88,15 +97,6 @@ module NexusCcs
       # How Save, lists and shared galleries work: a short explainer on the lists page
       links << SiteNavigation::Link.new(I18n.t("nexus_ccs.lists_help.link"), helpers.lists_path(anchor: "how-saving-works")) if Rails.configuration.x.saved_records
       links
-    end
-
-    # The Browse menu: every way in, in the order of the Browse page's sections (docs/ia-audit-handover.md), then themes and stories
-    def browse_more_links
-      # every Browse page from the one list (BrowseHubs), in the Browse page's order and by its own title, then Stories (which holds the
-      # themes) and Discover: the menu cannot drift from the pages
-      links = BrowseHubs.in_menu_order.map { |hub| [ hub.title, hub.path ] } +
-              [ [ I18n.t("nexus_ccs.stories.title"), helpers.stories_path ], [ I18n.t("nexus_ccs.discover.title"), helpers.discover_path ] ]
-      links.map { |label, href| SiteNavigation::Link.new(label, href) }
     end
 
     def about = SiteNavigation::Link.new(SiteNavigation::ABOUT_LABEL, helpers.about_path)

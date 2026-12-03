@@ -204,13 +204,11 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "/browse/categories"
   end
 
-  test "the header's Browse menu opens the browse page and every way in, in the Browse page's order; Saved explains saving and compares" do
+  test "the header has no Browse menu (Dean, 3 Dec 2026); Saved explains saving and compares" do
     get "/browse/stories"
 
-    assert_select "#site-nav-browse a[href='/browse']"
-    # every Browse page from the one list, in the Browse page's order, then Stories (with the themes) and Discover
-    expected = %w[/browse/collections /browse/named-collections /browse/stories /browse/discover]
-    assert_equal expected, css_select("#site-nav-browse li a").map { |link| link["href"] }
+    assert_select "#site-nav-browse", count: 0
+    assert_select "#site-nav button.site-nav__trigger", text: /Browse/, count: 0
     assert_select "#site-nav-saved a[href='/compare']", text: "Compare images"
     assert_select "#site-nav-saved a[href='/search-history']"
     assert_select "#site-nav-saved a[href='/lists#how-saving-works']", text: "How saving and sharing work"

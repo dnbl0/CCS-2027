@@ -60,7 +60,7 @@ body.blacklight-catalog-index #content {
 }
 
 /* The results page uses the whole width of the window: no maximum width on the main container (the filters and the
-   results) or on the search banner above it (components/search_banner.css). Bootstrap's .container steps its
+   results) or on the search banner and the filter band above it (components/search_banner.css). Bootstrap's .container steps its
    max-width up at each breakpoint, so it is overridden here. The sidebar sits against the left edge and the
    results column keeps its own gutter on the right. */
 body.blacklight-catalog-index #main-container {
