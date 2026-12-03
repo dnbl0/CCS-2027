@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-# The home page's sections (NexusCcs::ExploreComponent; the homepage redesign, 2026-11) in a real browser, at a desktop and a phone width:
+# The home page's Explore the collections section (NexusCcs::ExploreComponent) in a real browser, at a desktop and a phone width:
 # axe (WCAG 2.2 AA), 44px targets, no sideways scroll, no cropped picture, the fluid mosaic, and no layout shift.
 # The numbers are given to the section (the cache), so the page does not depend on what the shared index holds.
 class HomeExploreSystemTest < ApplicationSystemTestCase
@@ -77,13 +77,12 @@ class HomeExploreSystemTest < ApplicationSystemTestCase
     JS
   end
 
-  test "on a desktop: no axe violations (WCAG 2.2 AA), the collections as the University's listing four to a row, the other sections one mosaic" do
+  test "on a desktop: no axe violations (WCAG 2.2 AA), the collections as the University's listing four to a row, the last section" do
     keep(counts(with_image: true))
     page.current_window.resize_to(1440, 900)
     visit "/"
 
-    assert_selector "section.explore ul.simple-listing > li.simple-listing__item", count: HomeCollections.museums.size + HomeCollections.art_collection.size
-    assert_selector "section.explore .home-art-collection ul.simple-listing > li.simple-listing__item", count: HomeCollections.art_collection.size
+    assert_selector "section.explore ul.simple-listing > li.simple-listing__item", count: HomeCollections.museums.size
     assert_accessible(tags: AXE_TAGS + WCAG22_TAGS)
     assert_empty small_targets
     assert_not sideways_scroll?
@@ -92,30 +91,11 @@ class HomeExploreSystemTest < ApplicationSystemTestCase
     assert_equal 4, boxes.first(4).map(&:first).uniq.size, "four to a row"
     assert_equal 1, boxes.first(4).map { |box| box[1] }.uniq.size, "the first four share a row"
     assert_equal 1, boxes.map { |box| box[2] }.uniq.size, "every card the same width"
-    # places, time and on this day: the same tile in the same mosaic
-    # Object types: a fanned stack (the centre card in front and at full size)
-    assert_selector ".explore-kinds ul.stack > li.stack__item", minimum: 1, maximum: NexusCcs::ExploreComponent::KINDS_SHOWN
-    assert_equal "absolute", page.evaluate_script("getComputedStyle(document.querySelector('.stack__item')).position"), "a fan on a desktop"
-    first = find(".explore-kinds li.stack__item", match: :first)
-    first.hover
-    assert_selector ".explore-kinds li.stack__item.is-centre[data-away='0']", text: first.find("h3").text # pointing at a card makes it the centre
-    # Places: the same fan, without the band of colour; the close-ups band, when today's record can be shown, edge to edge
-    assert_selector ".home-places ul.stack > li.stack__item", minimum: 1, maximum: NexusCcs::ExploreComponent::PLACES_SHOWN if page.has_css?(".home-places", wait: 0)
-    if page.has_css?(".look-closer", wait: 0)
-      assert_equal 1440, page.evaluate_script("Math.round(document.querySelector('.look-closer').getBoundingClientRect().width)"), "the band runs edge to edge"
-    end
-    # Time: the same fanned stack as Classifications and Places (one pattern for the home page's sections)
-    assert_selector ".explore-periods ul.stack > li.stack__item", minimum: 1, maximum: NexusCcs::ExploreComponent::PERIODS_SHOWN if page.has_css?(".explore-periods", wait: 0)
-    # On this day: a cluster of different sizes in one block, each card the same height as the block's row or two
-    if page.has_css?(".home-on-this-day .cluster", wait: 0)
-      heights = page.evaluate_script("[...document.querySelectorAll('.home-on-this-day .cluster__item')].map(li => Math.round(li.getBoundingClientRect().height))")
-      assert_operator heights.uniq.size, :>, 1, "tall and short cards"
-    end
-    assert_no_selector ".explore-card--collage, .place-spot, .home-section .object-card, .explore-card__cta"
     assert_no_overlaps
-    assert_no_selector ".home-visit, #home-ways-in"
-    colours = page.evaluate_script("[...document.querySelectorAll('main > .ccs-section:not(.ccs-section--hero), main > .look-closer')].map(s => getComputedStyle(s).backgroundColor)")
-    assert_equal colours.each_cons(2).count { |a, b| a != b }, colours.size - 1, "the sections' backgrounds alternate"
+    # Explore the collections is the page's last section (Dean, 3 Dec 2026); the site footer follows
+    assert_equal "explore-title", page.evaluate_script("document.querySelector('main > section:last-of-type').getAttribute('aria-labelledby')")
+    assert_no_selector ".home-ways, .explore-kinds, .home-places, .explore-periods, .look-closer, .home-on-this-day, .home-recent"
+    assert_selector "footer.site-footer"
   end
 
   test "on a phone: no axe violations, 44px targets, no sideways scroll, one card to a row" do
@@ -123,7 +103,7 @@ class HomeExploreSystemTest < ApplicationSystemTestCase
     page.current_window.resize_to(390, PHONE_HEIGHT)
     visit "/"
 
-    assert_selector "section.explore ul.simple-listing > li.simple-listing__item", count: HomeCollections.museums.size + HomeCollections.art_collection.size
+    assert_selector "section.explore ul.simple-listing > li.simple-listing__item", count: HomeCollections.museums.size
     assert_accessible(tags: AXE_TAGS + WCAG22_TAGS)
     assert_empty small_targets
     assert_not sideways_scroll?

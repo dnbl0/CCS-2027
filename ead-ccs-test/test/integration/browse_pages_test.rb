@@ -101,14 +101,12 @@ class BrowsePagesTest < ActionDispatch::IntegrationTest
     assert_select ".unavailable-note", /cannot be shown right now\. Please try again in a few minutes/ # the one sentence
   end
 
-  test "the home page's Explore groups link to their full lists" do
-    Rails.cache.write(ExploreEntryPoints::CACHE_KEY, { "collections" => [ [ "University Art Collection", 1 ] ], "kinds" => [ [ "Paintings", 1, [ "paintings" ] ] ], "places" => [ [ "Japan", 1 ] ], "periods" => { ExploreEntryPoints.period_key(1900, 1999) => 1 } }, expires_in: 1.day)
+  test "the home page's Explore the collections links to the full list of collections" do
+    Rails.cache.write(ExploreEntryPoints::CACHE_KEY, { "collections" => [ [ "University Art Collection", 1 ] ] }, expires_in: 1.day)
 
     get "/"
 
-    assert_select "section.explore-kinds a.home-section__link[href='/browse/classifications']"
-    assert_select "section.home-places a.home-section__link[href='/browse/places']"
-    assert_select "section.explore-periods a.home-section__link[href='/browse/time']"
+    assert_select "section.explore a.home-section__link[href='/browse/collections']"
   end
 
   # --- Entity pages (BrowseEntitiesController) and the filter box ---
