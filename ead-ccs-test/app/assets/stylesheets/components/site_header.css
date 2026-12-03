@@ -122,6 +122,8 @@ a.site-header__title:hover { color: var(--ccs-cyan-400); text-decoration: underl
      it did beside the logo, and with large text the two buttons wrap under each other, so nothing scrolls sideways at 320px with
      text at 200% (WCAG 1.4.10; responsive_test.rb) */
   .site-header__bar:has(.site-version) > * { max-width: 100%; }
+  /* the name may still run into the bar's 8px end padding, as it did before (so "Collections Navigator" stays whole at 320px) */
+  .site-header__bar:has(.site-version) > .site-header__title { max-width: calc(100% + var(--ccs-space-2)); }
   .site-version ul { flex-wrap: wrap; }
 
   /* Menu button: 32px icon over a 14px label, like the UniMelb mobile header */
