@@ -17,6 +17,9 @@ module NexusCcs
 
     def path_for(item) = @path.call(item)
 
+    # The University's pictures are served from its sites; one of this site's own (a path under app/assets/images) through the asset pipeline
+    def image_src(item) = HomeCollections.external?(item.image) ? item.image : helpers.asset_path(item.image)
+
     def render? = items.any?
   end
 end

@@ -21,30 +21,19 @@ class HomeExploreTest < ActionDispatch::IntegrationTest
 
   teardown { Rails.cache = @cache }
 
-  test "the home page's sections: the collections and the Art Collection's as the University's listing, record types, places and periods" do
+  test "the home page ends with Explore the collections: one tile a collection, the Art Collection's one tile among them" do
     Rails.cache.write(ExploreEntryPoints::CACHE_KEY, COUNTS, expires_in: 1.day)
 
     get "/"
 
     assert_response :success
     assert_select "section[aria-labelledby=explore-title] h2#explore-title", text: "Explore the collections"
-    assert_select "section.explore ul.simple-listing > li.simple-listing__item", count: HomeCollections.museums.size + HomeCollections.art_collection.size
-    assert_select "section.explore .home-art-collection ul.simple-listing > li.simple-listing__item", count: HomeCollections.art_collection.size
-    assert_select "section.explore-kinds h2", text: "Classifications"
-    assert_select "section.explore-kinds ul.stack > li.stack__item", minimum: 1, maximum: NexusCcs::ExploreComponent::KINDS_SHOWN
-    assert_select "section.explore-kinds .stack__card h3 a[href*='f_inclusive%5Bclassification_ssim%5D%5B%5D=prints']", text: "Prints and drawings"
-    assert_select "section.home-places ul.stack > li.stack__item", maximum: NexusCcs::ExploreComponent::PLACES_SHOWN
-    assert_select "section.home-places .stack__card h3 a.stack__link", text: "Japan"
-    assert_select "section.home-visit", count: 0
-    assert_select "section.explore-periods .stack__card h3 a[href='/browse/periods/1900-1999']", text: "1900–1999" # its own page, as the Time page's tiles open
-  end
-
-  test "every way in opens all the matching records, not only those with images" do
-    Rails.cache.write(ExploreEntryPoints::CACHE_KEY, COUNTS, expires_in: 1.day)
-
-    get "/"
-
-    assert_select "section.explore-kinds a[href*='any_assets=1'], section.explore-periods a[href*='any_assets=1']", minimum: 2
+    assert_select "section.explore ul.simple-listing > li.simple-listing__item", count: HomeCollections.museums.size
+    assert_select "section.explore h3", text: "University of Melbourne Art Collection"
+    assert_select ".home-art-collection", count: 0
+    assert_select "main section.home-section", count: 1 # the sections after it are gone (Dean, 3 Dec 2026)
+    assert_select ".look-closer, .home-on-this-day, .home-recent", count: 0
+    assert_select "footer.site-footer"
   end
 
   test "the entry points come from the indexed records, with their real counts" do
