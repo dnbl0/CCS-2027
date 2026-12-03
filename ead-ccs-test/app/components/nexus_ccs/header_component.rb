@@ -68,6 +68,13 @@ module NexusCcs
       end
     end
 
+    # The search on show, on a results page only (the phone menu's search shows its terms as tags): its query and its other parameters
+    def current_query = (helpers.params[:q] if helpers.controller_name == "catalog" && helpers.action_name == "index")
+
+    def current_search_params = current_query ? helpers.search_state.params_for_search.except(:q) : {}
+
+    def current_terms? = SearchTerms.split(current_query).any?
+
     def with_images_path = helpers.search_action_path(f: { has_digital_asset: [ "with" ] }, search_field: "all_fields")
 
     def help_links

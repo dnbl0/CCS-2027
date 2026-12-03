@@ -159,6 +159,11 @@ class CatalogController < ApplicationController
     config.autocomplete_path = "suggest"
   end
 
+  # The search banner's removable tags (SearchTerms): a form sends the terms already searched as terms[] and the new words as q; they
+  # become one query, the new words another term joined with OR, and the results open at that query's own address (so it is shared,
+  # bookmarked and kept in the history as one search). First of all, before the query rules clean it.
+  prepend_before_action :combine_search_terms, only: :index
+
   # Home page, the Advanced search form again, or the default Digital asset filter: the rules are SearchDefaults'
   before_action :apply_search_defaults, only: :index
   # Does the core have the PDF text field (CCS-36)? Asked on a results page only, at most every ten minutes (PdfTextIndex)
@@ -176,6 +181,14 @@ class CatalogController < ApplicationController
   end
 
   private
+
+  def combine_search_terms
+    return unless params.key?(:terms)
+
+    query = SearchTerms.add(Array(params[:terms]).map(&:to_s), params[:q].to_s)
+    kept = request.query_parameters.except("terms", "q", "page")
+    redirect_to "#{request.path}?#{kept.merge("q" => query).to_query}"
+  end
 
   def blacklight_suggestions
     suggestions_service.suggestions

@@ -16,10 +16,49 @@ class SearchBannerTest < ViewComponent::TestCase
     assert_nil page.find_link("Advanced search")["data-blacklight-modal"]
   end
 
-  test "the real query input keeps the query, so the form works without JavaScript" do
-    render_banner("/catalog?q=art")
+  test "the query is a removable tag in the field, kept with the form as terms[], so the form works without JavaScript" do
+    render_banner("/catalog?q=art&f[collection_ssim][]=Medical+History+Museum&search_field=all_fields")
 
-    assert_selector "input[name=q][value=art]"
+    assert_selector ".search-terms-field ul.search-terms[aria-label='Your search terms'] li.search-terms__tag", count: 1, text: "art"
+    assert_selector "input[type=hidden][name='terms[]'][value=art]", visible: :all
+    # the field is empty, for words to add that broaden the search
+    assert_selector "input[name=q][placeholder='Add additional search terms to broaden your search...']"
+    assert_no_selector "input[name=q][value=art]"
+    remove = page.find("a.search-terms__remove[aria-label='Remove the search term art']")[:href]
+    params = Rack::Utils.parse_nested_query(URI(remove).query)
+    assert_equal "", params["q"], "the search without its one term"
+    assert_equal [ "Medical History Museum" ], params.dig("f", "collection_ssim"), "a tag's removal keeps the filters"
+    assert_equal "all_fields", params["search_field"]
+  end
+
+  test "several terms are several tags; removing one keeps the others" do
+    render_banner("/catalog?q=%28art+deco%29+OR+bauhaus")
+
+    assert_equal [ "art deco", "bauhaus" ], page.all(".search-terms__text").map(&:text)
+    href = page.find("a.search-terms__remove[aria-label='Remove the search term art deco']")[:href]
+    assert_equal "bauhaus", Rack::Utils.parse_nested_query(URI(href).query)["q"]
+  end
+
+  test "no query: no tags, and the field is the plain search box" do
+    render_banner("/catalog?f[collection_ssim][]=Medical+History+Museum")
+
+    assert_no_selector ".search-terms"
+    assert_no_selector "input[name='terms[]']", visible: :all
+    assert_no_selector "input[name=q][placeholder='Add additional search terms to broaden your search...']"
+  end
+
+  test "the banner says which records are shown and for what, as the design has it" do
+    response = Blacklight::Solr::Response.new({ "response" => { "numFound" => 14_537, "start" => 0, "docs" => Array.new(40) { |n| { "id" => "r#{n}" } } } }, {}, blacklight_config: CatalogController.blacklight_config)
+    with_controller_class(CatalogController) do
+      with_request_url("/catalog?q=art") do
+        vc_test_controller.instance_variable_set(:@response, response)
+        render_inline(NexusCcs::SearchBannerComponent.new(blacklight_config: CatalogController.blacklight_config))
+      end
+    end
+
+    assert_selector ".search-banner__title", text: "Search the collection"
+    assert_selector ".search-banner__desc", text: "1–40 search results for art"
+    assert_selector ".search-banner__desc strong", text: "art"
   end
 
   test "the advanced search link carries the current query as a first all-fields clause" do

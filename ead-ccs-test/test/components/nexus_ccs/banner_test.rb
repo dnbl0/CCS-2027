@@ -7,7 +7,7 @@ class BannerTest < ActiveSupport::TestCase
 
   test "the banner copy is the default description until there is a search" do
     assert_match(/Explore artworks, objects, manuscripts/, I18n.t("nexus_ccs.search_banner.description"))
-    assert_equal "Search the collections", I18n.t("nexus_ccs.search_banner.title")
+    assert_equal "Search the collection", I18n.t("nexus_ccs.search_banner.title")
   end
 
   test "the banner styles follow the static page: 48px bar, 720px, visible Advanced search link" do

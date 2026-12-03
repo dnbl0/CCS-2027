@@ -70,7 +70,7 @@ class SiteChromeTest < ActiveSupport::TestCase
     render_header
 
     assert_selector "nav.page-breadcrumbs[aria-label=Breadcrumb] li span[aria-current=page]", text: "Search results"
-    assert_selector "section.search-banner .search-banner__title", text: "Search the collections"
+    assert_selector "section.search-banner .search-banner__title", text: "Search the collection"
     assert_selector "section.search-banner form.search-banner__form"
     assert_no_selector "h1" # the banner title is not a heading: pages render their own h1
     assert_no_selector "nav.topbar" # Blacklight's own top navbar is replaced

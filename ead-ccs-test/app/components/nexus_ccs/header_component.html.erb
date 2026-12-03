@@ -35,7 +35,11 @@
         <div class="site-nav__search">
           <%= form_with url: all_records_path, method: :get, html: { role: "search" } do |form| %>
             <%= form.label :q, "Search Collections Navigator", for: "site-nav-q", class: "visually-hidden" %>
-            <%= form.search_field :q, id: "site-nav-q", placeholder: t("nexus_ccs.header.search"), autocomplete: "off", maxlength: QueryRules::MAX_LENGTH %>
+            <%# On a results page, the terms already searched as removable tags, as in every search bar (SearchTermTagsComponent) %>
+            <div class="search-terms-field">
+              <%= render NexusCcs::SearchTermTagsComponent.new(query: current_query, params: current_search_params, search_field: helpers.params[:search_field]) %>
+              <%= form.search_field :q, id: "site-nav-q", value: nil, placeholder: (current_terms? ? t("nexus_ccs.search_terms.add_placeholder") : t("nexus_ccs.header.search")), autocomplete: "off", maxlength: QueryRules::MAX_LENGTH %>
+            </div>
             <button type="submit" aria-label="<%= t("nexus_ccs.header.search") %>"><%= image_tag "site/icon-search-onaccent.svg", alt: "" %></button>
           <% end %>
         </div>

@@ -1,0 +1,9 @@
+<ul class="search-terms" aria-label="<%= t("nexus_ccs.search_terms.label") %>">
+  <% terms.each_with_index do |term, position| %>
+    <li class="search-terms__tag">
+      <span class="search-terms__text"><%= term %></span>
+      <a class="search-terms__remove" href="<%= remove_path(position) %>" aria-label="<%= t("nexus_ccs.search_terms.remove", term: term) %>"><%= image_tag "site/icon-tag-remove.svg", alt: "", width: 24, height: 24 %></a>
+      <input type="hidden" name="terms[]" value="<%= term %>">
+    </li>
+  <% end %>
+</ul>

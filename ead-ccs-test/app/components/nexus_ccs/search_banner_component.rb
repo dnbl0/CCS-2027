@@ -4,6 +4,9 @@ module NexusCcs
   # Dark banner under the site header: page title, result summary and the search form.
   # Takes the place of Blacklight's light search band (Blacklight::SearchNavbarComponent).
   class SearchBannerComponent < Blacklight::SearchNavbarComponent
+    # The site's search bar: Blacklight's with the terms already searched as removable tags (TermsSearchBarComponent)
+    def search_bar_component_class = NexusCcs::TermsSearchBarComponent
+
     # The gem's default classes size the form with grid columns; the banner sizes it in CSS.
     def search_bar_component
       search_bar_component_class.new(
@@ -38,13 +41,20 @@ module NexusCcs
       response.total.to_i.zero? && helpers.has_search_parameters?
     end
 
+    # With a query, as the design has it: "1–40 search results for TERM" (the records on this page, then the query in bold; the toolbar
+    # under the banner gives the whole count). Without one: the number of records, as before.
     def summary
-      total = helpers.instance_variable_get(:@response)&.total
+      response = helpers.instance_variable_get(:@response)
+      total = response&.total
       return if total.nil? || !helpers.has_search_parameters?
 
       query = helpers.params[:q].presence
-      text = "#{helpers.number_with_delimiter(total)} #{"result".pluralize(total)}"
-      query ? safe_join([ text, " for “#{query}”" ]) : text
+      return "#{helpers.number_with_delimiter(total)} #{"result".pluralize(total)}" unless query
+
+      first = response.start.to_i + 1
+      last = response.start.to_i + Array(response.docs).size
+      range = total.zero? ? "0" : "#{helpers.number_with_delimiter(first)}–#{helpers.number_with_delimiter(last)}"
+      t("nexus_ccs.search_banner.results_for_html", range: range, query: query)
     end
   end
 end
