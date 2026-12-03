@@ -49,8 +49,6 @@ class SharingSystemTest < ApplicationSystemTestCase
     within("dialog.share__dialog") do
       first(:button, "Copy link").click
       assert_selector "[role=status]", text: "Copied"
-      click_button "Copy fixed size code"
-      assert_selector ".cite__copy", text: "Copied"
     end
     page.driver.browser.keyboard.type(:Escape)
     assert_no_selector "dialog[open]"

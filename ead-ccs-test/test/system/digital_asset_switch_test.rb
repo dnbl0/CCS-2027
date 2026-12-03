@@ -22,8 +22,8 @@ class DigitalAssetSwitchSystemTest < ApplicationSystemTestCase
 
     find("#digital-asset-switch").send_keys(:space)
     assert_current_path(/has_digital_asset/)
-    if page.has_selector?("#digital-asset-switch", wait: 1)
-      assert_selector "#digital-asset-switch[aria-checked=true]"
+    # Turbo changes the address before it draws the new page, so wait for the new page's switch (or its absence), not the old one
+    if page.has_selector?("#digital-asset-switch[aria-checked=true]", wait: 5)
       assert focused_switch?, "focus is back on the switch after the page reloads"
       find("#digital-asset-switch").send_keys(:space)
     else
