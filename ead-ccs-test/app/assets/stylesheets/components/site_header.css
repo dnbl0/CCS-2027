@@ -118,7 +118,8 @@ a.site-header__title:hover { color: var(--ccs-cyan-400); text-decoration: underl
 
   /* Menu button: 32px icon over a 14px label, like the UniMelb mobile header */
   .site-header__menu { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--ccs-space-1); width: 74px; height: 96px; padding: 0; border: 0; background: none; color: var(--ccs-white); font: inherit; font-size: var(--ccs-font-size-sm); line-height: 14px; cursor: pointer; }
-  .site-header__menu svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .site-header__menu svg { display: block; width: 32px; height: 32px; }
+  .site-header__menu-open { fill: none; stroke: currentColor; stroke-width: 2; }
   .site-header__menu .site-header__menu-close { display: none; }
   .site-header__menu[aria-expanded="true"] .site-header__menu-open { display: none; }
   .site-header__menu[aria-expanded="true"] .site-header__menu-close { display: block; }

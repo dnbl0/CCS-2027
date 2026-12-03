@@ -196,22 +196,6 @@ dialog.modal {
   padding-bottom: 0.5rem !important; /* to override Blacklight's default */
 }
 
-/* Applied filters --------------------------------- */
-.constraints-container .applied-filter {
-  --bs-btn-border-radius: var(--ccs-radius-pill);
-  font-size: var(--ccs-font-size-2xs);
-}
-
-/* Every pill shows its filter's name, then the value, as Blacklight's demo does ("Collection Title › Grainger Museum Collection"; Dean,
-   3 Dec 2026): the name in the regular weight, then Blacklight's own separator icon (its .filter-name:after), with room either side */
-.constraints-container .applied-filter .filter-name {
-  font-weight: var(--ccs-font-weight-regular);
-}
-
-.constraints-container .applied-filter .constraint-value .filter-name::after {
-  margin-inline: var(--ccs-space-1) var(--ccs-space-2);
-}
-
 .documentHeader h1 {
   color: var(--uom-navy)
 }

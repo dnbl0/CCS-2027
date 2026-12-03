@@ -395,7 +395,7 @@ body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
   font-size: var(--ccs-font-size-sm);
   font-weight: var(--ccs-font-weight-semibold);
   line-height: 1.5rem;
-  letter-spacing: 1.12px;
+  letter-spacing: 0.08em; /* the filter pills' (results_toolbar.css) */
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -409,7 +409,7 @@ body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
   color: var(--ccs-navy-1100);
 }
 
-.search-terms__remove img { display: block; width: 1.5rem; height: 1.5rem; }
+.search-terms__remove svg { display: block; width: 1.5rem; height: 1.5rem; }
 .search-terms__remove:hover { background: var(--ccs-navy-200); }
 .search-terms__remove:focus-visible { outline: 3px solid var(--ccs-focus-ring); outline-offset: -1px; }
 

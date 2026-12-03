@@ -124,7 +124,7 @@
   <button type="button" class="site-header__menu" aria-expanded="false" aria-controls="site-nav"
           data-site-header-target="menu" data-action="site-header#toggleMenu">
     <svg class="site-header__menu-open" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
-    <svg class="site-header__menu-close" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19" /><line x1="19" y1="5" x2="5" y2="19" /></svg>
+    <%= render NexusCcs::Icons::CloseComponent.new(classes: "site-header__menu-close", aria_hidden: true) %>
     <span data-site-header-target="menuLabel"><%= t("nexus_ccs.header.menu") %></span>
   </button>
 </header>
