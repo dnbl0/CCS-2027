@@ -1,5 +1,9 @@
 # Similar records, Featured, Pick of the day and Trending
 
+> **Similar objects (and its labelled rows) were removed from the record page on 3 Dec 2026**: no approved Jira ticket covers it (decision 19
+> in [decisions-2027.md](../../docs/decisions-2027.md); restore guide [removed-features-2027.md](../../docs/removed-features-2027.md)). Featured, Pick of the
+> day and Trending stay (Discover, epic CCS-4). The sections below about Similar objects describe the archived version.
+
 **Update 2026-11-17:** the home page no longer has a Featured and trending section (removed at the user's request). `/discover` and the record page's sections are unchanged; `/discover/frame` is still served but nothing on the home page loads it.
 
 Four ways into the collections that do not need a search. They sit on the record page (Similar records), the home page and

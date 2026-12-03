@@ -5,7 +5,7 @@ require_relative "../support/stub_records"
 require_relative "../support/env_override"
 
 # CCS-112: a record taken out of the site. Every request the app makes to Solr carries the filter (so it is absent from results,
-# counts, facets, the sitemap, Similar records, Related objects, Featured...), and every page that names it answers 410 Gone.
+# counts, facets, the sitemap, Related objects, Featured...), and every page that names it answers 410 Gone.
 # Solr is not needed: the requests are captured below the app (SolrRequests) and answered empty.
 class RecordRemovalTest < ActionDispatch::IntegrationTest
   include SolrRequests
@@ -46,28 +46,20 @@ class RecordRemovalTest < ActionDispatch::IntegrationTest
   test "the browse pages, the sitemap, the header's counts and the Explore tiles ask Solr with the filter" do
     assert_filtered capture_solr { BrowseMenu.counts }, "BrowseMenu"
     assert_filtered capture_solr { ExploreEntryPoints.counts }, "ExploreEntryPoints"
-    assert_filtered capture_solr { BrowseHubs.values(BrowseHubs.find("object-types")) }, "BrowseHubs"
-    assert_filtered capture_solr { BrowseHubs.period_values(Blacklight.default_index.connection) }, "BrowseHubs periods"
+    assert_filtered capture_solr { BrowseHubs.values(BrowseHubs.find("named-collections")) }, "BrowseHubs"
     assert_filtered capture_solr { Sitemap::RecordSource.call }, "Sitemap"
     assert_filtered capture_solr { with_env("SEO_INDEXING" => "on") { get "/sitemaps/1.xml" } }, "the sitemap page"
     assert_response :success
   end
 
-  test "Discovery, Featured, Trending, Similar records, Related objects and record cards ask Solr with the filter" do
+  test "Discovery, Featured, Trending, Related objects and record cards ask Solr with the filter" do
     assert_filtered capture_solr { Discovery.search(q: "*:*") }, "Discovery.search"
     assert_filtered capture_solr { Discovery.fetch([ "emu-other-1" ]) }, "Discovery.fetch"
     assert_filtered capture_solr { FeaturedRecords.pick_of_the_day }, "Pick of the day"
     assert_filtered capture_solr { FeaturedRecords.picks }, "Featured picks" if FeaturedRecords.configured.any?
-    assert_filtered capture_solr { SimilarRecords.for(document) }, "SimilarRecords"
     assert_filtered capture_solr { RelatedObjects.for(document) }, "RelatedObjects"
     assert_filtered capture_solr { RecordSummaries.fetch(q: "*:*") }, "RecordSummaries"
-    assert_filtered capture_solr { get "/catalog/emu-other-1/similar" }, "/similar"
     assert_filtered capture_solr { get "/browse/discover" }, "/browse/discover"
-  end
-
-  test "an entity page's profile asks Solr with the filter" do
-    target = Data.define(:fq).new('creator_ssim:"Judy"')
-    assert_filtered capture_solr { Browse::Profile.call(fq: target.fq) }, "Browse::Profile"
   end
 
   test "records in a list, a selection or a download are left out quietly" do
@@ -107,7 +99,7 @@ class RecordRemovalTest < ActionDispatch::IntegrationTest
     assert_no_match(/Title of|digital-assets|thumbnail/i, response.body, "#{path} must show nothing of the record")
   end
 
-  test "the record page, its citation and its Similar records are 410 Gone with a plain page, noindex, and no metadata" do
+  test "the record page and its citation are 410 Gone with a plain page, noindex, and no metadata" do
     assert_gone "/catalog/#{ID}"
     assert_select ".page-banner h1", "This record has been removed"
     assert_select ".error-page__code", "Error 410"
@@ -116,7 +108,6 @@ class RecordRemovalTest < ActionDispatch::IntegrationTest
     assert_empty css_select("link[rel=canonical]")
 
     assert_gone "/catalog/#{ID}/citation"
-    assert_gone "/catalog/#{ID}/similar"
   end
 
   test "the exports, the manifest, the sensitivity choice, the comparison and an access request are 410 Gone" do
@@ -127,31 +118,15 @@ class RecordRemovalTest < ActionDispatch::IntegrationTest
     assert_gone "/access-requests/new?document_id=#{ID}"
   end
 
-  test "the embed answers 410 inside the frame, with no title and no image" do
-    get "/embed/records/#{ID}"
-
-    assert_response :gone
-    assert_select "h1", "This record has been removed"
-    assert_no_match(/digital-assets/, response.body)
-    assert_match(/noindex/, response.headers["X-Robots-Tag"])
-  end
-
-  test "oEmbed answers 410 with no body" do
-    get "/oembed", params: { url: "http://www.example.com/catalog/#{ID}" }
-
-    assert_response :gone
-    assert_empty response.body
-  end
-
   test "a record that is not removed is unaffected" do
-    with_records(document) { get "/embed/records/emu-other-1" }
+    with_records(document) { get "/catalog/emu-other-1/metadata" }
 
     assert_response :success
   end
 
   test "lifting the suppression brings the record back" do
     SuppressedRecord.unsuppress!(ID)
-    with_records(document(ID)) { get "/embed/records/#{ID}" }
+    with_records(document(ID)) { get "/catalog/#{ID}/metadata" }
 
     assert_response :success
     assert_nil SuppressedRecord.solr_filter

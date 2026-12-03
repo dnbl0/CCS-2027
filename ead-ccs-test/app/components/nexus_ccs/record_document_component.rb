@@ -12,11 +12,11 @@ module NexusCcs
     # Shown in the Copyright card, so not repeated in the details list
     COPYRIGHT_FIELDS = %w[rights_ssim credit_line_tsim].freeze
     # Values that open the search filtered to them (Blacklight's link_to_facet idea), so a visitor can step sideways to more of the same.
-    # Creator, place and subject open their browse page instead (BROWSE_KINDS), and the filter when the value has none. Free text
-    # (description, credit line, dates) is never a link.
+    # Creator, place and subject open the filter on their own field (FILTER_FIELDS; their browse pages were removed on 3 Dec 2026). Free
+    # text (description, credit line, dates) is never a link.
     LINK_FIELDS = %w[collection_ssim named_collection_ssim object_type_ssim classification_ssim material_ssim].freeze
-    # Shown as filters where a browse page does not take them: the field each display field filters on
-    FALLBACK_FILTER_FIELDS = { "subject_ssim" => "subject_ssim", "creator_display_ssim" => "creator_ssim" }.freeze
+    # The field each of these display fields filters on
+    FILTER_FIELDS = { "production_place_ssim" => "production_place_ssim", "subject_ssim" => "subject_ssim", "creator_display_ssim" => "creator_ssim" }.freeze
     # Tags under the byline beside the format and collection: each value its own filtered search (the fields a core may lack yet are
     # simply absent)
     TAG_FIELDS = %w[date_era_ssim region_ssim].freeze
@@ -62,31 +62,22 @@ module NexusCcs
 
     def link_to_value?(row) = row.field.in?(LINK_FIELDS)
 
-    # A record's place, subject and creator values link to the browse page for the value (Browse), where one exists
-    BROWSE_KINDS = { "production_place_ssim" => "places", "subject_ssim" => "subjects", "creator_display_ssim" => "makers" }.freeze
-
-    def browse_path(row, value)
-      kind = BROWSE_KINDS[row.field] or return
-      # creator_display_ssim is "Name (born - died) Role": the page is for the name, which is the record's creator_ssim value it starts with
-      value = creator_name(value) if kind == "makers"
-      Browse.path_for(kind, value) if value
-    end
-
+    # creator_display_ssim is "Name (born - died) Role": the filter is on the name, the record's creator_ssim value it starts with
     def creator_name(display) = Array(document["creator_ssim"]).select { |name| display.start_with?(name) }.max_by(&:length)
 
     def value_path(row, value)
       helpers.search_action_path(filter_query(row.field, value))
     end
 
-    # Where a value in the details leads: its filtered search, its browse page, or nowhere (free text)
+    # Where a value in the details leads: its filtered search, or nowhere (free text)
     def value_link(row, value)
       return value_path(row, value) if link_to_value?(row)
 
-      browse_path(row, value) || fallback_filter_path(row, value)
+      filter_path(row, value)
     end
 
-    def fallback_filter_path(row, value)
-      field = FALLBACK_FILTER_FIELDS[row.field] or return
+    def filter_path(row, value)
+      field = FILTER_FIELDS[row.field] or return
       value = creator_name(value) if row.field == "creator_display_ssim"
       helpers.search_action_path(filter_query(field, value)) if value
     end

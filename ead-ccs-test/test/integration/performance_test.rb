@@ -14,12 +14,9 @@ class PerformanceTest < ActionDispatch::IntegrationTest
     Rails.cache = ActiveSupport::Cache::MemoryStore.new
     SuppressedRecord.ids # the list of removed records (CCS-112) is in memory in a running server: one query in half a minute, not one a page
     Rails.cache.write(BrowseMenu::CACHE_KEY, { BrowseMenu::WITH_IMAGES => 1 }, expires_in: 1.day) # as if already fetched, so no Solr is needed
-    # The home page's Explore section, full-sized (six collection tiles, every kind, five places, every period), so the budget below covers it
+    # The home page's Explore section, full-sized (six collection tiles), so the budget below covers it
     Rails.cache.write(ExploreEntryPoints::CACHE_KEY, {
-      "collections" => Array.new(6) { |n| [ "Collection with a long name number #{n}", 1000 - n ] },
-      "kinds" => ExploreEntryPoints.kinds.map { |label, values| [ label, 500, values ] },
-      "places" => Array.new(5) { |n| [ "Place number #{n}", 900 - n ] },
-      "periods" => ExploreEntryPoints.periods.to_h { |_label, first, last| [ ExploreEntryPoints.period_key(first, last), 500 ] }
+      "collections" => Array.new(6) { |n| [ "Collection with a long name number #{n}", 1000 - n ] }
     }, expires_in: 1.day)
   end
 

@@ -90,16 +90,6 @@ class MediaRefreshTest < ActionDispatch::IntegrationTest
     assert_not_equal image, manifest_image_id
   end
 
-  test "the embed and oEmbed thumbnail carry the token" do
-    with_records(open_record) { get "/embed/records/open-1" }
-    assert_response :success
-    assert_select "img[src*='#{OPEN_THUMBS.first}?v=']"
-
-    with_records(open_record) { get "/oembed", params: { url: "http://www.example.com/catalog/open-1", format: "json" } }
-    assert_response :success
-    assert_match TOKENED, JSON.parse(response.body)["thumbnail_url"]
-  end
-
   test "the comparison page's images carry the token" do
     with_records(open_record) { get "/compare", params: { record: "open-1" } }
     assert_response :success

@@ -175,7 +175,7 @@ class GalleriesTest < ActionDispatch::IntegrationTest
     assert_match(/\Anoindex, nofollow/, css_select("meta[name=robots]").first["content"])
     assert_empty css_select("link[rel=canonical]")
     assert_equal "same-origin", response.headers["Referrer-Policy"]
-    assert_select "link[rel=alternate][type='application/json+oembed']"
+    assert_select "link[rel=alternate][type='application/json+oembed']", 0 # no oEmbed since 3 Dec 2026
   end
 
   test "robots.txt asks crawlers to keep out of galleries and embeds" do
@@ -238,16 +238,16 @@ class GalleriesTest < ActionDispatch::IntegrationTest
     assert_select ".saved-empty__text", text: "This gallery has no records."
   end
 
-  test "it offers Copy link, Cite, Share and embed and Add to my list" do
+  test "it offers Copy link, Cite, Share and Add to my list" do
     list = shared_list
     as_new_visitor
     view_gallery(list)
 
     assert_select ".saved-toolbar button", text: "Copy link"
     assert_select ".saved-toolbar a[href='/galleries/#{list.share_token}/citations']", text: /Cite/
-    assert_select ".saved-toolbar .share__button", text: /Share and embed/
+    assert_select ".saved-toolbar .share__button", text: /\A\s*Share\s*\z/
     assert_select ".saved-toolbar form[action='/galleries/#{list.share_token}/copy'] button", text: "Add to my list"
-    assert_select "dialog.share__dialog textarea", count: 2
+    assert_select "dialog.share__dialog textarea", count: 0 # no embed code since 3 Dec 2026
   end
 
   test "the Cite page cites the gallery's records and returns to the gallery" do

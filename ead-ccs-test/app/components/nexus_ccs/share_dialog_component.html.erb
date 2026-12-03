@@ -32,28 +32,6 @@
               </div>
             </section>
           <% end %>
-
-          <% if embed %>
-            <section class="share__section" aria-labelledby="<%= dom_id %>-embed-heading">
-              <h3 class="share__heading" id="<%= dom_id %>-embed-heading"><%= t("nexus_ccs.share.embed_heading") %></h3>
-              <p class="share__note"><%= t("nexus_ccs.share.embed_intro") %></p>
-              <% { fixed: [ embed.fixed, t("nexus_ccs.share.fixed_label", width: embed.width, height: embed.height), t("nexus_ccs.share.copy_fixed") ],
-                   responsive: [ embed.responsive, t("nexus_ccs.share.responsive_label", width: embed.width), t("nexus_ccs.share.copy_responsive") ] }.each do |kind_of_code, (code, label, copy_label)| %>
-                <div class="share__field" data-controller="clipboard">
-                  <label class="form-label" for="<%= dom_id %>-code-<%= kind_of_code %>"><%= label %></label>
-                  <textarea class="form-control share__code" id="<%= dom_id %>-code-<%= kind_of_code %>" rows="4" readonly spellcheck="false" autocomplete="off" data-clipboard-target="source"><%= code %></textarea>
-                  <div class="share__buttons">
-                    <button type="button" class="cite__copy" data-action="clipboard#copy" data-clipboard-target="button">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="1" /><path d="M5 15V5a1 1 0 0 1 1-1h10" /></svg>
-                      <span data-clipboard-target="label"><%= copy_label %></span>
-                    </button>
-                  </div>
-                  <p class="visually-hidden" role="status" data-clipboard-target="status"></p>
-                </div>
-              <% end %>
-              <p class="share__note"><%= link_to t("nexus_ccs.share.preview"), preview_path, target: "_blank", rel: "noopener" %></p>
-            </section>
-          <% end %>
         </div>
       </div>
     </div>

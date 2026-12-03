@@ -80,7 +80,7 @@ class DataModelTest < ActiveSupport::TestCase
     assert_equal "media_type", facet.group
 
     order = config.facet_fields.keys
-    assert_equal %w[digital_asset_format_ssim colour_ssim has_digital_asset free_reuse], order.last(4) # the open-licence switch sits under it
+    assert_equal %w[digital_asset_format_ssim has_digital_asset free_reuse], order.last(3) # the open-licence switch sits under it (no Colour filter since 3 Dec 2026)
   end
 
   test "a filter's choice says what it is where its value is shown alone (pills show only the value, as on CCS-Static)" do

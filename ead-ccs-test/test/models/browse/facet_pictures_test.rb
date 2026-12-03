@@ -20,12 +20,6 @@ class Browse::FacetPicturesTest < ActiveSupport::TestCase
     assert_equal "a", pictures.value("object_type_ssim", "Print").id, "nothing else carries it: the shown one after all"
   end
 
-  test "a period takes a record dated within it; the earliest period has no first year" do
-    pictures = Browse::FacetPictures.new([ doc("old", year: 850), doc("new", year: 1925) ])
-    assert_equal "new", pictures.period(Browse::Periods.before.class.new(1900, 1999, :century)).id
-    assert_equal "old", pictures.period(Browse::Periods.before).id
-  end
-
   test "a value none of the page's records carries takes a picture of its records anywhere, found in one request for the page's values" do
     pictures = Browse::FacetPictures.new([ doc("a", subject_ssim: "Travel") ])
     asked = []
@@ -43,14 +37,14 @@ class Browse::FacetPicturesTest < ActiveSupport::TestCase
     assert_nil pictures.value("subject_ssim", "Nowhere")
   end
 
-  test "a record whose first value is the one shown is chosen before one that only mentions it (an image mostly orange for Orange)" do
+  test "a record whose first value is the one shown is chosen before one that only mentions it (its main maker)" do
     pictures = Browse::FacetPictures.new([])
-    found = [ doc("mostly-white", colour_ssim: %w[white orange]), doc("mostly-orange", colour_ssim: %w[orange white]) ]
+    found = [ doc("mostly-other", creator_ssim: [ "Other, A", "Ramsay, Hugh" ]), doc("mostly-ramsay", creator_ssim: [ "Ramsay, Hugh", "Other, A" ]) ]
     pictures.define_singleton_method(:elsewhere) do |queries|
       queries.to_h { |query| [ query, found ] }
     end
 
-    pictures.prepare([ [ "colour_ssim", [ "orange" ] ] ])
-    assert_equal "mostly-orange", pictures.value("colour_ssim", "orange").id
+    pictures.prepare([ [ "creator_ssim", [ "Ramsay, Hugh" ] ] ])
+    assert_equal "mostly-ramsay", pictures.value("creator_ssim", "Ramsay, Hugh").id
   end
 end

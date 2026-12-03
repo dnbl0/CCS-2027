@@ -2,7 +2,6 @@
 
 .showcase__placeholder { color: var(--ccs-text-secondary); font-style: italic; }
 
-.home-more .object-cards__list { margin-top: var(--ccs-space-4); }
 
 .lists-help { margin: var(--ccs-space-5) 0; padding: var(--ccs-space-4) var(--ccs-space-5); border: 1px solid var(--ccs-border-default); }
 .lists-help__title { margin: 0 0 var(--ccs-space-2); font-size: var(--ccs-font-size-lg); }

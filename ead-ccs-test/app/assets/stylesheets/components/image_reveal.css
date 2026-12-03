@@ -5,24 +5,21 @@
    reduced motion they simply appear. The frames below are the site's picture frames: walls, clusters, carousels, stacks, the mosaic's
    cards and close-ups (not the University's listing: its picture is its own frame). */
 :root:not(.no-js) :is(
-  .picture-wall__link, .cluster__card, .stack__media,
-  .look-closer__piece, .place-tile__media, .colour-card__pictures, .result-card__media, .object-card__media, .story-card__media, .story__lead-mount
+  .cluster__card, .stack__media,
+  .result-card__media, .object-card__media, .story-card__media, .story__lead-mount
 ) img:not(.is-revealed) {
   opacity: 0;
   animation: image-reveal-late 300ms ease-out 6s forwards;
 }
 :root:not(.no-js) :is(
-  .picture-wall__link, .cluster__card, .stack__media,
-  .look-closer__piece, .place-tile__media, .colour-card__pictures, .result-card__media, .object-card__media, .story-card__media, .story__lead-mount
+  .cluster__card, .stack__media,
+  .result-card__media, .object-card__media, .story-card__media, .story__lead-mount
 ) img { transition: opacity 300ms ease-out; }
 @keyframes image-reveal-late { to { opacity: 1; } }
 
-/* the picture's own colour behind it while it loads (PictureWall's records: their palette's first colour) */
-.picture-wall__link[style*="--tint"], .colour-card__picture[style*="--tint"] { background-color: var(--tint); }
-
 @media (prefers-reduced-motion: reduce) {
-  :root:not(.no-js) :is(.picture-wall__link, .cluster__card, .stack__media,
-    .look-closer__piece, .place-tile__media, .colour-card__pictures, .result-card__media, .object-card__media, .story-card__media, .story__lead-mount) img { transition: none; }
+  :root:not(.no-js) :is(.cluster__card, .stack__media,
+    .result-card__media, .object-card__media, .story-card__media, .story__lead-mount) img { transition: none; }
 }
 
 /* A picture that failed to load (page_loader.js: is-failed): its frame in the brand's navy with the University's crest, never the

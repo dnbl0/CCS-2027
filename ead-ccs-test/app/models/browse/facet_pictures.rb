@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Browse
-  # A picture for each value in an entity page's "ways in" (its kinds of record, periods, places, makers and subjects), so those sections
-  # can be the same picture mosaic as the rest of the page instead of lists of chips. ONE Solr request for the entity's records that have
+  # A picture for each value in a collection, named collection or theme page's "ways in" (its eras and named collections), so those
+  # sections can be the same picture mosaic as the rest of the page instead of lists of chips. ONE Solr request for the page's records that have
   # a picture that may be shown (Browse::Cards::THUMBNAIL_FILTERS: a thumbnail, not sensitive, not restricted; AccessPolicy.view? checked
   # here too), kept for a day; each value then takes the first of those records that carries it, and no picture is used twice on the page.
   # A value none of them carries, or whose records here the page already shows (France has 22 pictured records for its ten kinds of
@@ -12,10 +12,12 @@ module Browse
   class FacetPictures
     ROWS = 400
     ELSEWHERE = 12 # pictures kept for each value from the whole collection (enough to pass over the ones the page already shows)
-    # the fields whose values the sections show (an entity page's, and a collection or theme page's eras and named collections)
-    # (and Explore by colour's colours: their names are ranked, the biggest share of the image first)
-    VALUE_FIELDS = %w[object_type_ssim creator_ssim production_place_ssim subject_ssim date_era_ssim named_collection_ssim colour_ssim].freeze
-    FIELDS = (Profile::FIELDS + VALUE_FIELDS).uniq.freeze
+    # the fields whose values the sections show (a collection or theme page's ways in: its kinds, makers, places, subjects, eras, named collections)
+    VALUE_FIELDS = %w[object_type_ssim creator_ssim production_place_ssim subject_ssim date_era_ssim named_collection_ssim].freeze
+    # What a record's picture needs (the access, sensitivity and classification checks a result card makes) and its date
+    RECORD_FIELDS = %w[id title_tsim thumbnail_path_ssi has_digital_asset_bsi licence_type_ssim digital_asset_metadata_ssm access_condition_ssi
+                       restrictions_tsi digital_asset_advisory_classification_ssim date_start_isi].freeze
+    FIELDS = (RECORD_FIELDS + VALUE_FIELDS).uniq.freeze
     Picture = Data.define(:id, :src)
 
     # avoid: ids of records the page already shows (its Discover mosaic): taken only when nothing else carries the value
@@ -49,7 +51,7 @@ module Browse
       @repository = repository
     end
 
-    # Before the tiles: every value the page will show, as [field, spellings] or a period, looked for in the whole collection too with ONE
+    # Before the tiles: every value the page will show, as [field, spellings], looked for in the whole collection too with ONE
     # request, so a value whose own records here are all shown already (in Discover, or by an earlier tile) still has a picture of its own
     def prepare(wants)
       missing = wants.uniq.to_h { |want| [ query(want), want ] }
@@ -64,9 +66,6 @@ module Browse
 
     # The picture for a value of a field (VALUE_FIELDS), given as one or more spellings (an entity's variants), or nil
     def value(field, *spellings) = pick([ field, spellings ])
-
-    # The picture for a period (Browse::Periods::Period: a first and last year; the earliest has no first)
-    def period(period) = pick(period)
 
     private
 
@@ -90,21 +89,11 @@ module Browse
       end
     end
 
-    def carries?(document, want)
-      if want.is_a?(Array)
-        document[want.first].intersect?(want.last)
-      else
-        (year = document["year"]) && year <= want.last && (want.first.nil? || year >= want.first)
-      end
-    end
+    def carries?(document, want) = document[want.first].intersect?(want.last)
 
-    def leading?(picture, want) = want.is_a?(Array) && want.last.include?(Array(picture[want.first]).first)
+    def leading?(picture, want) = want.last.include?(Array(picture[want.first]).first)
 
-    def query(want)
-      return SolrQuery.field(want.first, want.last) if want.is_a?(Array)
-
-      "date_start_isi:[#{want.first || '*'} TO #{want.last}]"
-    end
+    def query(want) = SolrQuery.field(want.first, want.last)
 
     # { solr query => [{ "id", "src" }, ...] } from one grouped request (a group for each query), or nil when Solr cannot answer
     def elsewhere(queries)

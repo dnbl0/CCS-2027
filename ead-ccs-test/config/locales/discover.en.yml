@@ -17,13 +17,6 @@ en:
         trending:
           heading: "Trending records"
           description: "The records most viewed in the last %{days} days. The count is of page views only: the site does not record who looked."
-    similar:
-      heading: "Similar objects"
-      description: "Objects that share a creator, subject, type of object or place with this one."
-    related:
-      heading: "Related objects"
-    recently_viewed:
-      heading: "Recently viewed"
   seo:
     description:
       discover: "Featured records, the record of the day and the most viewed records in the University of Melbourne's museums and collections."

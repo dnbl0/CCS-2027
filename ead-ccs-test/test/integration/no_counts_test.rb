@@ -58,12 +58,12 @@ class NoCountsTest < ActionDispatch::IntegrationTest
   end
 
   # The Browse views, from a list given through the cache (as BrowsePagesTest does), so they run without an index
-  def with_object_types
+  def with_named_collections
     cache = Rails.cache
     Rails.cache = ActiveSupport::Cache::MemoryStore.new
-    Rails.cache.write(SuppressedRecord.cache_key("browse_hubs/v1/object-types"), [ [ "Lyre", 120 ], [ "Harp", 40 ] ], expires_in: 1.day)
-    Rails.cache.write(SuppressedRecord.cache_key("browse_cards/v4/object-types/wall/v2"),
-                      [ { "label" => "Lyre", "count" => 100, "total" => 120, "image" => { "id" => "r1", "title" => "A lyre", "path" => "https://unimelbourne.widen.net/content/x/jpeg/a.jpeg", "width" => nil, "height" => nil } } ],
+    Rails.cache.write(SuppressedRecord.cache_key("browse_hubs/v1/named-collections"), [ [ "Lyre Gift", 120 ], [ "Harp Gift", 40 ] ], expires_in: 1.day)
+    Rails.cache.write(SuppressedRecord.cache_key("browse_cards/v5/named-collections/wall/v2"),
+                      [ { "label" => "Lyre Gift", "count" => 100, "total" => 120, "image" => { "id" => "r1", "title" => "A lyre", "path" => "https://unimelbourne.widen.net/content/x/jpeg/a.jpeg", "width" => nil, "height" => nil } } ],
                       expires_in: 1.day)
     yield
   ensure
@@ -72,9 +72,9 @@ class NoCountsTest < ActionDispatch::IntegrationTest
 
   def seen_text = Nokogiri::HTML(response.body).css("main").map(&:text).join(" ").squish
 
-  [ "/browse/object-types", "/browse/object-types?view=az", "/browse/object-types?filter=ly" ].each do |path|
+  [ "/browse/named-collections", "/browse/named-collections?view=az", "/browse/named-collections?filter=ly" ].each do |path|
     test "#{path} shows no count" do
-      with_object_types { get path }
+      with_named_collections { get path }
       assert_response :success
       assert_no_match COUNT, seen_text
     end

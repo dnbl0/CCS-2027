@@ -49,41 +49,15 @@ en:
         stop_confirm: "Stop sharing this list? The link will stop working."
         create: "Create share link"
     share:
-      button: "Share and embed"
+      button: "Share"
       button_list: "Share this list"
-      title: "Share and embed"
+      title: "Share"
       title_list: "Share this list"
       link_heading: "Link"
       link_label_record: "Link to this record"
       link_label_gallery: "Link to this gallery"
       copy_link: "Copy link"
       share_sheet: "Share…"
-      embed_heading: "Embed on your website"
-      embed_intro: "Paste this code into the page. The frame shows the title, creator, date and licence, and the image only where the record allows it, with a link back to the full record."
-      fixed_label: "Fixed size, %{width} by %{height} pixels"
-      responsive_label: "Fills the width of its column, up to %{width} pixels"
-      copy_fixed: "Copy fixed size code"
-      copy_responsive: "Copy responsive code"
-      preview: "Preview the embed (opens in a new tab)"
-    embed:
-      site_name: "Collections Navigator"
-      attribution_html: "From %{site}, University of Melbourne."
-      new_tab: "(opens in a new tab)"
-      licence: "Licence: %{licence}"
-      licence_none: "No licence recorded"
-      notice_request: "The image is not shown here. Open the record to ask the collection team for access."
-      notice_sensitive: "The image is not shown here. Open the record to choose whether to view it."
-      view_record: "View the full record"
-      view_gallery:
-        one: "View the gallery (%{count} record)"
-        other: "View the gallery (%{count} records)"
-      no_image: "No image shown"
-      not_found_title: "Not available"
-      not_found_body: "This record or gallery is not available. It may have been removed, or its link may have changed."
-      removed_title: "This record has been removed" # placeholder wording until the University approves it (CCS-112)
-      removed_body: "This record is no longer part of the Collections Navigator."
-      unavailable_title: "Temporarily unavailable"
-      unavailable_body: "This gallery cannot be shown right now. Please try again in a few minutes."
     my_data:
       held:
         shared_lists:

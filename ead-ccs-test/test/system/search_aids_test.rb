@@ -18,12 +18,11 @@ class SearchAidsTest < ApplicationSystemTestCase
   end
 
   [ [ "desktop", 1440 ], [ "390px", 390 ] ].each do |name, width|
-    test "a record page has no labelled rows (More by this creator, From the same place) and no axe violations, at #{name}" do
+    test "a record page has no Similar objects or labelled rows, and no axe violations, at #{name}" do
       page.current_window.resize_to(width, 900)
       visit "/catalog/emu-10247"
 
-      assert_selector "#similar-records" # Similar objects stays
-      assert_no_selector "#similar-creator, #similar-place, #similar-type, #similar-period, .similar-row"
+      assert_no_selector "#similar-records, #similar-creator, #similar-place, #similar-type, #similar-period, .similar-row, #looks-similar"
       assert_selector ".record-details__list a[href*='object_type_ssim']"
       no_sideways_scroll
       shot("record-#{name}")

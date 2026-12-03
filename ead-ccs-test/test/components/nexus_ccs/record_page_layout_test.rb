@@ -75,7 +75,7 @@ class RecordPageLayoutTest < ActiveSupport::TestCase
     assert_selector ".record-actions .compare-actions a[href='/compare?record=emu-1']", text: "Compare images", visible: :all
     assert_selector ".compare-actions form[action='/compare/items'] button", text: "Add to compare", visible: :all
     assert_selector ".record-summary__cite .cite__button", visible: :all
-    assert_selector ".record-summary__share .share__button", text: /Share and embed/, visible: :all
+    assert_selector ".record-summary__share .share__button", text: /\A\s*Share\s*\z/, visible: :all
     assert_no_selector ".access-notice"
   end
 
@@ -188,23 +188,5 @@ class RecordPageLayoutTest < ActiveSupport::TestCase
     assert_selector "h3", text: "Contact the collection team", visible: :all
     assert_selector "strong", text: "emu-umc-1", visible: :all
     assert_selector ".record-about__correction a", text: "Suggest a correction to this record", visible: :all
-  end
-
-  # --- more like this
-  test "More like this is one h2 with an h3 per non-empty sub-section, and no tabs" do
-    related = [ SolrDocument.new("id" => "r1", "title_tsim" => [ "Related one" ]) ]
-    render_inline(NexusCcs::MoreLikeThisComponent.new(document: doc, related: related, recent: []))
-
-    assert_selector "section#more-like-this h2", text: "More like this", count: 1
-    assert_selector "h3", text: "Related objects"
-    assert_no_selector "h3", text: "Recently viewed"
-    assert_no_selector "[role=tablist], [role=tab]"
-    assert_selector ".object-card--text", count: 1
-  end
-
-  test "More like this is not drawn when there is nothing to put in it" do
-    render_inline(NexusCcs::MoreLikeThisComponent.new(document: doc("restrictions_tsi" => [ "Culturally sensitive images" ]), related: [], recent: []))
-
-    assert_no_selector "#more-like-this"
   end
 end

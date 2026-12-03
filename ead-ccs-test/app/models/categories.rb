@@ -15,16 +15,13 @@ module Categories
     # which have no Browse page of their own, keep theirs
     def title = BrowseHubs.find(slug)&.title || I18n.t("nexus_ccs.categories.dimensions.#{slug}.title")
     def intro = BrowseHubs.find(slug)&.intro || I18n.t("nexus_ccs.categories.dimensions.#{slug}.intro")
-    # its one page (docs/ia-audit-handover.md): object types, regions and eras have a page of their own already
-    def path
-      routes = SitePrefix.routes
-      { "object-types" => routes.browse_hub_path("object-types"), "regions" => routes.explore_places_path, "eras" => routes.explore_time_path }[slug] || routes.category_path(slug)
-    end
+    # its one page (docs/ia-audit-handover.md)
+    def path = SitePrefix.routes.category_path(slug)
 
-    # a category whose page is a Browse page of its own (BrowseHubs), not another page
-    def own_page? = %w[classifications materials collections named-collections].include?(slug)
+    # a category whose page is a Browse page of its own (BrowseHubs): all of them since 3 Dec 2026
+    def own_page? = true
     # The collection and named collection values also have a page of their own (CollectionLandingsController)
-    def landing? = %w[collections named-collections].include?(slug)
+    def landing? = true
   end
 
   # What a card needs (NexusCcs::CardLayoutComponent): the label carries the count, so a narrow card that leaves its description out
@@ -33,11 +30,6 @@ module Categories
   Page = Data.define(:tiles, :page, :pages, :sort, :total)
 
   DIMENSIONS = [
-    Dimension.new("object-types", "object_type_ssim"),
-    Dimension.new("classifications", "classification_ssim"),
-    Dimension.new("materials", "material_ssim"),
-    Dimension.new("regions", "region_ssim"),
-    Dimension.new("eras", "date_era_ssim"),
     Dimension.new("collections", "collection_ssim"),
     Dimension.new("named-collections", "named_collection_ssim")
   ].freeze

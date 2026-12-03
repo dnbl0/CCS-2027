@@ -204,8 +204,8 @@ class RecordPageLayoutSystemTest < ApplicationSystemTestCase
 
     assert stops.all? { |stop| stop["ring"] }, stops.reject { |stop| stop["ring"] }.inspect
     # the media band's buttons and toolbar, then the header (Copy), in that order
-    order = [ "Zoom and pan", "Media information", "Full screen", "Copy" ].map { |label| texts.index { |text| text.include?(label) } }
+    order = [ "Media information", "Full screen", "Copy" ].map { |label| texts.index { |text| text.include?(label) } }
     assert_equal order.compact.sort, order.compact, texts.inspect
-    assert_operator order.compact.size, :>=, 3, texts.inspect
+    assert_operator order.compact.size, :>=, 2, texts.inspect
   end
 end
