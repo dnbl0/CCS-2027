@@ -68,7 +68,11 @@ Solr BasicAuth is the one secret that lives in **two places that must stay in sy
 because Solr can't read an env var, it reads a *hashed* password from a file:
 
 1. **`solr/security.json`** (this repo) — the **hashed** password, baked into the Solr
-   image at build time via the `COPY solr/security.json …` line in the `Dockerfile`.
+   image at build time via the `COPY solr/security.json …` line in the `Dockerfile`. Solr 10 reads it from
+   `SOLR_HOME` (`/var/solr/data`), not from where it is copied, so `solr/initdb/10-security-json.sh` copies it there before
+   every start; a host that mounts its own file at `/opt/solr/server/solr/security.json` is copied the same way. If the file
+   is missing or unreadable, Solr does not start: never a core without a password. (Until 3 Dec 2026 the file was not read,
+   and the core answered without one.)
 2. **AWS Secrets Manager** — the **plaintext** password, in `SOLR_PASSWORD` and embedded
    in `SOLR_URL`, which Rails uses to authenticate to Solr.
 
