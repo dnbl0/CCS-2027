@@ -74,6 +74,18 @@ class CookieConsentTest < ApplicationSystemTestCase
     assert_selector BAR
   end
 
+  test "on a phone the buttons stack full width with Cookie preferences above Accept cookies, as on unimelb.edu.au" do
+    page.current_window.resize_to(390, 844)
+    visit "/help"
+    assert_selector BAR
+
+    accept, prefs = %w[all show].map { |role| page.evaluate_script("(() => { const r = document.querySelector('#cc-main .cm__btn[data-role=#{role}]').getBoundingClientRect(); return [r.top, r.width] })()") }
+    assert_operator prefs[0], :<, accept[0], "Cookie preferences should be above Accept cookies"
+    assert_equal accept[1], prefs[1]
+    scroll, client = page.evaluate_script("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+    assert_operator scroll, :<=, client
+  end
+
   test "the page with the bar has no axe violations" do
     visit "/help"
     assert_selector BAR

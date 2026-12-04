@@ -72,6 +72,8 @@
 @import url("components/cluster.css");
 @import url("components/image_reveal.css");
 @import url("components/stories.css");
-/* The University of Melbourne's cookie notice (cookie_consent.js): the library's stylesheet, then the University's own styling of it, last */
-@import url("vendor/cookieconsent.css");
+/* The University of Melbourne's cookie notice (cookie_consent.js): the University's styling, then the library's stylesheet, in the
+   order unimelb.edu.au loads them (its <style> first, tags.tiqcdn.com's cookieconsent.css after). Where an !important rule of each
+   ties, the library's wins, as there: below 640px the buttons stack Cookie preferences above Accept cookies. */
 @import url("vendor/uom_cookie_consent.css");
+@import url("vendor/cookieconsent.css");
