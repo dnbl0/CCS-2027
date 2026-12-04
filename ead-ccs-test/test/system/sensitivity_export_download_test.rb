@@ -64,8 +64,8 @@ class SensitivityExportDownloadTest < ApplicationSystemTestCase
   # Bulk download of digital assets (CCS-167) is gone: the site offers no downloads (Dean, 3 Dec 2026)
   test "the saved page offers no download of digital assets, and is accessible" do
     visit solr_document_path(OPEN)
-    find(".toggle-bookmark-label").click
-    assert_selector ".toggle-bookmark-label.checked"
+    find(".record-summary__save .toggle-bookmark-label").click # the record's own Save (its Related records' cards have theirs)
+    assert_selector ".record-summary__save .toggle-bookmark-label.checked"
 
     visit bookmarks_path
     assert_no_text "Download digital assets"

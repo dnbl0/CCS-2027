@@ -2,9 +2,9 @@
 
 require "test_helper"
 
-# The record page lists up to four Related records: Blacklight's More Like This, from Solr (Dean, 4 Dec 2026). It has no "Recently
-# viewed" or "Similar objects" sections (removed on 3 Dec 2026: no approved Jira ticket). These need the Solr core, so they skip where
-# there is none (the "rails" CI job).
+# The record page lists up to four Related records in their own section, as the search results' cards: Blacklight's More Like This,
+# from Solr (Dean, 4 Dec 2026). It has no "Recently viewed" or "Similar objects" sections (removed on 3 Dec 2026: no approved Jira
+# ticket). These need the Solr core, so they skip where there is none (the "rails" CI job).
 class RecordRelatedTest < ActionDispatch::IntegrationTest
   setup do
     @cache = Rails.cache
@@ -27,10 +27,25 @@ class RecordRelatedTest < ActionDispatch::IntegrationTest
     get path_for(first)
 
     assert_response :success
-    assert_select "#related-records-heading", text: "Related records"
-    links = css_select("li.more_like_this_document a")
+    assert_select "section.record-related #related-records-heading", text: "Related records"
+    links = css_select(".record-related .result-card .document-title-heading a")
     assert_includes 1..4, links.size
     assert(links.none? { |link| link["href"].end_with?(path_for(first)) }, "the record is not related to itself")
+    assert_select ".record-main__side .record-related", count: 0, message: "its own section, not in the side column"
+  end
+
+  test "a related record the visitor saved says Saved on its card, and the others say Save" do
+    first, = records_of_one_type
+    get path_for(first)
+    saved_id = css_select(".record-related .result-card").first["data-document-id"]
+    saved = css_select(".record-related .result-card .document-title-heading a").first["href"].split("/").last
+    put "/bookmarks/#{saved}", xhr: true, headers: { "Accept" => "application/json" }
+    assert_response :success
+
+    get path_for(first)
+
+    assert_select ".record-related .result-card[data-document-id='#{saved_id}'] .toggle-bookmark-label.checked", text: /Saved/
+    assert_select ".record-related .result-card:not([data-document-id='#{saved_id}']) .toggle-bookmark-label.checked", count: 0
   end
 
   test "a record page has no Similar objects frame, and no Recently viewed section" do
