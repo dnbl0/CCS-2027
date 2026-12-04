@@ -14,7 +14,9 @@ module RobotsTxt
   def self.to_s(base_url)
     return "# Search engines are not invited to this copy of the site.\nUser-agent: *\nDisallow: /\n" unless BotControls.indexing?
 
-    lines = [ "# Collections Navigator, University of Melbourne. See /llms.txt for how the site's content may be used." ]
+    lines = [ "# Collections Navigator, University of Melbourne." ]
+    # Named only while /llms.txt is served (it stays off until its wording is approved), so the pointer is never a 404
+    lines[0] += " See #{base_url}/llms.txt for how the site's content may be used." if BotControls.llms_txt?
     if BotControls.enabled?
       lines << "# AI training crawlers and bulk scrapers are not welcome (list: config/ai_crawlers.yml)."
       lines += BotControls.disallowed_crawlers.map { |agent| "User-agent: #{agent}" }
