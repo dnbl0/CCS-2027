@@ -90,17 +90,9 @@ class MediaRefreshTest < ActionDispatch::IntegrationTest
     assert_not_equal image, manifest_image_id
   end
 
-  test "the comparison page's images carry the token" do
-    with_records(open_record) { get "/compare", params: { record: "open-1" } }
-    assert_response :success
-    assert_select "img[src*='?v=']"
-  end
-
   test "a withheld or unchosen sensitive record shows no asset path, versioned or not, anywhere" do
     [ withheld, sensitive ].each do |record|
       with_records(record) do
-        get "/compare", params: { record: record.id }
-        assert_not_includes response.body, "/digital-assets/", record.id
         get "/catalog/#{record.id}/manifest.json"
         assert_response :not_found
         assert_not_includes response.body, "/digital-assets/", record.id

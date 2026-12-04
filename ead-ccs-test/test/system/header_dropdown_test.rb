@@ -40,7 +40,8 @@ class HeaderDropdownTest < ApplicationSystemTestCase
     visit root_path
     find(".site-nav__trigger", text: "Saved").click
     assert_selector "#site-nav-saved", visible: :visible
-    %w[Saved\ records Saved\ lists Saved\ searches Search\ history Compare\ images].each { |label| assert_selector "#site-nav-saved a", text: label }
+    %w[Saved\ records Saved\ lists Saved\ searches Search\ history].each { |label| assert_selector "#site-nav-saved a", text: label }
+    assert_no_selector "#site-nav-saved a", text: "Compare images"
     page.save_screenshot(Rails.root.join("tmp/screenshots/my_saved_items_desktop.png").to_s)
 
     within("#site-nav-saved") { click_link "Search history" }

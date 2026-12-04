@@ -2,7 +2,7 @@
 
 module NexusCcs
   # What a visitor can do with a record, in one plain column beside the media (a strip that wraps below 1200px): the access notice
-  # of a view-only record (it carries the request link), then Save, Add to list, Compare, Cite and Share and embed. The access chip
+  # of a view-only record (it carries the request link), then Save, Add to list, Cite and Share. The access chip
   # is in the slim toolbar under the image (DigitalAssetsComponent),
   # and a withheld record's notice is where its media would be. Nothing here is sticky.
   class RecordActionsComponent < ViewComponent::Base
@@ -19,8 +19,6 @@ module NexusCcs
     def assets? = RecordMedia.assets?(document)
 
     def notice? = assets? && tier == :view_only
-
-    def compare? = media.shown? && media.images.any?
 
     def saved_records? = Rails.configuration.x.saved_records
   end

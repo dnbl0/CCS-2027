@@ -2,7 +2,7 @@
  * A record's media: the large image on the page itself (no dark band, no minimum height), shown whole at its own shape, with a
  * slim toolbar directly under it (the access chip and licence on the left; "Media information", "Full screen" and Download on the
  * right, with text labels) and the "Media metadata" panel opening under the toolbar. With several images the rest are a row of
- * thumbnails under the large one. Dark only in full screen and in the zoom viewer (media_viewer.css).
+ * thumbnails under the large one. Dark only in full screen.
  * Markup: NexusCcs::DigitalAssetsComponent; behaviour: controllers/media_viewer_controller.js.
  */
 .digital-assets {
@@ -300,3 +300,29 @@
 .digital-assets__video { max-width: 100%; max-height: 70vh; }
 .digital-assets__audio { width: 100%; max-width: 40rem; }
 .digital-assets__media figcaption, .digital-assets__pdf { color: inherit; margin-top: 0.5rem; }
+
+/* Text under the media, and the figure as a positioning context (from media_viewer.css, removed with Compare on 4 Dec 2026) */
+.digital-assets__main {
+  position: relative;
+}
+
+.digital-assets__unsupported,
+.digital-assets__unplayable,
+.digital-assets__transcript {
+  margin: var(--ccs-space-2) 0 0;
+  color: inherit;
+  font-size: var(--ccs-font-size-sm);
+}
+
+/* A video or recording browsers cannot play: the message, then the download or request link (a 24px target, WCAG 2.5.8) */
+.digital-assets__unplayable p {
+  margin: 0 0 var(--ccs-space-2);
+}
+
+/* The link takes the media band's light text: the site's link rule, :is(main, #main-container, ...) a, is ID-specific, so this
+   matches it, or its dark blue would sit on the band's near-black (about 1.9:1, WCAG 1.4.3 needs 4.5:1) */
+:is(main, #main-container) .digital-assets__unplayable a {
+  display: inline-block;
+  min-height: 1.5rem;
+  color: inherit;
+}

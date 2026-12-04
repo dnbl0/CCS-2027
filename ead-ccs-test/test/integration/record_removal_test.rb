@@ -109,11 +109,10 @@ class RecordRemovalTest < ActionDispatch::IntegrationTest
     assert_gone "/catalog/#{ID}/citation"
   end
 
-  test "the exports, the manifest, the sensitivity choice, the comparison and an access request are 410 Gone" do
+  test "the exports, the manifest, the sensitivity choice and an access request are 410 Gone" do
     assert_gone "/catalog/#{ID}/metadata"
     assert_gone "/catalog/#{ID}/manifest.json"
     assert_gone "/catalog/#{ID}/sensitivity", method: :post, params: { choice: "view" }
-    assert_gone "/compare/items", method: :post, params: { id: ID }
     assert_gone "/access-requests/new?document_id=#{ID}"
   end
 

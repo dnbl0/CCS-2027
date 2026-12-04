@@ -1,12 +1,5 @@
 en:
   nexus_ccs:
-    # Zoom buttons on the compare page (compare/show)
-    zoom:
-      controls_for: "Zoom controls for %{title}"
-      zoom_in: "Zoom in"
-      zoom_out: "Zoom out"
-      reset: "Reset view"
-      full_screen: "Full screen"
     # The record image's media metadata panel and advisory (DigitalAssetsComponent, StockRecordFields)
     digital_assets:
       advisory: >-
@@ -83,17 +76,3 @@ en:
       address: "Address"
       connect_heading: "Connect with us"
       homepage: "The University of Melbourne homepage"
-    # The compare page's toolbar and panes (compare/show); the rest of its text is in compare.en.yml
-    compare_page:
-      link_zoom: "Link zoom and pan"
-      add_pane: "Add a pane"
-      remove_pane: "Remove a pane"
-      clear: "Clear comparison"
-      accession_number: "Accession number"
-      licence: "Licence"
-      not_stated: "Not stated"
-      showing: "Showing"
-      image: "Image"
-      image_of: "Image %{position} of %{count}"
-      remove: "Remove"
-      remove_label: "Remove from compare: %{title}"

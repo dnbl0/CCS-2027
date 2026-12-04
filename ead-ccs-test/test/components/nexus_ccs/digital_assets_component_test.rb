@@ -88,7 +88,7 @@ class DigitalAssetsComponentTest < ActiveSupport::TestCase
   end
 
   test "the unplayable link takes the media band's light text, as specific as the site's ID-scoped link rule" do
-    css = Rails.root.join("app/assets/stylesheets/components/media_viewer.css").read
+    css = Rails.root.join("app/assets/stylesheets/components/digital_assets.css").read
     assert_match(/:is\(main, #main-container\) \.digital-assets__unplayable a \{[^}]*color: inherit;/, css)
   end
 

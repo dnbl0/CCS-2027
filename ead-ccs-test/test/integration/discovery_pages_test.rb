@@ -204,12 +204,12 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "/browse/categories"
   end
 
-  test "the header has no Browse menu (Dean, 3 Dec 2026); Saved explains saving and compares" do
+  test "the header has no Browse menu (Dean, 3 Dec 2026); Saved explains saving, and has no Compare (removed 4 Dec 2026)" do
     get "/browse/stories"
 
     assert_select "#site-nav-browse", count: 0
     assert_select "#site-nav button.site-nav__trigger", text: /Browse/, count: 0
-    assert_select "#site-nav-saved a[href='/compare']", text: "Compare images"
+    assert_select "#site-nav-saved a[href*='/compare']", count: 0
     assert_select "#site-nav-saved a[href='/search-history']"
     assert_select "#site-nav-saved a[href='/lists#how-saving-works']", text: "How saving and sharing work"
   end

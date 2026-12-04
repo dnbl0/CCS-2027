@@ -95,7 +95,6 @@ module NexusCcs
         links << SiteNavigation::Link.new(I18n.t("nexus_ccs.saved_searches.title"), helpers.saved_searches_path)
       end
       links << SiteNavigation::Link.new(I18n.t("nexus_ccs.search_history.title"), helpers.search_history_page_path)
-      links << SiteNavigation::Link.new(I18n.t("nexus_ccs.compare.menu"), helpers.compare_path) # reachable again once items are added
       # How Save, lists and shared galleries work: a short explainer on the lists page
       links << SiteNavigation::Link.new(I18n.t("nexus_ccs.lists_help.link"), helpers.lists_path(anchor: "how-saving-works")) if Rails.configuration.x.saved_records
       links
