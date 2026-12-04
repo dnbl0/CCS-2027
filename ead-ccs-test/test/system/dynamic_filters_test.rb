@@ -17,6 +17,9 @@ class DynamicFiltersSystemTest < ApplicationSystemTestCase
     assert_accessible
 
     find("#facet-object_type_ssim .facet-select", match: :first).send_keys(:enter)
+    # The new page first: the filter was already open on the old one, Turbo changes the address when the visit starts, and focus
+    # leaves the link while the page loads. The announcement is made once the new page is in and focus is back.
+    assert_selector "#sidebar [role=status]", text: /results, 1 filter applied/, visible: :all, wait: 6
 
     assert_selector "#facet-object_type_ssim.show", wait: 6
     assert_equal "true", find("#sidebar .accordion-button", text: "Object Type")["aria-expanded"]
@@ -51,5 +54,22 @@ class DynamicFiltersSystemTest < ApplicationSystemTestCase
     assert_equal "filters-toggle", page.evaluate_script("document.activeElement.className.split(' ')[0]")
   ensure
     page.driver.resize(1440, 900)
+  end
+
+  # A year filter's Apply submits a form, not a link: the filters stay open and focus stays on the year filter all the same
+  test "applying a year range keeps the open filters open and focus on the year filter" do
+    visit search_catalog_path(q: "", any_assets: "1")
+    find(".accordion-button[aria-controls='facet-collection_ssim']").click
+    find(".accordion-button[aria-controls='facet-date_start_isi']").click
+    assert_selector "#facet-date_start_isi.show"
+    within(".blacklight-date_start_isi") do
+      fill_in "From", with: "1900"
+      fill_in "To", with: "1950"
+      click_button "Apply"
+    end
+    assert_selector "#sidebar [role=status]", text: /results, 1 filter applied/, visible: :all, wait: 6
+
+    assert_selector "#facet-collection_ssim.show", visible: :all
+    assert_equal "facet-date_start_isi", active_id
   end
 end
