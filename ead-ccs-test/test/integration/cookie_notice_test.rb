@@ -19,8 +19,8 @@ class CookieNoticePagesTest < ActionDispatch::IntegrationTest
       assert_select "section.cookie-notice", 0, path
     end
     manifest = File.read(Rails.root.join("app/assets/stylesheets/application.css"))
-    assert_includes manifest, %(@import url("vendor/cookieconsent.css");)
-    assert_includes manifest, %(@import url("vendor/uom_cookie_consent.css");)
+    # the University's styling before the library's, the order unimelb.edu.au loads them (ties go to the library, as there)
+    assert_operator manifest.index(%(@import url("vendor/uom_cookie_consent.css");)), :<, manifest.index(%(@import url("vendor/cookieconsent.css");))
   end
 
   test "the old bar's form is gone" do
