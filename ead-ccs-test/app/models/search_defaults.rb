@@ -6,7 +6,8 @@
 #   2. The Advanced search form sent with nothing in it: the form again, with a notification, instead of every record.
 #   3. No Digital asset choice made: the same search with "With a digital asset" on (docs/adr/0004; the switch beside sort, DigitalAssetSwitch). Taking that
 #      filter off leaves the `any_assets` marker (DigitalAssetFilterField), which stops it coming back. Advanced
-#      searches are left alone: the visitor sets Digital asset on the form.
+#      searches are left alone: the visitor sets Digital asset on the form. So is an Accession number search (CCS-561): the
+#      visitor is looking for one record, which must be found whether it has a digital asset or not.
 #
 # Rules 1 and 3 are for the catalog itself; controllers built on it (BookmarksController) get rule 2 only.
 #
@@ -42,6 +43,7 @@ module SearchDefaults
 
   def self.wants_default_filter?(query)
     return false if query.empty? || query[DigitalAssetFilterField::ANY_ASSETS_PARAM].present? || query["clause"].present?
+    return false if AccessionSearch.search?(query)
 
     filters(query)[DIGITAL_ASSET_FIELD].blank?
   end
