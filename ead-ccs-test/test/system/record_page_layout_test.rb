@@ -279,6 +279,47 @@ class RecordPageLayoutSystemTest < ApplicationSystemTestCase
     assert_operator copyright["top"], :>=, details["bottom"]
   end
 
+  # The side column (Dean, 4 Dec 2026): the record's tools in one card, then two cards with one job each, in one frame and one title
+  # style: Copyright and use (rights only) and Contact the collection team (its own card, with the column's one filled button).
+  # Related records are a full-width section under both columns (#141), not part of it.
+  SIDE_CARDS = %w[.record-actions__row .record-copyright .record-contact].freeze
+
+  test "the side column: the record's tools in one card, then Copyright and use and Contact the collection team, matching cards" do
+    open_record(VARIANTS.fetch("one image, open"), "desktop")
+
+    parts = page.evaluate_script("[...document.querySelector('.record-main__side').children].map(c => ['record-summary__actions', 'record-copyright', 'record-contact'].find(n => c.classList.contains(n)) || c.className)")
+    assert_equal %w[record-summary__actions record-copyright record-contact], parts
+    assert_selector "section.record-contact[aria-labelledby=contact-collection-heading] h2#contact-collection-heading", text: "Contact the collection team"
+    assert_no_selector "aside.record-copyright .contact-collection"
+    assert_selector "aside.record-copyright a.arrow-link.arrow-link--icon[href='/help#copyright']", text: "About copyright and terms of use"
+
+    frames = page.evaluate_script("#{SIDE_CARDS.to_json}.map(s => { const e = document.querySelector('.record-main__side ' + s), c = getComputedStyle(e); return [Math.round(e.getBoundingClientRect().width), c.borderTopWidth, c.borderTopColor] })")
+    # (the tools card's own background is the border colour: it shows through the 1px gaps as the rules between its white cells)
+    assert_equal 1, frames.uniq.size, "every side card the column's width, with one border: #{frames}"
+    titles = page.evaluate_script("['.record-copyright__title', '.record-contact .contact-collection__heading'].map(s => { const c = getComputedStyle(document.querySelector(s)); return [c.fontFamily, c.fontSize, c.fontWeight, c.color] })")
+    assert_equal 1, titles.uniq.size, "every side card title in one style: #{titles}"
+    assert_operator titles.first[1].to_f, :<, page.evaluate_script("parseFloat(getComputedStyle(document.querySelector('.record-details__title')).fontSize)"), "side titles are smaller than Object details"
+
+    tools = page.evaluate_script("[...document.querySelectorAll('.record-actions__row :is(.toggle-bookmark-label, .list-menu__button:not([hidden]), .cite__button, .share__button)')].map(b => { const r = b.getBoundingClientRect(), card = document.querySelector('.record-actions__row').getBoundingClientRect(); return [Math.round(r.height), r.left >= card.left - 1 && r.right <= card.right + 1 && r.top >= card.top - 1 && r.bottom <= card.bottom + 1, getComputedStyle(b).borderTopWidth] })")
+    assert_equal 4, tools.size
+    assert tools.all? { |height, inside, _| height >= 44 && inside }, "each tool at least 44px tall, inside the one card: #{tools}"
+    assert tools.all? { |_, _, border| border == "0px" }, "the tools are cells of one card, not four boxes: #{tools}"
+
+    filled = page.evaluate_script("[...document.querySelectorAll('.record-main__side a, .record-main__side button')].filter(e => e.getClientRects().length && !['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'].includes(getComputedStyle(e).backgroundColor)).map(e => e.textContent.replace(/\\s+/g, ' ').trim())")
+    assert_equal [ "Contact us about this record" ], filled, "Contact us is the column's one filled button"
+    button, content = page.evaluate_script("[document.querySelector('.contact-collection__button').getBoundingClientRect().width, document.querySelector('.record-contact').clientWidth]")
+    assert_operator button, :>=, content - 2 * 24 - 1, "Contact us spans its card"
+  end
+
+  test "on a phone the side column's cards follow the details, in the same order, with no sideways scroll" do
+    open_record(VARIANTS.fetch("one image, open"), "phone")
+
+    boxes = page.evaluate_script("['.record-main__details', '.record-copyright', '.record-contact'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)] })")
+    boxes.each_cons(2) { |above, below| assert_operator below[0], :>=, above[1], "#{boxes}" }
+    assert_equal false, page.evaluate_script("document.documentElement.scrollWidth > document.documentElement.clientWidth")
+    assert_accessible(tags: AXE_TAGS + WCAG22_TAGS, except: [ "region" ])
+  end
+
   test "the Copyright card is always open and states the record's rights, on a phone and a desktop" do
     %w[phone desktop].each do |width|
       open_record({}, width)

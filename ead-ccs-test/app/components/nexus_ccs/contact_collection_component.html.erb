@@ -1,14 +1,16 @@
-<div class="contact-collection" aria-labelledby="contact-collection-heading" role="group">
+<%# a group named by its heading inside another card; on the record page its section is already named by the heading %>
+<div class="contact-collection"<% if heading_level == 3 %> aria-labelledby="contact-collection-heading" role="group"<% end %>>
   <div class="contact-collection__head">
-    <h3 id="contact-collection-heading" class="contact-collection__heading">Contact the collection team</h3>
+    <%= content_tag "h#{heading_level}", "Contact the collection team", id: "contact-collection-heading", class: "contact-collection__heading" %>
     <%= render NexusCcs::HelpTipComponent.new(topic: :contact) %>
   </div>
-  <%# Contact us (CCS-501): the request form, which asks what the request is about and confirms it was sent %>
+  <%# who is contacted, then Contact us (CCS-501): the request form, which asks what the request is about and confirms it was sent %>
+  <% if contact %><p class="contact-collection__team"><%= contact.collection %></p><% end %>
   <p class="contact-collection__form">
     <a class="btn btn-primary contact-collection__button" href="<%= contact_path %>">Contact us<span class="visually-hidden"> about this record</span></a>
   </p>
+  <div class="contact-collection__more">
   <% if contact %>
-    <p class="contact-collection__team"><%= contact.collection %></p>
     <% if contact.email? %>
       <p class="contact-collection__action">
         Or email <a href="<%= mailto %>"><%= contact.address %></a>. The message starts with this record's details.
@@ -26,4 +28,5 @@
   <% if request_access? %>
     <p class="contact-collection__access">To view or download this record's digital assets, <a href="<%= request_access_path %>">Request access</a>.</p>
   <% end %>
+  </div>
 </div>

@@ -98,11 +98,12 @@
               <% end %>
             </dl>
           <% end %>
-          <p class="record-copyright__terms"><%= link_to t("nexus_ccs.record_page.copyright.terms"), terms_path %></p>
-          <div class="record-copyright__contact">
-            <%= render NexusCcs::ContactCollectionComponent.new(document: document, url: helpers.solr_document_url(document)) %>
-          </div>
+          <p class="record-copyright__terms"><%= link_to t("nexus_ccs.record_page.copyright.terms"), terms_path, class: "arrow-link arrow-link--icon" %></p>
         </aside>
+        <%# Its own card (Dean, 4 Dec 2026): who to ask and how, apart from the record's rights %>
+        <section class="record-card record-contact" aria-labelledby="contact-collection-heading">
+          <%= render NexusCcs::ContactCollectionComponent.new(document: document, url: helpers.solr_document_url(document), heading_level: 2) %>
+        </section>
         </div>
       </div>
     </div>

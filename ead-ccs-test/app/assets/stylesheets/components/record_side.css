@@ -1,0 +1,88 @@
+/*
+ * The record page's side column (.record-main__side; Dean, 4 Dec 2026). Three parts, one job each, in one frame and one title style:
+ *   1. the record's tools: Save, Add to list, Cite and Share as the cells of one card (RecordActionsComponent), quiet, as utilities;
+ *   2. Copyright and use: the record's rights only, then an arrow link to the terms;
+ *   3. Contact the collection team: its own card (ContactCollectionComponent, heading_level 2): who is asked, the column's one filled
+ *      button (Contact us), then the other ways under a rule.
+ * From 1024px the column stands beside the details; below it the column is display: contents (film_polish.css) and its parts follow
+ * the details in this order. Markup: NexusCcs::RecordDocumentComponent. Guarded by test/system/record_page_layout_test.rb.
+ */
+
+/* The order below 1024px: summary, tools, details, Copyright and use (film_polish.css), then Contact */
+.record--classic .record-contact { order: 5; }
+
+/* 1. The tools: one bordered card; a 1px gap over the border colour draws the rules between the cells, so nothing is clipped (the
+      Add to list menu opens below its cell) and a lone last cell fills its row instead of leaving a hole */
+.record--classic .record-actions { gap: var(--ccs-space-3); }
+.record--classic .record-actions__row {
+  display: flex; flex-wrap: wrap; gap: 1px; align-items: stretch;
+  border: 1px solid var(--ccs-border-panel); background: var(--ccs-border-panel);
+}
+.record--classic .record-actions__row .record-summary__save { display: contents; }
+.record--classic .record-actions__row :is(.save-control, .list-menu, .record-summary__cite, .record-summary__share) {
+  flex: 1 1 calc(50% - 1px); min-width: 0; margin: 0; background: var(--ccs-white);
+}
+.record--classic .record-actions__row :is(.save-control form, .save-control .toggle-bookmark, .cite, .share) { display: block; width: 100%; height: 100%; margin: 0; }
+.record--classic .list-menu { position: relative; }
+.record--classic .record-actions__row :is(.save-control .toggle-bookmark .toggle-bookmark-label, .list-menu__button, .cite__button, .share__button) {
+  display: flex; align-items: center; justify-content: center; gap: var(--ccs-space-2); box-sizing: border-box; width: 100%; height: 100%;
+  min-height: 3rem; margin: 0; padding: var(--ccs-space-2) var(--ccs-space-3); border: 0; border-radius: var(--ccs-radius-none);
+  background: var(--ccs-white); font-size: var(--ccs-font-size-ui); font-weight: var(--ccs-font-weight-semibold); line-height: 1.2;
+  color: var(--ccs-navy-1100); text-align: center; text-decoration: none; cursor: pointer;
+}
+.record--classic .record-actions__row :is(.save-control .toggle-bookmark .toggle-bookmark-label, .list-menu__button, .cite__button, .share__button):hover {
+  background: var(--ccs-cyan-100); color: var(--ccs-navy-1100);
+}
+/* inside the cell, so the ring is never under a neighbouring cell */
+.record--classic .record-actions__row :is(.list-menu__button, .cite__button, .share__button):focus-visible,
+.record--classic .record-actions__row .save-control .toggle-bookmark:focus-within .toggle-bookmark-label {
+  outline: 3px solid var(--ccs-focus-ring); outline-offset: -3px;
+}
+.record--classic .record-actions__row :is(.save-control__text, .list-menu__text) { text-decoration: none !important; }
+.record--classic .record-actions__row .list-menu__button[hidden] { display: none; }
+.record--classic .record-actions .access-notice { margin: 0; }
+/* Below 768px Cite and Share sit in "More actions" (record_page.css): the disclosure is a full-width cell of the card, its two
+   actions a row of cells under its summary */
+@media (max-width: 767px) {
+  .record--classic .record-actions__more { flex: 1 1 100%; background: var(--ccs-white); }
+  .record--classic .record-actions__more > summary { justify-content: center; min-height: 3rem; padding-inline: var(--ccs-space-3); }
+  .record--classic .record-actions__more > summary:focus-visible { outline-offset: -3px; }
+  .record--classic .record-actions__more-body { display: flex; flex-wrap: wrap; gap: 1px; padding: 0; border-top: 1px solid var(--ccs-border-panel); background: var(--ccs-border-panel); }
+}
+
+/* 2 and 3. The cards: one padding, and one title style, a step below the details' "Object details" */
+.record--classic :is(.record-copyright, .record-contact) { padding: var(--ccs-space-5); }
+.record--classic .record-copyright__title,
+.record--classic .record-contact .contact-collection__heading {
+  margin: 0; padding: 0; font-family: var(--ccs-font-heading); font-size: var(--ccs-font-size-xl);
+  font-weight: var(--ccs-font-weight-semibold); line-height: 1.25; color: var(--ccs-navy-1100);
+}
+
+/* 2. Copyright and use */
+.record--classic .record-copyright__list { padding: var(--ccs-space-3) 0 0; }
+.record--classic .record-copyright__none { margin-top: var(--ccs-space-3); padding: 0; }
+.record--classic .record-copyright__terms {
+  margin: var(--ccs-space-3) 0 0; padding: var(--ccs-space-2) 0 0; border-top: 1px solid var(--record-rule);
+}
+.record--classic .record-copyright__terms .arrow-link { min-height: 44px; font-size: var(--ccs-font-size-ui); color: var(--record-link); text-decoration: none; }
+.record--classic .record-copyright__terms .arrow-link:hover { color: var(--ccs-text-link-hover); text-decoration: underline; }
+
+/* 3. Contact the collection team */
+/* the component's own rule and padding are for when it sits inside another card; here the card is the frame */
+.record--classic .record-contact .contact-collection { padding: 0; border: 0; }
+.record--classic .record-contact .contact-collection__head { align-items: center; }
+.record--classic .record-contact .contact-collection__team {
+  margin: var(--ccs-space-1) 0 0; font-size: var(--ccs-font-size-sm); font-weight: var(--ccs-font-weight-semibold); color: var(--ccs-text-secondary);
+}
+.record--classic .record-contact .contact-collection__form { margin: var(--ccs-space-4) 0 0; }
+.record--classic .record-contact a.contact-collection__button {
+  display: flex; justify-content: center; align-items: center; width: 100%; min-height: 3rem;
+  font-size: var(--ccs-font-size-md); font-weight: var(--ccs-font-weight-semibold);
+}
+.record--classic .record-contact .contact-collection__more {
+  margin-top: var(--ccs-space-4); padding-top: var(--ccs-space-3); border-top: 1px solid var(--record-rule);
+  font-size: var(--ccs-font-size-sm); line-height: 1.5; color: var(--ccs-text-secondary);
+}
+.record--classic .record-contact .contact-collection__more > :first-child { margin-top: 0; }
+/* links inside a sentence stay inline, so the full stop after one never drops to its own line (WCAG 2.5.8's inline exception) */
+.record--classic .record-contact .contact-collection__more a { display: inline; color: var(--record-link); }
