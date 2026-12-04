@@ -48,6 +48,17 @@ class HomeExploreSystemTest < ApplicationSystemTestCase
     JS
   end
 
+  # The University's listing fills each frame with its picture, centred (background-size: cover on its own site): the pictures that
+  # do not are listed
+  def unfilled_listing_frames
+    page.evaluate_script(<<~JS)
+      [...document.querySelectorAll('section.explore img.simple-listing__img')].filter(img => {
+        const style = getComputedStyle(img), r = img.getBoundingClientRect()
+        return style.objectFit !== 'cover' || style.objectPosition !== '50% 50%' || Math.abs(r.width / r.height - 1.6) > 0.02
+      }).map(img => img.src)
+    JS
+  end
+
   # No two tiles of a mosaic overlap, and none leaves a hole: each tile's top meets the tile above it in its lane, or the top
   def assert_no_overlaps
     overlaps = page.evaluate_script(<<~JS)
@@ -83,6 +94,7 @@ class HomeExploreSystemTest < ApplicationSystemTestCase
     assert_empty small_targets
     assert_not sideways_scroll?
     assert_empty cropped_pictures
+    assert_empty unfilled_listing_frames, "each collection's picture fills its 16:10 frame, as on museumsandcollections.unimelb.edu.au"
     boxes = explore_boxes
     assert_equal 4, boxes.first(4).map(&:first).uniq.size, "four to a row"
     assert_equal 1, boxes.first(4).map { |box| box[1] }.uniq.size, "the first four share a row"
