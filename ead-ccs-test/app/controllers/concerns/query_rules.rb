@@ -17,9 +17,12 @@ module QueryRules
   INVALID_MESSAGE = "Please enter a valid search string.".freeze
   REMOVED_MESSAGE = "Special characters can't be used in a search, so they were removed from your search.".freeze
 
-  # Pure function so it can be tested without a request: returns the cleaned text.
-  def self.clean(text)
-    text.to_s.first(MAX_LENGTH).gsub(ALLOWED, " ").squish
+  # Pure function so it can be tested without a request: returns the cleaned text. literal: keep every character, for an
+  # Accession number search (box or Advanced row): numbers hold _ , : ( ) / and the text reaches Solr only as the literal value
+  # of term and prefix queries (AccessionSearch)
+  def self.clean(text, literal: false)
+    text = text.to_s.first(MAX_LENGTH)
+    (literal ? text : text.gsub(ALLOWED, " ")).squish
   end
 
   included do
@@ -33,8 +36,10 @@ module QueryRules
 
     drop_clauses_for_unknown_fields
 
-    cleaned = apply_query_rule_to(params, :q)
-    params[:clause].each_value { |clause| cleaned &&= apply_query_rule_to(clause, :query) } if params[:clause].respond_to?(:each_value)
+    cleaned = apply_query_rule_to(params, :q, literal: AccessionSearch.search?(params))
+    if params[:clause].respond_to?(:each_value)
+      params[:clause].each_value { |clause| cleaned &&= apply_query_rule_to(clause, :query, literal: AccessionSearch.field?(clause[:field])) }
+    end
     return if cleaned
 
     respond_to do |format|
@@ -55,11 +60,11 @@ module QueryRules
   end
 
   # Cleans params[key] in place. Returns false when the visitor typed something but nothing searchable is left.
-  def apply_query_rule_to(holder, key)
+  def apply_query_rule_to(holder, key, literal: false)
     original = holder[key]
     return true unless original.is_a?(String) && original.present?
 
-    cleaned = QueryRules.clean(original)
+    cleaned = QueryRules.clean(original, literal:)
     return false if cleaned.empty? && original.strip.present?
 
     holder[key] = cleaned
