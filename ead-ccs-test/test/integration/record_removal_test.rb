@@ -5,7 +5,7 @@ require_relative "../support/stub_records"
 require_relative "../support/env_override"
 
 # CCS-112: a record taken out of the site. Every request the app makes to Solr carries the filter (so it is absent from results,
-# counts, facets, the sitemap, Related objects, Featured...), and every page that names it answers 410 Gone.
+# counts, facets, the sitemap, Featured...), and every page that names it answers 410 Gone.
 # Solr is not needed: the requests are captured below the app (SolrRequests) and answered empty.
 class RecordRemovalTest < ActionDispatch::IntegrationTest
   include SolrRequests
@@ -52,12 +52,11 @@ class RecordRemovalTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "Discovery, Featured, Trending, Related objects and record cards ask Solr with the filter" do
+  test "Discovery, Featured, Trending and record cards ask Solr with the filter" do
     assert_filtered capture_solr { Discovery.search(q: "*:*") }, "Discovery.search"
     assert_filtered capture_solr { Discovery.fetch([ "emu-other-1" ]) }, "Discovery.fetch"
     assert_filtered capture_solr { FeaturedRecords.pick_of_the_day }, "Pick of the day"
     assert_filtered capture_solr { FeaturedRecords.picks }, "Featured picks" if FeaturedRecords.configured.any?
-    assert_filtered capture_solr { RelatedObjects.for(document) }, "RelatedObjects"
     assert_filtered capture_solr { RecordSummaries.fetch(q: "*:*") }, "RecordSummaries"
     assert_filtered capture_solr { get "/browse/discover" }, "/browse/discover"
   end

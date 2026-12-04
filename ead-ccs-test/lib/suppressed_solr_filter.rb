@@ -2,9 +2,10 @@
 
 # The one place a suppressed record (SuppressedRecord, CCS-112) is kept out of what Solr answers. Prepended to RSolr::Client
 # (config/initializers/suppressed_records.rb), so it covers Blacklight's repository (search results, facets, a record page, the
-# facet "more" lists), Discovery.search, RecordSummaries, RelatedObjects, the sitemap, the browse
+# facet "more" lists), Discovery.search, RecordSummaries, the sitemap, the browse
 # counts and anything written later that asks Solr through the client. It adds one filter query; the request is otherwise
-# unchanged. Handlers that are not searches (admin, update, the suggester) are left alone.
+# unchanged. Handlers that are not searches (admin, update, the suggester) are left alone. Solr does not apply the filter to More
+# Like This matches (the record page's Related records): SolrDocument#more_like_this leaves removed records out of those itself.
 module SuppressedSolrFilter
   NOT_A_SEARCH = %r{\A/?(admin|update|suggest|schema|config)(/|\z)}
   # A GET with a long filter would pass Solr's header limit: send it as a POST (the form body has no such limit)

@@ -103,6 +103,7 @@
             <%= render NexusCcs::ContactCollectionComponent.new(document: document, url: helpers.solr_document_url(document)) %>
           </div>
         </aside>
+        <%= render NexusCcs::RelatedRecordsComponent.new(document: document) %>
         </div>
       </div>
     </div>

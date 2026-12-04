@@ -75,6 +75,10 @@
   margin: 0; padding: var(--ccs-space-5) var(--ccs-space-5) var(--ccs-space-2); font-family: var(--ccs-font-heading);
   font-size: 1.375rem; font-weight: var(--ccs-font-weight-semibold); line-height: 1.2; color: var(--ccs-navy-1100);
 }
+/* Related records: Blacklight's More Like This card as Bootstrap draws it (header band, list); its h2 the size of the other card titles */
+.record--classic .related-records__title { margin: 0; font-family: var(--ccs-font-heading); font-size: 1.375rem; font-weight: var(--ccs-font-weight-semibold); line-height: 1.2; color: var(--ccs-navy-1100); }
+.record--classic .related-records ul { margin: 0; }
+.record--classic .related-records a { color: var(--record-link); }
 .record--classic .record-details__list { margin: 0; padding: var(--ccs-space-2) var(--ccs-space-5) var(--ccs-space-3); }
 .record--classic .record-details__row {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ccs-space-1); padding-block: var(--ccs-space-3);
