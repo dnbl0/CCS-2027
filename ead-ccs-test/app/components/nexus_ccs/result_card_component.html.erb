@@ -18,6 +18,9 @@
       </ul>
     <% end %>
     <%= render NexusCcs::MatchRationaleComponent.new(match: match, show_snippet: show_snippet?, pdf: found_in_pdf?) %>
+    <% if accession_number %>
+      <p class="result-card__accession"><%= t("nexus_ccs.result_card.accession_number") %> <span class="result-card__accession-value"><%= accession_number %></span></p>
+    <% end %>
     <%= render NexusCcs::SelectBoxComponent.new(document_id: document.id, title: title_text) if selectable? %>
     <% if Rails.configuration.x.saved_records %>
       <div class="result-card__save">

@@ -44,9 +44,22 @@ class AccessRequestTest < ActiveSupport::TestCase
 
   test "the request type follows the record's tier, and an open record needs none" do
     assert_equal "view", AccessRequest.request_type_for(:request)
-    assert_equal "download", AccessRequest.request_type_for(:view_only)
+    assert_equal "use", AccessRequest.request_type_for(:view_only), "a copy of a view-only asset is asked for as its use (CCS-501)"
     assert_nil AccessRequest.request_type_for(:open)
     assert_equal "view", AccessRequest.request_type_for(:open, withheld: true), "an open record with withheld assets: asking to see them"
     assert_equal "view", AccessRequest.request_type_for(:view_only, withheld: true)
+  end
+
+  test "the form starts on the request type a link names, if the form offers it, else on the one the tier calls for" do
+    assert_equal "digitisation", AccessRequest.starting_type("digitisation", :request)
+    assert_equal "view", AccessRequest.starting_type("download", :request)
+    assert_equal "view", AccessRequest.starting_type(nil, :request)
+    assert_nil AccessRequest.starting_type(nil, :open)
+  end
+
+  test "the six request types of the Jira story are offered; an old download request still reads" do
+    assert_equal %w[use view more_information digitisation physical_access contribute], AccessRequest::OFFERED_TYPES
+    assert valid_request(request_type: "download").valid?
+    assert_not valid_request(request_type: "").valid?
   end
 end

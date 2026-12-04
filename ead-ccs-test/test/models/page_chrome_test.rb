@@ -104,10 +104,10 @@ class PageChromeTest < ActiveSupport::TestCase
     end
   end
 
-  test "the access request form: the way back to the results, then the page, with no banner" do
+  test "the Contact us form: the way back to the results, then the page, with no banner" do
     form = chrome("access_requests", "new")
 
-    assert_equal [ [ "Search results", "/catalog?q=grainger" ], [ "Request access", nil ] ], form.breadcrumbs
+    assert_equal [ [ "Search results", "/catalog?q=grainger" ], [ "Contact us", nil ] ], form.breadcrumbs
     assert_nil form.banner
     assert_equal :breadcrumb, form.saved_bar
   end

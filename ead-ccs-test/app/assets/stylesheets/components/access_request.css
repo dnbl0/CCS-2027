@@ -95,6 +95,47 @@
   border: 2px solid var(--ccs-border-error);
 }
 
+/* What the request is about (CCS-501): a fieldset of radio buttons, each with its own one-line hint under the label */
+.access-form__choices {
+  min-width: 0;
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+
+.access-form__choices legend {
+  float: none;
+  font-size: inherit;
+}
+
+.access-form__choice {
+  margin-bottom: var(--ccs-space-3);
+  padding-inline-start: 2rem;
+}
+
+
+/* 24px: the minimum target size (WCAG 2.2, 2.5.8); the label is part of the target too */
+.access-form__choice .form-check-input {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0;
+  margin-inline-start: -2rem;
+}
+
+.access-form__choice .form-check-label {
+  padding-inline-start: var(--ccs-space-2);
+}
+
+.access-form__choice-hint {
+  margin: 0;
+  padding-inline-start: var(--ccs-space-2);
+  color: var(--ccs-text-secondary);
+}
+
+.access-form__field--error.access-form__choices .form-check-input {
+  border: 2px solid var(--ccs-border-error);
+}
+
 /* The trap field is out of sight but still in the page, so a script that fills every field fills it */
 .access-form__trap {
   position: absolute;

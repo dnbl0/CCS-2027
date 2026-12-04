@@ -35,6 +35,17 @@
   min-height: 24px;
 }
 
+/* Contact us (CCS-501): the site's request form, first, as the card's one button */
+.contact-collection__form {
+  margin: var(--ccs-space-3) 0 0;
+}
+
+.contact-collection a.contact-collection__button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 /* Help tip */
 .help-tip {
   display: inline-block;

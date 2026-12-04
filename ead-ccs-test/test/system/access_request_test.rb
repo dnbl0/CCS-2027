@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-# The access request form (CCS-69), as a visitor uses it: with the keyboard, a failed send puts focus on the error summary,
+# The Contact us form (CCS-501; access requests, CCS-69), as a visitor uses it: with the keyboard, a failed send puts focus on the error summary,
 # whose links lead to the fields; a good send reaches the confirmation. axe checks each state. AccessPolicy is stubbed, as the
 # classification is not in the index yet; the people and addresses are fake.
 class AccessRequestSystemTest < ApplicationSystemTestCase
@@ -26,7 +26,8 @@ class AccessRequestSystemTest < ApplicationSystemTestCase
   test "the form has no axe violations, and its fields are at least 24px tall" do
     visit AccessPolicy.request_path(SolrDocument.new(id: DOC))
 
-    assert_selector "h1", text: "Request access"
+    assert_selector "h1", text: "Contact us"
+    assert_selector "fieldset legend", text: "What is your request about?"
     assert_accessible
     heights = page.evaluate_script("[...document.querySelectorAll('main input:not([name=website]):not([type=hidden]), main textarea, main .btn')].map(e => e.getBoundingClientRect().height)")
     assert heights.all? { |height| height >= 24 }, "a control is shorter than 24px: #{heights}"
@@ -52,11 +53,13 @@ class AccessRequestSystemTest < ApplicationSystemTestCase
     visit "/access-requests/new?document_id=#{DOC}"
     fill_in "Your name", with: "Test Person"
     fill_in "Email address", with: "test.person@example.invalid"
-    fill_in "How you plan to use this record", with: "Fake research purpose"
+    choose "More information"
+    fill_in "Your request", with: "Fake question about the record"
     click_button "Send request"
 
     assert_selector "h1", text: "Request sent"
     assert_text "test.person@example.invalid"
+    assert_selector "dd", text: "More information"
     assert_text "What happens next"
     assert_accessible
     assert_equal 1, AccessRequest.count

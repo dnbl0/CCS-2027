@@ -22,7 +22,7 @@ Dean (the owner) asked that the /2027 site not go beyond what is approved in the
 | Entity pages: a maker's, place's, subject's, century's or decade's own page | decision 8 | this change |
 | Explore by time (timeline) and by place (map, Leaflet) | decision 14 | this change |
 | Browse by colour, the Colour filter, Looks similar, the colour extraction tasks (`colour:*`) | decision 15 | this change |
-| Similar objects on the record page (related records are back since 4 Dec 2026 as Blacklight's More Like This, decision 20) | decision 8 | this change |
+| Similar objects on the record page (related records are back since 4 Dec 2026 as Blacklight's More Like This, decision 21) | decision 8 | this change |
 | Record and gallery embeds (`/embed/*`), oEmbed, the embed code in the Share dialog | decision 8 | this change |
 
 Kept, each under its ticket: browse by collection and named collection, and the collection pages (CCS-19); Stories, Themes and Discover

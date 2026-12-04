@@ -4,7 +4,7 @@
 > in [decisions-2027.md](../../docs/decisions-2027.md); restore guide [removed-features-2027.md](../../docs/removed-features-2027.md)). Featured, Pick of the
 > day and Trending stay (Discover, epic CCS-4). The sections below about Similar objects describe the archived version.
 >
-> Since 4 Dec 2026 the record page has **Related records** instead (decision 20): Blacklight's More Like This, from Solr's MLT on
+> Since 4 Dec 2026 the record page has **Related records** instead (decision 21): Blacklight's More Like This, from Solr's MLT on
 > the record's own request, up to four title links in the side column (`NexusCcs::RelatedRecordsComponent`, `SolrDocument#more_like_this`).
 
 **Update 2026-11-17:** the home page no longer has a Featured and trending section (removed at the user's request). `/discover` and the record page's sections are unchanged; `/discover/frame` is still served but nothing on the home page loads it.

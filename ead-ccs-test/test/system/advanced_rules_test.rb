@@ -16,7 +16,7 @@ class AdvancedRulesSystemTest < ApplicationSystemTestCase
     find("#advanced-rules-add").send_keys(:space)
 
     assert_selector ".advanced-rules__extras fieldset", count: 1
-    assert_equal "advanced-rule-5-field", focused_id
+    assert_equal "advanced-rule-6-field", focused_id # the first extra row comes after the six fixed ones
     assert_selector "[role=status]", text: "Rule 1 added", visible: :all
     assert_accessible
   end
@@ -28,11 +28,11 @@ class AdvancedRulesSystemTest < ApplicationSystemTestCase
 
     all(".advanced-rule__remove")[0].send_keys(:space)
     assert_selector ".advanced-rules__extras fieldset", count: 2
-    assert_equal "advanced-rule-6-field", focused_id
+    assert_equal "advanced-rule-7-field", focused_id
     assert_equal [ "Additional rule 1", "Additional rule 2" ], all(".advanced-rule__legend").map(&:text)
 
     all(".advanced-rule__remove")[1].send_keys(:space)
-    assert_equal "advanced-rule-6-field", focused_id
+    assert_equal "advanced-rule-7-field", focused_id
     all(".advanced-rule__remove")[0].click # (a Space key-up would land on the Add button focus has moved to)
     assert_equal "advanced-rules-add", focused_id
     assert_selector "[role=status]", text: "Rule removed", visible: :all
@@ -51,9 +51,9 @@ class AdvancedRulesSystemTest < ApplicationSystemTestCase
     open_form
     fill_in "Title", with: "skull"
     find("#advanced-rules-add").click
-    select "Title", from: "advanced-rule-5-field"
-    select "does not contain these words", from: "advanced-rule-5-match"
-    fill_in "advanced-rule-5-query", with: "bone"
+    select "Title", from: "advanced-rule-6-field"
+    select "does not contain these words", from: "advanced-rule-6-match"
+    fill_in "advanced-rule-6-query", with: "bone"
     click_button "advanced-search-submit"
 
     assert_selector ".constraint", text: /Title\s*does not contain “bone”/i

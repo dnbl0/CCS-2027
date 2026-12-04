@@ -3,21 +3,25 @@
     <h3 id="contact-collection-heading" class="contact-collection__heading">Contact the collection team</h3>
     <%= render NexusCcs::HelpTipComponent.new(topic: :contact) %>
   </div>
+  <%# Contact us (CCS-501): the request form, which asks what the request is about and confirms it was sent %>
+  <p class="contact-collection__form">
+    <a class="btn btn-primary contact-collection__button" href="<%= contact_path %>">Contact us<span class="visually-hidden"> about this record</span></a>
+  </p>
   <% if contact %>
     <p class="contact-collection__team"><%= contact.collection %></p>
     <% if contact.email? %>
       <p class="contact-collection__action">
-        Email <a href="<%= mailto %>"><%= contact.address %></a>. The message starts with this record's details.
+        Or email <a href="<%= mailto %>"><%= contact.address %></a>. The message starts with this record's details.
       </p>
     <% else %>
       <p class="contact-collection__action">
-        Send your question with the
+        Or send your question with the
         <a href="<%= contact.url %>" target="_blank" rel="noopener">Access Request Form<span class="visually-hidden"> (opens in a new tab)</span></a>.
         Include this record's ID, <strong><%= persistent_id %></strong>.
       </p>
     <% end %>
   <% else %>
-    <p class="contact-collection__action">Find the right team on the <a href="<%= SitePrefix.path("/help#contact-us") %>">Contact us section of the Help page</a>. Include this record's ID, <strong><%= persistent_id %></strong>.</p>
+    <p class="contact-collection__action">Or find the right team on the <a href="<%= SitePrefix.path("/help#contact-us") %>">Contact us section of the Help page</a>. Include this record's ID, <strong><%= persistent_id %></strong>.</p>
   <% end %>
   <% if request_access? %>
     <p class="contact-collection__access">To view or download this record's digital assets, <a href="<%= request_access_path %>">Request access</a>.</p>

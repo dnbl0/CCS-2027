@@ -16,6 +16,7 @@ class AccessibilityAuditTest < ApplicationSystemTestCase
   PAGES = {
     "home" => "/",
     "search results" => "/catalog?q=print&search_field=all_fields",
+    "accession number search" => "/catalog?q=1&search_field=accession",
     "no results" => "/catalog?q=zzqxqz&search_field=all_fields",
     "record" => "/catalog/RECORD",
     "advanced search" => "/catalog/advanced",
@@ -33,7 +34,7 @@ class AccessibilityAuditTest < ApplicationSystemTestCase
     "privacy" => "/privacy",
     "accessibility statement" => "/accessibility",
     "language in our records" => "/language-in-our-records",
-    "access request form" => "/access-requests/new?document_id=RECORD"
+    "Contact us form" => "/access-requests/new?document_id=RECORD"
   }.freeze
 
   WIDTHS = { "desktop" => [ 1440, 900 ], "phone" => [ 390, 844 ] }.freeze

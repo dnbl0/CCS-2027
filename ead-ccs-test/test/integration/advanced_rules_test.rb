@@ -49,7 +49,7 @@ class AdvancedRulesIntegrationTest < ActionDispatch::IntegrationTest
   test "the Advanced search form has a fixed row and a match menu for each field, and Add another rule works without JavaScript" do
     visit "/catalog/advanced"
 
-    assert_select "form.advanced .advanced-rule--fixed", 5
+    assert_select "form.advanced .advanced-rule--fixed", 6 # all fields, title, creator, subject, description, accession number (CCS-561)
     assert_select "select[name='clause[1][match]'] option", 7
     assert_select "select[name='clause[4][match]'] option[value=begins][disabled]"
     assert_select "button[name=add_rule][formaction*='/catalog/advanced']"
@@ -58,8 +58,8 @@ class AdvancedRulesIntegrationTest < ActionDispatch::IntegrationTest
     visit "/catalog/advanced?clause[1][field]=title&clause[1][match]=not&clause[1][query]=skull&clause[5][field]=title&clause[5][query]=a&add_rule=1"
 
     assert_select ".advanced-rules__extras fieldset", 2 # the one in the address, and the new blank one
-    assert_select "select[name='clause[5][field]']"
-    assert_select "select[name='clause[6][field]'][autofocus]"
+    assert_select "select[name='clause[6][field]']" # extras are keyed after the six fixed rows
+    assert_select "select[name='clause[7][field]'][autofocus]"
     assert_select "input[name='clause[1][query]'][value=skull]"
   end
 
