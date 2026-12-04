@@ -110,4 +110,12 @@ class SeoFilesTest < ActionDispatch::IntegrationTest
     assert_match(/PLACEHOLDER WORDING/, response.body)
     assert_includes response.body, "http://www.example.com/sitemap.xml"
   end
+
+  test "robots.txt points to llms.txt only while llms.txt is on, at its full address" do
+    with_env(ON) { get "/robots.txt" }
+    assert_no_match(/llms\.txt/, response.body)
+
+    with_env(ON.merge("SEO_LLMS_TXT" => "on", "SEO_CANONICAL_BASE_URL" => "https://ccs.example.edu.au/2027")) { get "/robots.txt" }
+    assert_includes response.body, "See https://ccs.example.edu.au/2027/llms.txt for how the site's content may be used."
+  end
 end
