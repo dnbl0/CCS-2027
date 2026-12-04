@@ -5,6 +5,9 @@ en:
     range_limit:
       range_begin_short: From
       range_end_short: To
+      # Plain words in place of the plugin's "Apply limit" and "Range List" (the year filters' button and list of date ranges)
+      submit_limit: Apply
+      range_list_heading: Date ranges
     search:
       # Sentence case (Blacklight ships "Search Results"): the page title and the visually hidden results heading
       search_results: Search results
@@ -29,6 +32,8 @@ en:
       index:
         label: "%{label}"
       facets:
+        # A record with no year, in the year filters (Blacklight's "[Missing]"; only the range filters list it)
+        missing: No date recorded
         more_html: Show more <span class="visually-hidden">%{field_name}</span>
       # The option and the button share one label, so "per page" is said once: menu items show the number and are named
       # "40 results per page"; the button shows the words too (components/results_toolbar.css), dropping "results" on phones

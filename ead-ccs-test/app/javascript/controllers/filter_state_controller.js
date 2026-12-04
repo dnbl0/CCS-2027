@@ -25,10 +25,11 @@ export default class extends Controller {
     }, 150)
   }
 
+  // A filter link is clicked, or a year filter's form (blacklight_range_limit: Apply, or Enter in From / To) is submitted
   remember(event) {
-    const link = event.target.closest("a[href]")
-    if (!link || link.matches("[data-blacklight-modal]")) return // "Show more" opens a modal, it does not change the results
-    const used = link.closest(".facet-limit")?.querySelector(".panel-collapse")?.id
+    const control = event.type === "submit" ? event.target : event.target.closest("a[href]")
+    if (!control || control.matches("[data-blacklight-modal], .load_distribution")) return // "Show more" opens a modal and "View distribution" draws the histogram in place: neither changes the results
+    const used = control.closest(".facet-limit")?.querySelector(".panel-collapse")?.id
     const open = [...this.element.querySelectorAll(".accordion-button[aria-expanded=true]")].map((b) => b.getAttribute("aria-controls"))
     try { sessionStorage.setItem(KEY, JSON.stringify({ open, used })) } catch (_) { /* storage blocked: the page just starts closed */ }
   }

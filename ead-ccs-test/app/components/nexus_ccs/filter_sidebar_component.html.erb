@@ -1,5 +1,5 @@
 <search class="filter-sidebar" data-controller="filter-drawer filter-state"
-        data-action="filter-drawer:open@window->filter-drawer#open keydown.esc@window->filter-drawer#escape click->filter-state#remember"
+        data-action="filter-drawer:open@window->filter-drawer#open keydown.esc@window->filter-drawer#escape click->filter-state#remember submit->filter-state#remember"
         data-filter-state-message-value="<%= status_message %>">
   <%# Empty when the page arrives: filter-state puts the message in once the page shows, which is what makes it announced %>
   <p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-filter-state-target="status"></p>

@@ -45,4 +45,18 @@ class FacetLayoutTest < ApplicationSystemTestCase
     JS
     assert_accessible
   end
+
+  # The date range filters used blacklight_range_limit's own words: "[Missing]", "Range List" and "Apply limit"
+  test "the date filters say No date recorded, Date ranges and Apply" do
+    visit search_catalog_path(q: "") # the default "with a digital asset" filter stays on: undated records with media remain
+    find(".blacklight-date_start_isi .accordion-button").click
+    within(".blacklight-date_start_isi") do
+      assert_button "Apply"
+      assert_link text: /No date recorded/
+      assert_selector "summary", text: "Date ranges"
+      assert_no_text "[Missing]"
+      assert_no_text "Range List"
+      assert_no_button "Apply limit"
+    end
+  end
 end
