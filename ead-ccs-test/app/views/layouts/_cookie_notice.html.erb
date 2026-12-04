@@ -1,2 +1,8 @@
-<%# The cookie notice (CCS-471) until the visitor has answered it. Embed pages use their own layout and never render it. %>
-<%= render NexusCcs::CookieNoticeComponent.new if CookieNotice.pending?(cookies) %>
+<%# The cookie notice is the University of Melbourne's own (cookie_consent.js), drawn by its script, not by the server. In the test
+    environment it is off, so it never covers a page under test (the library's own check for program-driven browsers does not catch
+    the system tests' headless Chrome); test/system/cookie_consent_test.rb turns it on with Rails.configuration.x.cookie_consent_show_to_bots. %>
+<% if Rails.configuration.x.cookie_consent_show_to_bots == true %>
+  <div hidden data-cookie-consent-show-to-bots></div>
+<% elsif Rails.env.test? %>
+  <div hidden data-cookie-consent-off></div>
+<% end %>

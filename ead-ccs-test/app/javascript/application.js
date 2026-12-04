@@ -5,6 +5,7 @@ import "controllers"
 import "search_loading"
 import "modal_lock"
 import "smooth_scroll"
+import "cookie_consent" // the University's cookie notice
 import * as bootstrap from "bootstrap"
 import githubAutoCompleteElement from "@github/auto-complete-element"
 import Blacklight from "blacklight-frontend"

@@ -1,20 +1,12 @@
 en:
   nexus_ccs:
-    # The cookie notice (CookieNotice, NexusCcs::CookieNoticeComponent) and the cookie list on /privacy (CCS-471). ALL of this
-    # wording is PLACEHOLDER wording for the University's privacy and legal owners to approve; the notice says so on the page.
+    # The cookie list on /privacy (CookieNotice). The notice itself is the University of Melbourne's own, with the University's
+    # wording (cookie_consent.js). This wording is PLACEHOLDER wording for the University's privacy and legal owners to approve.
     cookie_notice:
-      title: "Cookies on this site"
-      # the bar at the foot of the window (one sentence; the full wording is on /privacy#cookies)
-      bar: "This site sets only the cookies it needs to work, such as your search history and saved records: no advertising or analytics."
-      bar_with_choice: "This site sets the cookies it needs to work, and would like to set these optional ones, only if you accept:"
-      bar_link: "What each cookie does"
-      ok: "OK"
-      accept: "Accept optional cookies"
-      decline: "Decline optional cookies"
-      # The cookie list on /privacy
       privacy:
         intro: "These are all the cookies this site sets. Every one is needed for the site to work as you ask, so none can be switched off."
         none_optional: "The site sets no optional cookies: no advertising, analytics or tracking cookies."
+        notice: "The cookie notice at the foot of the page is the University of Melbourne's own: the same notice, with the same choices, as on the University's website."
         lifetime: "How long it lasts"
         essential: "Needed"
       cookies:
@@ -24,6 +16,6 @@ en:
         country:
           purpose: "Remembers that you have read the Acknowledgement of Country, so it is not shown again the same day. Set the first time the home page is shown."
           lifetime: "1 day"
-        notice:
-          purpose: "Remembers that you have read the cookie notice, so it is not shown again. It holds no identifier."
-          lifetime: "About 6 months"
+        consent:
+          purpose: "Remembers your answer to the University's cookie notice (your cookie preferences), so it is not shown again. It holds no identifier."
+          lifetime: "1 year"

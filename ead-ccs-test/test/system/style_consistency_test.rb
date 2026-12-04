@@ -6,7 +6,6 @@ class StyleConsistencyTest < ApplicationSystemTestCase
   PAGES = %w[/ /browse /help /about /accessibility /privacy /selection /bookmarks /lists/new /catalog/advanced].freeze
 
   setup do
-    page.driver.remove_cookie(CookieNotice::COOKIE.to_s)
     page.driver.set_cookie("country_acknowledged", "1")
   end
 
@@ -41,14 +40,7 @@ class StyleConsistencyTest < ApplicationSystemTestCase
     end
   end
 
-  # The redesign's cookie notice (25 Nov 2026): a slim navy bar fixed to the foot of the window, in the body font
-  test "the cookie notice is a slim navy bar at the foot of the window, in the body font" do
-    visit "/help"
-
-    assert_equal "rgb(0, 15, 70)", page.evaluate_script("getComputedStyle(document.querySelector('.cookie-notice')).backgroundColor")
-    assert_equal "fixed", page.evaluate_script("getComputedStyle(document.querySelector('.cookie-notice')).position")
-    assert_includes page.evaluate_script("getComputedStyle(document.querySelector('.cookie-notice')).fontFamily"), "Source Sans 3"
-  end
+  # The cookie notice is the University's own, in the University's look (Arial on navy): test/system/cookie_consent_test.rb
 
   test "a page's section headings are the same size on the Help, About and Privacy pages" do
     sizes = %w[/help /about /privacy].map do |path|

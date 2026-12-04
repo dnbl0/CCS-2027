@@ -53,7 +53,6 @@
 @import url("components/selection.css");
 @import url("components/metadata_export.css");
 @import url("components/site_footer.css");
-@import url("components/cookie_notice.css");
 @import url("components/discover.css");
 @import url("components/search_aids.css");
 @import url("pages/static_shared.css");
@@ -73,3 +72,6 @@
 @import url("components/cluster.css");
 @import url("components/image_reveal.css");
 @import url("components/stories.css");
+/* The University of Melbourne's cookie notice (cookie_consent.js): the library's stylesheet, then the University's own styling of it, last */
+@import url("vendor/cookieconsent.css");
+@import url("components/uom_cookie_consent.css");
