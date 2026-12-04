@@ -25,6 +25,15 @@ class AccessionSearchIntegrationTest < ActionDispatch::IntegrationTest
     assert_operator classes.index("result-card__accession"), :>, classes.index("result-card__lines"), "the accession number comes after the card's lines"
   end
 
+  test "an Accession number search from the browser is not narrowed to records with a digital asset, so the number is always found" do
+    needs_solr
+    number = any_accession_number
+    get "/catalog", params: { q: number, search_field: "accession" } # no any_assets: as the search box sends it
+
+    assert_response :success, "no redirect to add the default With a digital asset filter"
+    assert_select ".result-card__accession-value", text: number
+  end
+
   test "lower case finds a number stored in capitals" do
     needs_solr
     number = accession_number_like("accession_number_ssim:/[A-Z]+[0-9]+/")

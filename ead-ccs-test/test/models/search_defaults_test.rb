@@ -21,6 +21,12 @@ class SearchDefaultsTest < ActiveSupport::TestCase
     assert_nil decide({ "q" => "skull", "any_assets" => "1" })
   end
 
+  test "an Accession number search is searched as asked, without the default, so the number is always found (CCS-561)" do
+    assert_nil decide({ "q" => "1982.0016", "search_field" => "accession" })
+    assert_nil decide({ "q" => "1982.0016", "search_field" => "accession", "f" => { "has_digital_asset" => [ "with" ] } }),
+               "the visitor can still turn the switch on"
+  end
+
   test "a hand-edited f that is not a list of filters still gets the default, replacing it" do
     assert_equal [ :search, { "q" => "x", "f" => { "has_digital_asset" => [ "with" ] } } ], decide({ "q" => "x", "f" => "junk" })
   end

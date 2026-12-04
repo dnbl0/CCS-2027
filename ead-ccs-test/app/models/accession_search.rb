@@ -51,6 +51,6 @@ module AccessionSearch
     [ nil, settings ]
   end
 
-  # Is this the Accession number search of the search box?
-  def search?(params) = params[:search_field].to_s == KEY
+  # Is this the Accession number search of the search box? params: request parameters, or a query Hash with string keys
+  def search?(params) = (params[:search_field] || params["search_field"]).to_s == KEY
 end
