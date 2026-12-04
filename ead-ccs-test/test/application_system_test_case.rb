@@ -11,9 +11,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   driven_by :cuprite, screen_size: [ 1440, 900 ], options: { browser_options: { "no-sandbox" => nil }, process_timeout: 30, timeout: 15 }
 
-  # The cookie notice (CCS-471) is at the top of every page for a visitor who has not answered it; most tests are not about it, so
-  # each starts as a visitor who has. test/system/cookie_notice_test.rb starts without the cookie.
-  setup { page.driver.set_cookie(CookieNotice::COOKIE.to_s, CookieNotice.value("acknowledged")) }
+  # The cookie notice (the University's, cookie_consent.js) is off in the test environment (layouts/_cookie_notice), so it never
+  # covers a page in these tests; test/system/cookie_consent_test.rb turns it on (Rails.configuration.x.cookie_consent_show_to_bots).
 
   # axe-core comes from the static site's dependencies (npm install at the repository root)
   AXE = Rails.root.join("../node_modules/axe-core/axe.min.js")
