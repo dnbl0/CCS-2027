@@ -74,4 +74,4 @@
 @import url("components/stories.css");
 /* The University of Melbourne's cookie notice (cookie_consent.js): the library's stylesheet, then the University's own styling of it, last */
 @import url("vendor/cookieconsent.css");
-@import url("components/uom_cookie_consent.css");
+@import url("vendor/uom_cookie_consent.css");

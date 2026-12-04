@@ -1,6 +1,6 @@
 // The University of Melbourne's cookie notice, exactly as unimelb.edu.au runs it (Dean, 4 Dec 2026): CookieConsent 3.1.0
 // (vendor/javascript/cookieconsent.esm.js, byte-identical to the University's copy) with the University's configuration, copied
-// from its Tealium tag (utag.js) unchanged, and its styling (components/uom_cookie_consent.css). It replaces the site's own CCS-471 bar.
+// from its Tealium tag (utag.js) unchanged, and its styling (vendor/uom_cookie_consent.css). It replaces the site's own CCS-471 bar.
 //
 // Two differences, both because this site has no Tealium:
 // - mode: the University chooses "opt-out" for visitors in Australia and "opt-in" elsewhere from Tealium's location lookup. This

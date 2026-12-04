@@ -20,7 +20,7 @@ class CookieNoticePagesTest < ActionDispatch::IntegrationTest
     end
     manifest = File.read(Rails.root.join("app/assets/stylesheets/application.css"))
     assert_includes manifest, %(@import url("vendor/cookieconsent.css");)
-    assert_includes manifest, %(@import url("components/uom_cookie_consent.css");)
+    assert_includes manifest, %(@import url("vendor/uom_cookie_consent.css");)
   end
 
   test "the old bar's form is gone" do
