@@ -34,9 +34,11 @@ class AccessionSearchIntegrationTest < ActionDispatch::IntegrationTest
     assert_select ".result-card__accession-value", text: number
   end
 
-  test "a number with a slash or a space is found first, and a space does not find every number with its first word" do
+  # Every kind of number in the index: with a slash, a space, an underscore, a comma, a colon, brackets, small letters
+  test "a number is found first whatever characters it has, and none finds every number beginning with one of its short words" do
     needs_solr
-    [ "accession_number_ssim:*\\/*", "accession_number_ssim:TC\\ *" ].each do |query|
+    [ "accession_number_ssim:*\\/*", "accession_number_ssim:TC\\ *", "accession_number_ssim:*_*", "accession_number_ssim:*,*",
+      "accession_number_ssim:*\\:*", "accession_number_ssim:*\\(*", "accession_number_ssim:/.*[a-z].*/" ].each do |query|
       number = accession_number_like(query)
       get "/catalog", params: { q: number, search_field: "accession", any_assets: "1", per_page: 100 }
 
@@ -53,6 +55,17 @@ class AccessionSearchIntegrationTest < ActionDispatch::IntegrationTest
     get "/catalog", params: { clause: { "0" => { field: "accession", query: number } }, any_assets: "1", search_field: "advanced" }
 
     assert_equal number, css_select(".result-card__accession-value").first&.text
+  end
+
+  test "several numbers typed with spaces between them each find their records, as before" do
+    needs_solr
+    first = accession_number_like("accession_number_ssim:MHM*")
+    second = accession_number_like("accession_number_ssim:HFA*")
+    get "/catalog", params: { q: "#{first} #{second}", search_field: "accession", any_assets: "1" }
+
+    values = css_select(".result-card__accession-value").map(&:text)
+    assert_includes values, first
+    assert_includes values, second
   end
 
   test "lower case finds a number stored in capitals" do

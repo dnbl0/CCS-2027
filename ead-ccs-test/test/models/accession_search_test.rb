@@ -1,85 +1,99 @@
 require "test_helper"
 
-# CCS-561: searching by accession number. The first tests need no core; the last one asks the Solr core at SOLR_URL.
+# CCS-561: searching by accession number. What the visitor types becomes term / prefix queries on accession_number_ssim, the whole
+# number first (the same design as the 2026 site's). No Solr needed.
 class AccessionSearchTest < ActiveSupport::TestCase
-  test "the numbers typed are found whole, separated by commas, semicolons or the search box's OR" do
-    assert_equal %w[1982.0016], AccessionSearch.numbers("1982.0016")
-    assert_equal %w[MHM00033 516-102471 HFA2094], AccessionSearch.numbers("MHM00033, 516-102471; HFA2094")
-    assert_equal %w[1995.0210 00.0001], AccessionSearch.numbers("1995.0210 OR 00.0001")
+  FIELD = "accession_number_ssim"
+
+  # The index's numbers hold underscores (A1999_04_001), commas (SL1 MG4/32, SL1 MG4/33, SL1 MG4/34), colons (MG2/8-2-1:1,2),
+  # brackets (MG C2/BOR-5-1(Q)), slashes and spaces
+  test "the number is looked for exactly as typed, punctuation and all, ranked above everything else" do
+    [ "A1999_04_001", "SL1 MG4/32, SL1 MG4/33, SL1 MG4/34", "MG2/8-2-1:1,2", "MG C2/BOR-5-1(Q)", "SL1 MG1/22d*merge" ].each do |number|
+      whole = AccessionSearch.clause(number).dig(:bool, :should).first
+
+      assert_equal AccessionSearch::WHOLE_BOOST, whole.dig(:boost, :b)
+      assert_includes whole.dig(:boost, :query, :bool, :should), term(number), number
+    end
   end
 
-  # 7,601 numbers in the index have slashes (2017/19/1/1) and 1,956 have a space (TC 2011.0341.000.000, SL1 MG1/121)
-  test "a number keeps its slashes and its spaces" do
-    assert_equal [ "2017/19/1/1" ], AccessionSearch.numbers("2017/19/1/1")
-    assert_equal [ "TC 2011.0341.000.000" ], AccessionSearch.numbers("  TC   2011.0341.000.000 ")
-    assert_equal [ "SL1 MG1/121", "HFA2094" ], AccessionSearch.numbers("SL1 MG1/121, HFA2094")
+  test "the number is tried as typed, in capitals and in small letters" do
+    queries = whole_queries("01.0796A")
+
+    assert_includes queries, term("01.0796A")
+    assert_includes queries, term("01.0796a")
+    assert_includes whole_queries("mhm00033"), term("MHM00033")
   end
 
-  test "a number with a space is found whole, exactly or by its start; each of its words only exactly" do
-    queries = AccessionSearch.clause("TC 2011.0341.000.000").dig(:bool, :should)
-
-    assert_includes queries, { term: { f: "accession_number_ssim", v: "TC 2011.0341.000.000" } }
-    assert_includes queries, { prefix: { f: "accession_number_ssim", v: "TC 2011.0341.000.000" } }
-    assert_includes queries, { term: { f: "accession_number_ssim", v: "TC" } }
-    assert_includes queries, { term: { f: "accession_number_ssim", v: "2011.0341.000.000" } }
-    assert_not_includes queries, { prefix: { f: "accession_number_ssim", v: "TC" } }, "TC alone would find every TC number"
-    assert_equal 4, queries.size
+  test "a number of four or more characters with a digit also finds the numbers that begin with it; a shorter one only itself" do
+    assert_includes whole_queries("1982.0016"), prefix("1982.0016")
+    assert_includes whole_queries("MHM0"), prefix("MHM0")
+    [ "2", "B", "TC", "MG1", "ABCDE" ].each do |short|
+      assert whole_queries(short).none? { |query| query.key?(:prefix) }, "#{short} never finds every number beginning with it"
+    end
   end
 
-  test "the search rules keep a slash in an Accession number search, and only there" do
-    assert_equal "2017/19/1/1", QueryRules.clean("2017/19/1/1", accession: true)
-    assert_equal "2017 19 1 1", QueryRules.clean("2017/19/1/1")
-    assert_equal "MG1/121", QueryRules.clean("MG1/121*", accession: true)
+  test "each word is also looked for, so several numbers can be typed at once (as the search box's tags send them)" do
+    should = all_queries("1982.0016 MHM00033, HFA2094 OR 516-102471")
+
+    [ "1982.0016", "MHM00033", "HFA2094", "516-102471" ].each do |word|
+      assert_includes should, term(word)
+      assert_includes should, prefix(word)
+    end
+    assert_not_includes should, term("OR"), "the search tips' OR joins numbers"
   end
 
-  test "nothing that is not part of an accession number reaches Solr" do
-    assert_equal %w[1982.0016], AccessionSearch.numbers(%(  "1982.0016*" ))
-    assert_equal %w[ab], AccessionSearch.numbers("a:b")
-    assert_empty AccessionSearch.numbers("*** ... --")
-    assert_empty AccessionSearch.numbers("")
+  test "each of the search box's tags is a whole number of its own, ranked first" do
+    queries = whole_queries("(TC 2011.0341.000.000) OR MHM00033")
+
+    assert_includes queries, term("TC 2011.0341.000.000")
+    assert_includes queries, term("MHM00033")
+  end
+
+  test "a lone short word of a number, such as TC or 2, is only ever an exact match" do
+    should = AccessionSearch.clause("TC 2011.0341.000.000").dig(:bool, :should)
+    assert_includes should, term("TC")
+    assert_not_includes should, prefix("TC"), "TC alone would find every TC number"
+
+    should = AccessionSearch.clause("EMG5/17-4-1:1,2").dig(:bool, :should)
+    assert_not_includes should, prefix("2"), "2 alone would find thousands"
+  end
+
+  test "spaces are squeezed, quotes and a trailing * are taken off, and nothing searchable means no query" do
+    assert_includes whole_queries(%(  "TC   2011.0341.000.000"  )), term("TC 2011.0341.000.000")
+    assert_includes whole_queries("1982.0016*"), prefix("1982.0016")
     assert_nil AccessionSearch.clause("   ")
+    assert_nil AccessionSearch.clause(%("**"))
   end
 
-  test "a number is tried as typed and in capitals, exactly and as the start of a record's number" do
-    clause = AccessionSearch.clause("mhm00033")
-    queries = clause.dig(:bool, :should)
+  test "however much is typed, a search looks for at most MAX_LENGTH characters and MAX_WORDS words" do
+    typed = (1..80).map { |n| "N#{n}" }.join(" ")
+    should = AccessionSearch.clause(typed).dig(:bool, :should)
 
-    assert_includes queries, { term: { f: "accession_number_ssim", v: "mhm00033" } }
-    assert_includes queries, { term: { f: "accession_number_ssim", v: "MHM00033" } }
-    assert_includes queries, { prefix: { f: "accession_number_ssim", v: "MHM00033" } }
-    assert_equal 4, queries.size
+    assert_operator whole_queries(typed).first.dig(:term, :v).length, :<=, AccessionSearch::MAX_LENGTH
+    assert_operator should.drop(1).count { |query| query.key?(:term) }, :<=, AccessionSearch::MAX_WORDS * 3
   end
 
-  test "one search looks for at most MAX_NUMBERS numbers, and at most MAX_NUMBERS single words" do
-    assert_equal AccessionSearch::MAX_NUMBERS, AccessionSearch.numbers((1..50).map { |n| "N#{n}" }.join(", ")).size
+  test "the search box's query goes to Solr as JSON term / prefix queries, never as q" do
+    solr = SearchBuilder.new(CatalogController.new).with(q: "MHM00033", search_field: "accession").to_h
 
-    words = AccessionSearch.clause((1..50).map { |n| "w#{n}" }.join(" ")).dig(:bool, :should).count { |query| query[:term] } - 2
-    assert_equal AccessionSearch::MAX_NUMBERS, words, "the whole number's two spellings, then at most MAX_NUMBERS words"
+    assert_equal "lucene", solr[:defType]
+    assert_nil solr[:q]
+    assert_includes solr.dig(:json, :query, :bool, :must, 0, :bool, :should, 0, :boost, :query, :bool, :should), term("MHM00033")
   end
 
-  test "the search box's Accession number search finds the record with that number, and the other parts of its object" do
-    needs_solr
-    number = solr_value("accession_number_ssim:*.000.A*")
-    stem = number[/\A\d+\.\d+/]
+  test "words with nothing searchable in them find nothing, rather than every record" do
+    assert_equal "-*:*", SearchBuilder.new(CatalogController.new).with(q: "***", search_field: "accession").to_h[:q]
+  end
 
-    found = search(q: stem, search_field: "accession")
-    numbers = found.flat_map { |doc| Array(doc["accession_number_ssim"]) }
-
-    assert found.any?, "a search for #{stem} finds records"
-    assert numbers.all? { |value| value.start_with?(stem) }, "every record found has a number that begins with #{stem}"
-    assert_includes numbers, number
+  test "the search rules keep every character of an Accession number search, and only there" do
+    assert_equal "A1999_04_001 MG2/8-2-1:1,2 (Q)", QueryRules.clean(" A1999_04_001  MG2/8-2-1:1,2 (Q)", literal: true)
+    assert_equal "2017 19 1 1", QueryRules.clean("2017/19/1/1")
   end
 
   private
 
-  def solr_value(query)
-    response = Blacklight.default_index.connection.get("select", params: { q: query, rows: 1, fl: "accession_number_ssim" })
-    Array(response.dig("response", "docs", 0, "accession_number_ssim")).first.tap { |value| skip "no record matches #{query}" unless value }
-  end
-
-  def search(**params)
-    builder = SearchBuilder.new(CatalogController.new).with(params)
-    builder.rows = 50
-    Blacklight.default_index.search(builder).documents
-  end
+  def term(value) = { term: { f: FIELD, v: value } }
+  def prefix(value) = { prefix: { f: FIELD, v: value } }
+  def whole_queries(text) = AccessionSearch.clause(text).dig(:bool, :should, 0, :boost, :query, :bool, :should)
+  def all_queries(text) = whole_queries(text) + AccessionSearch.clause(text).dig(:bool, :should).drop(1)
 end
