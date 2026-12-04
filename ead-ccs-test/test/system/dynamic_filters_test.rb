@@ -71,5 +71,9 @@ class DynamicFiltersSystemTest < ApplicationSystemTestCase
 
     assert_selector "#facet-collection_ssim.show", visible: :all
     assert_equal "facet-date_start_isi", active_id
+    # on screen too: Turbo scrolls to the top after it renders the new page, which left the focused filter far below
+    top, height = page.evaluate_script("[document.activeElement.getBoundingClientRect().top, innerHeight]")
+    assert_operator top, :>=, 0, "the focused filter is above the screen"
+    assert_operator top, :<, height, "the focused filter is below the screen"
   end
 end

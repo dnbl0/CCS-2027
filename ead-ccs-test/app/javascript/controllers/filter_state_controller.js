@@ -17,6 +17,14 @@ export default class extends Controller {
     if (!change) return
     this.reopen(change.open)
     this.restoreFocus(change.used)
+    // Turbo scrolls to the top after it renders the new page, smoothly (Bootstrap's reboot: scroll-behavior: smooth), and the focused filter was
+    // carried far below the screen. Once the visit is done, that glide is stopped where the page is (an instant scroll replaces it)
+    // and the filter is brought just into view, below the sticky search strip (html's scroll-padding-top).
+    document.addEventListener("turbo:load", () => {
+      if (!this.element.contains(document.activeElement)) return
+      window.scrollTo({ top: window.scrollY, behavior: "instant" })
+      document.activeElement.scrollIntoView({ block: "nearest", behavior: "instant" })
+    }, { once: true })
     // The status is empty in the page; text added after the page shows is what a screen reader announces. Focus is set
     // again then, in case Turbo's own page change (or the page loader coming off) took it.
     setTimeout(() => {
