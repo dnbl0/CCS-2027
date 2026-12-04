@@ -319,12 +319,15 @@ turbo-frame#places-results[aria-busy="true"] { opacity: 0.6; transition: opacity
 
 /* The University's simple listing (NexusCcs::SimpleListingComponent; museumsandcollections.unimelb.edu.au/collections, measured
    2026-11-24): four to a row, 24px apart; a 16:10 picture filling its frame, 24px, then the title, 24px semibold, underlined. The title's
-   link covers the item (the picture is part of the target); the focus ring goes round the whole item. */
+   link covers the item (the picture is part of the target); the focus ring goes round the whole item. The picture fills its frame,
+   centred, as the University's does with background-size: cover and background-position: 50% 50% (object-fit and object-position
+   are the same for an img, which keeps lazy loading and the fade-in). These are the University's photographs of its collections, not
+   records, so the never-cropped rule does not apply (Dean, 4 Dec 2026; test/lint/no_cropped_images_test.rb). */
 .simple-listing { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
 @media (max-width: 991.98px) { .simple-listing { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 575.98px) { .simple-listing { grid-template-columns: minmax(0, 1fr); } }
 .simple-listing__item { position: relative; min-width: 0; }
-.simple-listing__img { display: block; width: 100%; aspect-ratio: 16 / 10; margin: 0 0 24px; object-fit: contain; background: var(--ccs-surface-subtle); }
+.simple-listing__img { display: block; width: 100%; aspect-ratio: 16 / 10; margin: 0 0 24px; object-fit: cover; object-position: 50% 50%; background: var(--ccs-surface-subtle); }
 .simple-listing__heading { margin: 0; font-family: var(--ccs-font-family-sans); font-size: 1.5rem; font-weight: var(--ccs-font-weight-semibold); line-height: 1.2; }
 .simple-listing__link { color: var(--ccs-text-link); text-decoration: underline; text-underline-offset: 0.12em; }
 .simple-listing__away { margin: var(--ccs-space-2) 0 0; color: var(--ccs-text-secondary); font-size: var(--ccs-font-size-sm); }
