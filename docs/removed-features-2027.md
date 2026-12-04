@@ -27,8 +27,21 @@ Dean (the owner) asked that the /2027 site not go beyond what is approved in the
 
 Kept, each under its ticket: browse by collection and named collection, and the collection pages (CCS-19); Stories, Themes and Discover
 with Featured, Pick of the day and Trending (epic CCS-4, "themes, carousels"); the Place filter and its geocoding (CCS-212); lists,
-sharing by link and galleries (CCS-46, 61, 129); compare (CCS-58); the IIIF manifest (CCS-57); the de-bias notices and their page
+sharing by link and galleries (CCS-46, 61, 129); the IIIF manifest (CCS-57); the de-bias notices and their page
 (CCS-21).
+
+## Removed later
+
+| Feature | Ticket | Decision | Kept on | Pull request |
+|---|---|---|---|---|
+| Compare images side by side: `/compare`, Compare images and Add to compare on the record page, the Compare link in the Saved menu, OpenSeadragon | CCS-58 (still in the backlog; the owner said on 4 Dec 2026 it is no longer required) | [22](decisions-2027.md) | tag `archive-2027-before-compare-removal` | this change |
+
+To bring Compare back, take its files from that tag (`app/controllers/compare_controller.rb`, `app/views/compare`,
+`app/models/compare_list.rb`, `app/components/nexus_ccs/compare_actions_component.*`, `app/javascript/controllers/compare_controller.js`
+and `deep_zoom_viewer.js`, `vendor/javascript/openseadragon.js`, `app/assets/stylesheets/components/media_viewer.css`,
+`config/locales/compare.en.yml`, `test/integration/compare_test.rb`), the `openseadragon` gem and its importmap pins, the routes, the
+record actions and Saved menu entries, the strings in `site_text.en.yml` and the Compare section of `ead-ccs-test/docs/media-viewer.md`.
+Keep the rules that moved to `digital_assets.css`.
 
 ## Bringing one back
 

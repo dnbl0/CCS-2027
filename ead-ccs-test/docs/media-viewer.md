@@ -1,11 +1,11 @@
-# Media viewer, IIIF and compare (CCS-57, CCS-58)
+# Media viewer and IIIF (CCS-57)
 
 ## In plain language
 
-A record's media are shown on its page by the kind of file. Images can be zoomed and panned, audio and video play in the
+A record's media are shown on its page by the kind of file. Images are shown whole, audio and video play in the
 browser's own player, a PDF opens in a new tab, and a file the browser cannot show (a 3D model, say) says so instead of
 vanishing. Every record with an image can be opened as an IIIF manifest, so tools such as Mirador and Universal Viewer can
-read it. A visitor can compare images side by side: the images of one record, or records they have added from their pages.
+read it. (Comparing images side by side, CCS-58, was removed on 4 Dec 2026: decision 22 in docs/decisions-2027.md.)
 
 None of this changes who may see what. Every new piece asks the same two questions the record page always asked:
 `AccessPolicy` (a `:request` record shows no asset; a `:view_only` record can be viewed but not downloaded) and `Sensitivity`
@@ -17,7 +17,7 @@ use to ask; the record page's own component keeps its checks.
 
 | Kind | How | Notes |
 |---|---|---|
-| Image | The large image, shown whole (no zoom viewer: the record page's **Zoom and pan** was removed at Dean's request on 3 Dec 2026; the comparison page keeps its zoom) | Full screen is a labelled button in the toolbar under the image, with Media information. |
+| Image | The large image, shown whole (no zoom viewer: the record page's **Zoom and pan** was removed at Dean's request on 3 Dec 2026, and the comparison page with its zoom on 4 Dec 2026) | Full screen is a labelled button in the toolbar under the image, with Media information. |
 | Video | The browser's `<video controls>` | Keyboard and screen-reader support are the browser's. A `<track kind="captions">` is added when the record has a captions file. No download button unless the tier is `:open`. |
 | Audio | The browser's `<audio controls>` | As video; a transcript link when the record has one. |
 | PDF | A link that opens the file in a new tab | Only for `:open` records: a PDF cannot be read without being downloadable. An in-page reader would be a new dependency. |
@@ -30,10 +30,8 @@ and name it in `MediaTypes::VIEWERS`.
 
 ## DAM media (added 2026-11-18)
 
-- **Images.** The DAM sync writes the DAM's 2000px embed links into `digital_asset_large_paths_ssim`. With no IIIF info.json, **Zoom and
-  pan** opens that image as OpenSeadragon's simple image source (the whole picture, zoomable to 3x its pixels). An image on another host
-  is drawn with OpenSeadragon's canvas drawer and without asking for CORS (its WebGL drawer cannot use an image the host sends without
-  CORS headers). `img-src` already allows any https host.
+- **Images.** The DAM sync writes the DAM's 2000px embed links into `digital_asset_large_paths_ssim`, shown as plain images.
+  `img-src` already allows any https host.
 - **Audio and video.** The DAM sync writes each file as `kind|type|url|label` in `digital_media_ssim`, the url being the DAM's
   "original" embed link; they play in the same browser players. A type that is not `audio/*` or `video/*` (for a DAM file name with no
   known extension the sync writes `application/octet-stream`) is left off the `<source>`, so the browser reads the file instead of
@@ -110,22 +108,7 @@ RightsStatements.org URI (public domain: CC Public Domain Mark; copyright: In Co
 - The manifest is `noindex, nofollow` and disallowed in robots.txt.
 - Audio, video and PDF are not in the manifest (the story is about images).
 
-## Compare
-
-- **One record's images:** `/compare?record=ID`, two panes (`&panes=3` or `4`, no more than the record has images). The record page
-  offers **Compare images** when it has more than one.
-- **Several records:** **Add to compare** on the record page (session only, at most four, stored as ids in the session cookie);
-  `/compare` lists them. A record can be added only when its images may be shown to this visitor; the check is repeated each time
-  the page is drawn, so a record that is later hidden or withheld drops out with a note and its image is never drawn.
-- Each pane has its title (a link to the record), accession number and licence, a selector for the image when the record has
-  several, and Zoom in, Zoom out, Reset view and Full screen buttons. **Link zoom and pan** (on by default) makes the panes move
-  together. The panes stack under 48rem, hold their size before the viewers start (no layout shift), and Escape leaves full
-  screen (the browser's own behaviour). Without JavaScript each pane is the plain image and the controls stay invisible.
-- `/compare` is a personal page: `noindex, nofollow`, listed in `RobotsPolicy::PERSONAL_PREFIXES`, with its own `PageChrome` entry.
-
 ## Accessibility notes
 
 Controls are real buttons with visible text names (so the accessible name is the visible label), at least 44px high, with a
-visible focus ring. A comparison pane's canvas has `role="group"` and a label with the image's text alternative and the key hints.
-The system tests (`test/system/media_viewer_test.rb`) check the record page has no zoom viewer, and run axe on the comparison page at
-desktop and 320px widths.
+visible focus ring. The system tests (`test/system/media_viewer_test.rb`) check the record page has no zoom viewer and no Compare.

@@ -502,7 +502,7 @@ body.blacklight-catalog-show #main-container .page-sidebar {
   margin: 0;
 }
 
-/* "More actions": below 768px Compare, Cite and Share sit in a disclosure (closed in the markup, so nothing shifts); from 768px the
+/* "More actions": below 768px Cite and Share sit in a disclosure (closed in the markup, so nothing shifts); from 768px the
    strip is as it was, with the summary hidden and the content shown whether or not the disclosure is open (::details-content) */
 .record-actions__more > summary {
   display: flex;

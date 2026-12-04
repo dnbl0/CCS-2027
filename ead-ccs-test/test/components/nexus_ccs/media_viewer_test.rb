@@ -3,7 +3,7 @@ require "view_component/test_helpers"
 require "capybara/minitest"
 
 # The record page's media markup, per access tier: no image address in the page for a record whose images are not being shown.
-# The zoom viewer (CCS-57) was removed from the record page at Dean's request on 3 Dec 2026; Compare (CCS-58) is in the actions column.
+# The zoom viewer (CCS-57) was removed from the record page at Dean's request on 3 Dec 2026, and Compare (CCS-58) on 4 Dec 2026.
 class MediaViewerComponentTest < ActiveSupport::TestCase
   include ViewComponent::TestHelpers
   include Capybara::Minitest::Assertions
@@ -26,7 +26,7 @@ class MediaViewerComponentTest < ActiveSupport::TestCase
     assert_no_selector ".deep-zoom, [data-controller=deep-zoom]", visible: :all
     assert_no_text "Zoom and pan"
     assert_not_includes rendered_content, "info.json"
-    assert_no_selector ".compare-actions" # Compare is in the actions column (RecordActionsComponent)
+    assert_no_selector ".compare-actions"
   end
 
   test "a withheld record offers neither, and has no image address in the page" do

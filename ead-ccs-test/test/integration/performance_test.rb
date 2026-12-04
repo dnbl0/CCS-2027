@@ -145,12 +145,12 @@ class PerformanceTest < ActionDispatch::IntegrationTest
 
   # --- Scripts ---
 
-  test "the OpenSeadragon viewer is never preloaded: the zoom imports it when a visitor opens it" do
+  test "no zoom viewer is preloaded (OpenSeadragon left with Compare, 4 Dec 2026), and the script count stays in budget" do
     map = Rails.application.importmap
     helpers = ApplicationController.helpers
     site = map.preloaded_module_paths(resolver: helpers, entry_point: "application", cache_key: "perf-site")
 
-    assert_empty site.grep(/openseadragon/), "the site's pages preload the record viewer"
+    assert_empty site.grep(/openseadragon/), "the site's pages preload a zoom viewer"
     # Each Stimulus controller is one small file, so this count grows with features (53 after the selection and media viewer
     # controllers, 3 Nov 2026; 57 with the Explore disclosure controller; 58 with the record page's sections controller, 11 Nov 2026; 59 with the card rail controller, 17 Nov 2026; 61 with the timeline and place map controllers, 18 Nov 2026; 64 with the home page's mosaic, justified rows and place preview controllers, 23 Nov 2026; 65 with the Places page's live search, 23 Nov 2026; 66 with the home page's carousel, 24 Nov 2026); 67 with main and the redesign combined (the return-focus controller of the digital asset switch), 2 Dec 2026. The size that matters is the script bytes budget; this only stops a library sneaking in.
     assert_operator site.size, :<=, 67, "the site's pages preload more scripts than the budget allows"

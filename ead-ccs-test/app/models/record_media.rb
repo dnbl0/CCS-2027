@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # What of a record's media a visitor may be shown, and the media themselves, in one place for the viewers that are not the
-# record page's own component: the IIIF manifest (IiifManifest) and the comparison page (CompareController). It asks exactly
+# record page's own component: the IIIF manifest (IiifManifest). It asks exactly
 # what DigitalAssetsComponent asks: AccessPolicy (a :request record shows no asset), and Sensitivity (a sensitive record shows
 # none until the visitor chose to view it). Nothing of an asset (not even its path) leaves #images or #media for a record
 # that is not #shown?.
