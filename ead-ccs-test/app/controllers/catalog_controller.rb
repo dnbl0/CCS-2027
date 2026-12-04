@@ -17,6 +17,15 @@ class CatalogController < ApplicationController
       view = query_params[:view]
       view.present? && document_index_views.key?(view.to_sym) ? view.to_sym : default_document_index_view_type
     end
+
+    # Which records the visitor has saved, for the Save controls on the page. Blacklight reads them for the record alone on a record
+    # page; its Related records are cards with Save controls too (RelatedRecordsComponent), so they are read with it, in one query.
+    def current_bookmarks
+      @current_bookmarks ||= begin
+        documents = @document.present? ? [ @document, *@document.more_like_this ] : @response.documents
+        current_or_guest_user.bookmarks_for_documents(documents).to_a
+      end
+    end
   end
 
   # Solr down, slow or refusing a request: say so, instead of a stack trace. The pages that do not search (home, help...)
