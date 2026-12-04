@@ -8,12 +8,14 @@ module NexusCcs
   # not in CollectionContact points to the Help page. Above them, "Contact us" (CCS-501) opens the site's own request form
   # (AccessRequestsController), which asks what the request is about; "Request access" opens the same form for a gated record.
   class ContactCollectionComponent < ViewComponent::Base
-    def initialize(document:, url:)
+    # heading_level: 3 inside another card (RecordAboutComponent); 2 where the card is its own section (the record page's side column)
+    def initialize(document:, url:, heading_level: 3)
       @document = document
       @url = url
+      @heading_level = heading_level.to_i.clamp(2, 3)
     end
 
-    attr_reader :document, :url
+    attr_reader :document, :url, :heading_level
 
     def collection = Array(document["collection_ssim"]).first
     def contact = @contact ||= CollectionContact.for(collection)

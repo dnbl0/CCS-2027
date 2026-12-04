@@ -107,7 +107,6 @@
 .record--classic .record-copyright__none { margin: 0; padding: 0 var(--ccs-space-5); font-size: var(--ccs-font-size-sm); color: var(--record-text-muted); }
 .record--classic .record-copyright__terms { margin: 0; padding: var(--ccs-space-3) var(--ccs-space-5) var(--ccs-space-5); font-size: var(--ccs-font-size-ui); font-weight: var(--ccs-font-weight-semibold); }
 .record--classic .record-copyright__terms a { text-decoration: underline; text-underline-position: from-font; }
-.record--classic .record-copyright__contact { padding: var(--ccs-space-4) var(--ccs-space-5) var(--ccs-space-5); border-top: 1px solid var(--palette-stone-91); font-size: var(--ccs-font-size-sm); }
 
 @media (max-width: 767px) {
   .record--classic .record-banner__title { font-size: var(--ccs-font-size-3xl); }

@@ -20,6 +20,14 @@ class ContactCollectionComponentTest < ActiveSupport::TestCase
     Rack::Utils.parse_query(href.split("?", 2).last)
   end
 
+  test "on the record page the card is its own section of the side column, so its title is an h2 there; elsewhere an h3" do
+    document = SolrDocument.new("id" => "vernon-MHM00394", "title_tsim" => [ "Microscope" ], "collection_ssim" => [ "Medical History Museum" ])
+    render_inline(NexusCcs::ContactCollectionComponent.new(document: document, url: "http://example.test/catalog/vernon-MHM00394", heading_level: 2))
+
+    assert_selector "h2#contact-collection-heading", text: "Contact the collection team"
+    assert_no_selector "h3"
+  end
+
   test "an email collection gets one mailto link to its address, with the record's ID as the subject" do
     render_card
 
