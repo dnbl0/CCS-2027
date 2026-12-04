@@ -2,10 +2,34 @@ require "test_helper"
 
 # CCS-561: searching by accession number. The first tests need no core; the last one asks the Solr core at SOLR_URL.
 class AccessionSearchTest < ActiveSupport::TestCase
-  test "the numbers typed are found whole, separated by spaces, commas, semicolons or the search box's OR" do
+  test "the numbers typed are found whole, separated by commas, semicolons or the search box's OR" do
     assert_equal %w[1982.0016], AccessionSearch.numbers("1982.0016")
     assert_equal %w[MHM00033 516-102471 HFA2094], AccessionSearch.numbers("MHM00033, 516-102471; HFA2094")
     assert_equal %w[1995.0210 00.0001], AccessionSearch.numbers("1995.0210 OR 00.0001")
+  end
+
+  # 7,601 numbers in the index have slashes (2017/19/1/1) and 1,956 have a space (TC 2011.0341.000.000, SL1 MG1/121)
+  test "a number keeps its slashes and its spaces" do
+    assert_equal [ "2017/19/1/1" ], AccessionSearch.numbers("2017/19/1/1")
+    assert_equal [ "TC 2011.0341.000.000" ], AccessionSearch.numbers("  TC   2011.0341.000.000 ")
+    assert_equal [ "SL1 MG1/121", "HFA2094" ], AccessionSearch.numbers("SL1 MG1/121, HFA2094")
+  end
+
+  test "a number with a space is found whole, exactly or by its start; each of its words only exactly" do
+    queries = AccessionSearch.clause("TC 2011.0341.000.000").dig(:bool, :should)
+
+    assert_includes queries, { term: { f: "accession_number_ssim", v: "TC 2011.0341.000.000" } }
+    assert_includes queries, { prefix: { f: "accession_number_ssim", v: "TC 2011.0341.000.000" } }
+    assert_includes queries, { term: { f: "accession_number_ssim", v: "TC" } }
+    assert_includes queries, { term: { f: "accession_number_ssim", v: "2011.0341.000.000" } }
+    assert_not_includes queries, { prefix: { f: "accession_number_ssim", v: "TC" } }, "TC alone would find every TC number"
+    assert_equal 4, queries.size
+  end
+
+  test "the search rules keep a slash in an Accession number search, and only there" do
+    assert_equal "2017/19/1/1", QueryRules.clean("2017/19/1/1", accession: true)
+    assert_equal "2017 19 1 1", QueryRules.clean("2017/19/1/1")
+    assert_equal "MG1/121", QueryRules.clean("MG1/121*", accession: true)
   end
 
   test "nothing that is not part of an accession number reaches Solr" do
@@ -26,8 +50,11 @@ class AccessionSearchTest < ActiveSupport::TestCase
     assert_equal 4, queries.size
   end
 
-  test "one search looks for at most MAX_NUMBERS numbers" do
-    assert_equal AccessionSearch::MAX_NUMBERS, AccessionSearch.numbers((1..50).map { |n| "N#{n}" }.join(" ")).size
+  test "one search looks for at most MAX_NUMBERS numbers, and at most MAX_NUMBERS single words" do
+    assert_equal AccessionSearch::MAX_NUMBERS, AccessionSearch.numbers((1..50).map { |n| "N#{n}" }.join(", ")).size
+
+    words = AccessionSearch.clause((1..50).map { |n| "w#{n}" }.join(" ")).dig(:bool, :should).count { |query| query[:term] } - 2
+    assert_equal AccessionSearch::MAX_NUMBERS, words, "the whole number's two spellings, then at most MAX_NUMBERS words"
   end
 
   test "the search box's Accession number search finds the record with that number, and the other parts of its object" do

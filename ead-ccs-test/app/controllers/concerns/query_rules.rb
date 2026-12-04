@@ -13,13 +13,16 @@ module QueryRules
   MAX_LENGTH = 255
   # What is not allowed: any character outside the list, and a + that is not the start of a term (it follows a
   # character that is not a space or "(", or it is followed by a space, another + or the end).
-  ALLOWED = /[^\p{L}\p{M}\p{N}\s"'’“”().,&+-]|(?<=[^\s(])\+|\+(?=[\s+]|\z)/
+  LONE_PLUS = /(?<=[^\s(])\+|\+(?=[\s+]|\z)/
+  ALLOWED = /[^\p{L}\p{M}\p{N}\s"'’“”().,&+-]|#{LONE_PLUS}/
+  # An Accession number search also keeps the slash (2017/19/1/1): its words never reach Solr as syntax (AccessionSearch)
+  ALLOWED_IN_ACCESSION = %r{[^\p{L}\p{M}\p{N}\s"'’“”().,&+/-]|#{LONE_PLUS}}
   INVALID_MESSAGE = "Please enter a valid search string.".freeze
   REMOVED_MESSAGE = "Special characters can't be used in a search, so they were removed from your search.".freeze
 
-  # Pure function so it can be tested without a request: returns the cleaned text.
-  def self.clean(text)
-    text.to_s.first(MAX_LENGTH).gsub(ALLOWED, " ").squish
+  # Pure function so it can be tested without a request: returns the cleaned text. accession: an Accession number search
+  def self.clean(text, accession: false)
+    text.to_s.first(MAX_LENGTH).gsub(accession ? ALLOWED_IN_ACCESSION : ALLOWED, " ").squish
   end
 
   included do
@@ -33,8 +36,10 @@ module QueryRules
 
     drop_clauses_for_unknown_fields
 
-    cleaned = apply_query_rule_to(params, :q)
-    params[:clause].each_value { |clause| cleaned &&= apply_query_rule_to(clause, :query) } if params[:clause].respond_to?(:each_value)
+    cleaned = apply_query_rule_to(params, :q, accession: AccessionSearch.search?(params))
+    if params[:clause].respond_to?(:each_value)
+      params[:clause].each_value { |clause| cleaned &&= apply_query_rule_to(clause, :query, accession: clause[:field].to_s == AccessionSearch::KEY) }
+    end
     return if cleaned
 
     respond_to do |format|
@@ -55,11 +60,11 @@ module QueryRules
   end
 
   # Cleans params[key] in place. Returns false when the visitor typed something but nothing searchable is left.
-  def apply_query_rule_to(holder, key)
+  def apply_query_rule_to(holder, key, accession: false)
     original = holder[key]
     return true unless original.is_a?(String) && original.present?
 
-    cleaned = QueryRules.clean(original)
+    cleaned = QueryRules.clean(original, accession:)
     return false if cleaned.empty? && original.strip.present?
 
     holder[key] = cleaned

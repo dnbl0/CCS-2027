@@ -34,6 +34,27 @@ class AccessionSearchIntegrationTest < ActionDispatch::IntegrationTest
     assert_select ".result-card__accession-value", text: number
   end
 
+  test "a number with a slash or a space is found first, and a space does not find every number with its first word" do
+    needs_solr
+    [ "accession_number_ssim:*\\/*", "accession_number_ssim:TC\\ *" ].each do |query|
+      number = accession_number_like(query)
+      get "/catalog", params: { q: number, search_field: "accession", any_assets: "1", per_page: 100 }
+
+      assert_response :success
+      values = css_select(".result-card__accession-value").map(&:text)
+      assert_equal number, values.first, "#{number} is found first"
+      assert_operator values.size, :<, 20, "#{number} finds only that number and numbers that begin with it"
+    end
+  end
+
+  test "the Advanced search form's Accession number rule finds a number with a slash" do
+    needs_solr
+    number = accession_number_like("accession_number_ssim:*\\/*")
+    get "/catalog", params: { clause: { "0" => { field: "accession", query: number } }, any_assets: "1", search_field: "advanced" }
+
+    assert_equal number, css_select(".result-card__accession-value").first&.text
+  end
+
   test "lower case finds a number stored in capitals" do
     needs_solr
     number = accession_number_like("accession_number_ssim:/[A-Z]+[0-9]+/")
