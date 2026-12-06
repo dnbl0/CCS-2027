@@ -50,6 +50,11 @@ en:
         title: No results found and no suggestions are available for this search phrase.
         hint: Try different or broader search terms.
         hint_filtered: Try removing a filter or broadening your search terms.
+        # A whole collection none of whose records are here yet (HomeCollections.not_here_yet)
+        collection:
+          title: "Records from the %{collection} are not in Collections Navigator yet."
+          hint: They will appear here when the collection's records are added.
+          link: "%{collection} on the University of Melbourne website"
         filters: Filters
         try: Try
         tips:

@@ -85,10 +85,11 @@ class SiteChromeTest < ActiveSupport::TestCase
   test "Search all records opens the catalog on the All Fields search; the menu lists the home page's collections, in its order" do
     render_header(url: "/catalog")
     assert_selector "#site-nav-records a.site-nav__panel-title[href='/catalog?search_field=all_fields']", text: "Search all records"
-    assert_equal HomeCollections.museums.map(&:title), page.all("#site-nav-records ul.site-nav__panel-list--columns > li > a").map { |a| a.text.sub(/ \(On the University's website\)\z/, "") }
+    assert_equal HomeCollections.museums.map(&:title), page.all("#site-nav-records ul.site-nav__panel-list--columns > li > a").map(&:text)
     assert_selector "#site-nav-records ul.site-nav__panel-list--columns[style='--menu-rows: #{(HomeCollections.museums.size / 4.0).ceil}']"
-    # a collection whose records are not here opens its University page, said in words before it is followed
-    assert_selector "#site-nav-records a[href^='https://library.unimelb.edu.au/'] .visually-hidden", text: "(On the University's website)"
+    # every collection opens its records in the search, never another site (Dean, 7 Dec 2026)
+    assert_selector "#site-nav-records ul.site-nav__panel-list--columns > li > a[href^='/catalog?']", count: HomeCollections.museums.size
+    assert_no_selector "#site-nav-records ul.site-nav__panel-list--columns a[href^='http']"
     assert_no_text "Browse by type"
     assert_no_text "Featured named collections"
     assert_no_selector "#site-nav-records .site-nav__browse-more a", text: /\AAll( [\d,]+)? records\z/

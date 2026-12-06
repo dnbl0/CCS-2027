@@ -18,7 +18,7 @@ class PagesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the header's Search collections menu opens what each home page tile opens: the filtered search, or the University page" do
+  test "the header's Search collections menu opens what each home page tile opens: the collection's records in the search" do
     get "/"
     helpers = ApplicationController.new.tap { |c| c.request = request }.view_context
     HomeCollections.museums.each do |item|

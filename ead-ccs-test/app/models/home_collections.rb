@@ -2,6 +2,7 @@
 
 # The home page's collections as the University's Museums and Collections index lists them (config/home_collections.yml): its collections,
 # the University of Melbourne Art Collection among them as one tile (Dean, 3 Dec 2026), with the same titles and pictures.
+# url: the collection's own page on the University's sites, offered where none of its records are here yet.
 module HomeCollections
   FILE = Rails.root.join("config/home_collections.yml")
   Item = Data.define(:title, :collection, :image, :url) do
@@ -17,18 +18,22 @@ module HomeCollections
     end
   end
 
-  # A collection with records here opens them in the search, filtered to it (Dean, 3 Dec 2026: the results page, not its Browse page).
-  # Where this site has none of its records (11 of the collections), the collection's page on the University's sites (url), never a
-  # search that finds nothing (docs/ia-audit-handover.md); with no url either, the search all the same.
-  # with_records: the names of the collections with records here, when the caller already has them (the header: Categories.kept_values,
-  # so it asks Solr nothing); else asked of the collection pages' own list (LandingHelper#landing_path_for)
-  def path(item, helpers, with_records: nil)
-    search = helpers.search_action_path(BrowseHubs.query(ExploreEntryPoints::COLLECTION_FIELD, item.value))
-    return search if with_records ? with_records.include?(item.value) : helpers.landing_path_for("collections", item.value)
+  # Every collection opens its records in the search, filtered to it (Dean, 3 Dec 2026: the results page, not its Browse page), and
+  # never another site (Dean, 7 Dec 2026). A collection none of whose records are here yet opens the same search: its empty results
+  # page says so and offers the collection's University page (not_here_yet, catalog/_zero_results).
+  def path(item, helpers) = helpers.search_action_path(BrowseHubs.query(ExploreEntryPoints::COLLECTION_FIELD, item.value))
 
-    item.url || search
+  # The collection whose whole-collection search this is (the search a tile opens: that one filter, nothing typed), or nil. Asked by the
+  # empty results page only, so an answer means none of the collection's records are here yet.
+  # params: the search state's parameters (string keys)
+  def not_here_yet(params)
+    filters = params["f"].to_h
+    return if params["q"].present? || params["f_inclusive"].present? || params["range"].present? || params["clause"].present?
+    return unless filters.keys == [ ExploreEntryPoints::COLLECTION_FIELD ] && Array(filters.values.first).one?
+
+    museums.find { |item| item.value == Array(filters.values.first).first }
   end
 
-  # A path on another site (the University's): the listing says so to screen readers and opens it as an ordinary link
+  # An image on another site (the University's), not one of this site's own (app/assets/images)
   def external?(path) = path.to_s.start_with?("http://", "https://")
 end

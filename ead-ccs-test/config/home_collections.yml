@@ -1,8 +1,9 @@
 # The home page's collections, as the University's Museums and Collections index lists them (museumsandcollections.unimelb.edu.au/collections,
 # its "simple-listing simple-listing--four" lists, looked at 2026-11-24): the same titles and pictures, in the same order. The pictures are
 # the University's own, served from its sites, or one of this site's images (a path under app/assets/images). The University of Melbourne
-# Art Collection is one tile, not its twelve collections (Dean, 3 Dec 2026). A collection with records here opens them in the search,
-# filtered to it (collection: is its name in the records where that differs from its title); one without opens its University page.
+# Art Collection is one tile, not its twelve collections (Dean, 3 Dec 2026). Every collection opens its records in the search,
+# filtered to it (collection: is its name in the records where that differs from its title). url: is offered on the empty results page of
+# a collection none of whose records are here yet (HomeCollections.not_here_yet).
 museums:
   - title: "Architecture, Building and Planning Library Rare Material Collection"
     url: "https://library.unimelb.edu.au/collections/architecture-collection/architecture,_building_and_planning_library_rare_materials_collection"

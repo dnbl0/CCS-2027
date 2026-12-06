@@ -60,4 +60,18 @@ class HarvestedSourceTest < ActiveSupport::TestCase
     assert_not docs.first.key?("thumbnail_path_ssi")
     assert_not docs.first.key?("has_digital_asset_bsi")
   end
+
+  # data/harvested.csv itself: a collection's tile and menu link filter the search by its name (HomeCollections), so a row filed under
+  # any other spelling would never be found from them
+  test "every harvested record is filed under a collection the home page lists, with an id of its own" do
+    documents = Collections::HarvestedSource.new(Rails.root.join("data/harvested.csv").to_s).each_document.to_a
+    listed = HomeCollections.museums.map(&:value)
+
+    assert_empty documents.flat_map { |document| document["collection_ssim"] }.uniq - listed
+    assert_equal documents.size, documents.map { |document| document["id"] }.uniq.size
+    [ "Architecture, Building and Planning Library Rare Material Collection", "Archives and Special Collections",
+      "Dookie Campus Historical Collection", "Law Rare Books Collection" ].each do |collection|
+      assert documents.any? { |document| document["collection_ssim"] == [ collection ] }, collection
+    end
+  end
 end

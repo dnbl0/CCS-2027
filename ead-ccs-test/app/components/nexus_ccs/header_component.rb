@@ -56,18 +56,10 @@ module NexusCcs
     end
 
     # The Search collections menu's links: the home page's collections (HomeCollections, the University's listing), in its order, each to
-    # what its home page tile opens (its records in the search, or its page on the University's sites: external). Which collections have
-    # records comes from the kept list only (Categories.kept_values), so the header still asks Solr nothing; before anything is kept (a
-    # cold start, until the cache warmer has loaded /browse) a collection opens its University page.
-    CollectionLink = Data.define(:label, :href, :external)
+    # what its home page tile opens: its records in the search (HomeCollections.path). The header asks Solr nothing.
+    CollectionLink = Data.define(:label, :href)
     def collection_links
-      @collection_links ||= begin
-        with_records = Categories.kept_values(Categories.find("collections")).to_a.to_set { |row| row["value"] }
-        HomeCollections.museums.map do |item|
-          href = HomeCollections.path(item, helpers, with_records: with_records)
-          CollectionLink.new(item.title, href, HomeCollections.external?(href))
-        end
-      end
+      @collection_links ||= HomeCollections.museums.map { |item| CollectionLink.new(item.title, HomeCollections.path(item, helpers)) }
     end
 
     # The search on show, on a results page only (the phone menu's search shows its terms as tags): its query and its other parameters
