@@ -26,6 +26,18 @@ class ZeroResultsTest < ApplicationSystemTestCase
     assert_accessible
   end
 
+  test "a whole collection with no records here yet: the page names it, offers its University page, and has no axe violations" do
+    visit search_catalog_path(any_assets: "1", search_field: "all_fields", f: { collection_ssim: [ "Visual Cultures Resource Centre" ] })
+
+    within(".no-results") do
+      assert_selector ".no-results__filters .filter-collection_ssim"
+      assert_selector ".no-results__title", exact_text: "Records from the Visual Cultures Resource Centre are not in Collections Navigator yet."
+      assert_selector ".no-results__hint a[href^='https://arts.unimelb.edu.au/']", text: "Visual Cultures Resource Centre on the University of Melbourne website"
+      assert_no_selector ".no-results__try"
+    end
+    assert_accessible
+  end
+
   test "taking a pill off keeps the search and the search field, and removes only that filter" do
     visit search_catalog_path(q: NOMATCH, search_field: "all_fields",
                               f: { has_digital_asset: [ "with" ], collection_ssim: [ "Grainger Museum" ] })

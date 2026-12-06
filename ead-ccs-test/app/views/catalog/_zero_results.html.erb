@@ -2,21 +2,34 @@
     as pills that each take one off (NexusCcs::ConstraintsComponent, filters_only); the Jira wording (CCS-124); a hint; and what to
     try. No counts. The search form is in the light band above (NexusCcs::SearchBannerComponent) and there is no sidebar
     (NexusCcs::FilterSidebarComponent). %>
+<%# A whole collection none of whose records are here yet (HomeCollections.not_here_yet: what its home page tile and the header menu
+    open): the page says so, in place of the search-phrase wording, and offers the collection's own page on the University's sites. %>
 <% filtered = ZeroResults.filtered?(search_state.to_hash) %>
+<% collection = HomeCollections.not_here_yet(search_state.to_hash) %>
 <div id="documents" class="no-results">
   <%= render NexusCcs::ConstraintsComponent.new(search_state: search_state, filters_only: true) if filtered %>
 
-  <div class="no-results__message">
-    <h3 class="no-results__title"><%= t("blacklight.search.zero_results.title") %></h3>
-    <p class="no-results__hint"><%= t(filtered ? "blacklight.search.zero_results.hint_filtered" : "blacklight.search.zero_results.hint") %></p>
-  </div>
-
-  <div class="no-results__try">
-    <p class="no-results__subtitle" id="no-results-try"><%= t("blacklight.search.zero_results.try") %></p>
-    <ul class="no-results__list" aria-labelledby="no-results-try">
-      <% t("blacklight.search.zero_results.tips").each do |tip| %>
-        <li><%= tip %></li>
+  <% if collection %>
+    <div class="no-results__message">
+      <h3 class="no-results__title"><%= t("blacklight.search.zero_results.collection.title", collection: collection.title) %></h3>
+      <p class="no-results__hint"><%= t("blacklight.search.zero_results.collection.hint") %></p>
+      <% if collection.url %>
+        <p class="no-results__hint"><%= link_to t("blacklight.search.zero_results.collection.link", collection: collection.title), collection.url %></p>
       <% end %>
-    </ul>
-  </div>
+    </div>
+  <% else %>
+    <div class="no-results__message">
+      <h3 class="no-results__title"><%= t("blacklight.search.zero_results.title") %></h3>
+      <p class="no-results__hint"><%= t(filtered ? "blacklight.search.zero_results.hint_filtered" : "blacklight.search.zero_results.hint") %></p>
+    </div>
+
+    <div class="no-results__try">
+      <p class="no-results__subtitle" id="no-results-try"><%= t("blacklight.search.zero_results.try") %></p>
+      <ul class="no-results__list" aria-labelledby="no-results-try">
+        <% t("blacklight.search.zero_results.tips").each do |tip| %>
+          <li><%= tip %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
 </div>

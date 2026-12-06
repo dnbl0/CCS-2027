@@ -1,10 +1,9 @@
 require "test_helper"
 
-# The home page's collections (HomeCollections): a collection with records here opens them in the search, filtered to it; one without
-# opens its page on the University's sites, never a search that finds nothing (docs/ia-audit-handover.md)
+# The home page's collections (HomeCollections): every collection opens its records in the search, filtered to it, and never another
+# site (Dean, 7 Dec 2026); the empty results page of a collection with no records here yet names it and offers its University page
 class HomeCollectionsTest < ActiveSupport::TestCase
-  Helpers = Struct.new(:values) do
-    def landing_path_for(_kind, value) = ("/browse/collections/#{value.parameterize}" if values.include?(value))
+  Helpers = Class.new do
     def search_action_path(query) = "/catalog?#{query.to_query}"
   end
 
@@ -24,16 +23,30 @@ class HomeCollectionsTest < ActiveSupport::TestCase
     assert_equal "Grainger Museum Collection", item("Grainger Museum Collection").value
   end
 
-  test "a collection with records here opens them in the search; one without opens its University page; with neither, the search" do
-    helpers = Helpers.new([ "School of Chemistry Collection", "University Art Collection" ])
+  test "every collection opens its own records in the search, never another site" do
+    helpers = Helpers.new
 
     assert_equal "/catalog?any_assets=1&f%5Bcollection_ssim%5D%5B%5D=School+of+Chemistry+Collection&search_field=all_fields",
                  HomeCollections.path(item("School of Chemistry Collection"), helpers)
     assert_equal "/catalog?any_assets=1&f%5Bcollection_ssim%5D%5B%5D=University+Art+Collection&search_field=all_fields",
                  HomeCollections.path(item("University of Melbourne Art Collection"), helpers)
-    burnley = item("Burnley Campus Archives")
-    assert_equal burnley.url, HomeCollections.path(burnley, helpers)
-    assert HomeCollections.external?(HomeCollections.path(burnley, helpers))
-    assert_match %r{\A/catalog\?}, HomeCollections.path(item("MONIAC Economics Model Machine"), helpers)
+    HomeCollections.museums.each do |each|
+      path = HomeCollections.path(each, helpers)
+      assert path.start_with?("/catalog?"), each.title
+      assert_includes path, { f: { collection_ssim: [ each.value ] } }.to_query, each.title
+    end
+  end
+
+  test "not_here_yet names the collection of a whole-collection search, and nothing for any other search" do
+    whole = ->(value) { { "any_assets" => "1", "search_field" => "all_fields", "f" => { "collection_ssim" => [ value ] } } }
+
+    assert_equal "Visual Cultures Resource Centre", HomeCollections.not_here_yet(whole.call("Visual Cultures Resource Centre")).title
+    assert_equal "University of Melbourne Art Collection", HomeCollections.not_here_yet(whole.call("University Art Collection")).title
+    assert_nil HomeCollections.not_here_yet(whole.call("A collection the home page does not list"))
+    assert_nil HomeCollections.not_here_yet(whole.call("Visual Cultures Resource Centre").merge("q" => "slide"))
+    assert_nil HomeCollections.not_here_yet(whole.call("Visual Cultures Resource Centre").merge("range" => { "date_range" => { "begin" => "1900" } }))
+    assert_nil HomeCollections.not_here_yet("f" => { "collection_ssim" => [ "Visual Cultures Resource Centre" ], "format" => [ "Object" ] })
+    assert_nil HomeCollections.not_here_yet("f" => { "collection_ssim" => [ "Visual Cultures Resource Centre", "Medical History Museum" ] })
+    assert_nil HomeCollections.not_here_yet("q" => "skull")
   end
 end

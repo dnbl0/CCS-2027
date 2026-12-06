@@ -1,5 +1,27 @@
 # All University collections
 
+**Update 2026-12-07 (Dean):** no collection opens another site any more. Every collection on the home page and in the header's
+Search collections menu opens its records in the search, filtered to it (`HomeCollections.path`).
+
+- Records for four more collections were gathered from the University's Digitised Collections repository
+  (digitised-collections.unimelb.edu.au, through its public interface at minerva-access.unimelb.edu.au/server/api) by
+  `scripts/digitised-collections/build_harvested_rows.py` into `data/harvested.csv`: Architecture, Building and Planning Library Rare
+  Material Collection (496), Archives and Special Collections (500), Law Rare Books Collection (111) and Dookie Campus Historical
+  Collection (6). The script's `SCOPES` says which of the repository's sections belong to which collection, and `--limit` (500) is the
+  most records one collection takes; Archives and Special Collections has about 48,000 more there. The picture is the repository's
+  own small thumbnail (150 px), shown only for items it marks Open Access.
+- Seven collections still have no records here, because no public catalogue of their items was found that allows automated reading:
+  F.A. Singleton Earth Sciences Collection, Musical Instruments Collection: Rare and Historic Examples, Southbank Library Special
+  Collections, Victorian College of the Arts Film and Television Archives (its archive needs a University login), Visual Cultures
+  Resource Centre (its image database needs a University login), Veterinary Science Anatomy Collection and the MONIAC Economics Model
+  Machine. Their search opens an empty results page that says "Records from the <collection> are not in Collections Navigator yet." and
+  links to the collection's University page (`HomeCollections.not_here_yet`, `catalog/_zero_results`). They fill by themselves when
+  rows filed under their name are added to `data/harvested.csv` (or arrive in an EMu, Vernon or DAM load).
+- Victorian Collections has pages for Dookie, Law Rare Books, the Musical Instruments Collection and F.A. Singleton, but it refuses
+  automated requests (403), so nothing was taken from it this time. Its records need its permission or an export.
+- The live /2027 index is a snapshot file in the 2026 repository (`infra/azure/vm/data-2027/blacklight-core.jsonl.gz`): new harvested
+  records go live when their documents are added to that file.
+
 **Update 2026-11-17:** the home page no longer shows this list (the user asked for the "All collections" section and the older "Collections
 currently available" section to be removed; the component and its styles are deleted). The list below still decides which collections
 can be searched, and `UniversityCollections` still reads it.

@@ -37,7 +37,7 @@ class ExploreComponentTest < ViewComponent::TestCase
     assert_selector "section.explore li.simple-listing__item:first-child img.simple-listing__img[src*='museumsandcollections.unimelb.edu.au']"
   end
 
-  test "a collection with records here opens them in the search filtered to it; one without opens its University page" do
+  test "every collection opens its records in the search filtered to it, with or without records here; none opens another site" do
     with_category_values([ "University Art Collection", "School of Chemistry Collection" ]) do
       render_inline NexusCcs::ExploreComponent.new(overview: overview)
     end
@@ -46,8 +46,9 @@ class ExploreComponentTest < ViewComponent::TestCase
     assert_selector "h3 a.simple-listing__link[href='#{chemistry}']:not([aria-describedby])", text: "School of Chemistry Collection"
     assert_selector "h3 a.simple-listing__link[href*='f%5Bcollection_ssim%5D%5B%5D=University+Art+Collection']", text: "University of Melbourne Art Collection"
     assert_no_selector "section.explore li a[href*='/browse/collections/']"
-    assert_selector "h3 a.simple-listing__link[href='https://medicalhistorymuseum.mdhs.unimelb.edu.au/home'][aria-describedby]", text: "Medical History Museum"
-    assert_selector "li.simple-listing__item p.simple-listing__away", text: "On the University's website", minimum: 1
+    assert_selector "h3 a.simple-listing__link[href*='f%5Bcollection_ssim%5D%5B%5D=Visual+Cultures+Resource+Centre']", text: "Visual Cultures Resource Centre"
+    assert_selector "section.explore li a.simple-listing__link[href^='/catalog?']", count: HomeCollections.museums.size
+    assert_no_selector "section.explore li a[href^='http'], .simple-listing__away"
   end
 
   test "Solr down and nothing kept: no section" do
