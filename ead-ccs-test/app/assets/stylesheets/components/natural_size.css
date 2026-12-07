@@ -1,0 +1,15 @@
+/* A picture that exists only as a small preview (SmallPicture: the Library's 150 px thumbnails) is shown at its own size, centred in
+   its card's frame on the frame's mat, never enlarged (Dean, 7 Dec 2026). Each card layout stretches its picture to the frame in its own
+   way (absolute fill, width 100% with auto height, a minimum width on the shelf), so this comes after all of them and overrides the size
+   rules with !important. In a frame that fills by position (inset: 0), auto size with auto margins centres it both ways; in one that
+   flows, it is centred across and the frame takes its height. */
+img.is-natural-size {
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  aspect-ratio: auto;
+  object-fit: scale-down;
+}

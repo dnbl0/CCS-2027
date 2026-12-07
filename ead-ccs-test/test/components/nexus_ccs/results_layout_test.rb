@@ -105,6 +105,14 @@ class ResultsLayoutTest < ActiveSupport::TestCase
     assert_nil withheld.media_path
   end
 
+  test "a Library thumbnail, which exists only small, is marked to show at its own size; a museum picture is not" do
+    library = card("thumbnail_path_ssi" => "https://minerva-access.unimelb.edu.au/server/api/core/bitstreams/c48aa418-2775-55e7-85d4-dffeaa7b774c/content", "title_tsim" => [ "100 Collins St" ])
+    museum = card("thumbnail_path_ssi" => "/digital-assets/thumbs/a.jpg", "title_tsim" => [ "Untitled" ])
+
+    assert_equal({ class: "is-natural-size" }, library.media_class)
+    assert_equal({}, museum.media_class)
+  end
+
   test "the card heading is an h3" do
     assert_equal :h3, NexusCcs::ResultCardComponent::TITLE_TAG
     assert_equal :h3, card("title_tsim" => [ "Untitled" ]).instance_variable_get(:@title_component)

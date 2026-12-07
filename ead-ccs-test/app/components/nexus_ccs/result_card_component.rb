@@ -68,6 +68,12 @@ module NexusCcs
       media_path.present?
     end
 
+    # A picture that exists only small (SmallPicture) is shown at its own size, not stretched to the card
+    def media_class
+      html_class = SmallPicture.html_class(media_path)
+      html_class ? { class: html_class } : {}
+    end
+
     # The thumbnail's width and height attributes, so the card holds the image's shape while it loads (CCS-71); none if the file cannot be read
     def media_size
       width, height = ImageDimensions.for_path(media_path)

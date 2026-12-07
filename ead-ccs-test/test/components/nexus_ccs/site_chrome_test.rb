@@ -106,6 +106,15 @@ class SiteChromeTest < ActiveSupport::TestCase
     assert_selector "#site-nav-saved a[href='/search-history']", text: "Search history"
   end
 
+  test "Saved opens with a panel title, as Search collections and Help do: Saved records, then the other pages, not repeated" do
+    render_header(url: "/catalog")
+    assert_selector "#site-nav-saved > a.site-nav__panel-title[href='/bookmarks']", text: "Saved records"
+    assert_selector "#site-nav-saved > a.site-nav__panel-title img[alt='']"
+    assert_no_selector "#site-nav-saved .site-nav__panel-list a[href='/bookmarks']"
+    assert_equal [ "Saved lists", "Saved searches", "Search history", "How saving and sharing work" ],
+                 page.all("#site-nav-saved .site-nav__panel-list a").map(&:text)
+  end
+
   test "the bare search page has no breadcrumb" do
     render_header(url: "/catalog")
     assert_no_selector "nav.page-breadcrumbs"
