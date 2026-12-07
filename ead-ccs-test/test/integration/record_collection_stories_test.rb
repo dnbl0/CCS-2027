@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# "Stories from the collection" on the record page (docs/collection-stories.md): drawn from the reviewed data file only, for a record
+# "Stories from our collection" on the record page (docs/collection-stories.md): drawn from the reviewed data file only, for a record
 # whose accession number AND collection match a story's; never a count; never fetched from another site while the page is built.
 class RecordCollectionStoriesTest < ActionDispatch::IntegrationTest
   def record_id(accession, collection)
@@ -10,18 +10,18 @@ class RecordCollectionStoriesTest < ActionDispatch::IntegrationTest
     Blacklight.default_index.connection.get("select", params: params).dig("response", "docs").first&.fetch("id")
   end
 
-  test "a record with a matched story shows the section: an h2, the story as an h3 card linking to it, and no count" do
+  test "a record with a matched story shows the section: an h2, the story as an h3 text card linking to it, and no count" do
     needs_solr
     id = record_id("00.0039", "Grainger Museum Collection") or skip "the Bridgeport baton (00.0039) is not in this index"
 
     get "/catalog/#{id}"
 
     assert_response :success
-    assert_select "section#collection-stories[aria-labelledby=collection-stories-heading]" do
+    assert_select "section.record-stories#collection-stories[aria-labelledby=collection-stories-heading]" do
       assert_select "h2#collection-stories-heading", text: I18n.t("nexus_ccs.collection_stories.heading")
-      assert_select "article.collection-story--feature h3.collection-story__title a.collection-story__link[href='/browse/stories/bridgeport-presentation-baton']", text: "Bridgeport Presentation Baton"
-      assert_select ".collection-story__source", text: "Grainger Museum"
-      assert_select "img.collection-story__image[loading=lazy]"
+      assert_select "article.collection-story h3 a[href='/browse/stories/bridgeport-presentation-baton']", text: "Bridgeport Presentation Baton"
+      assert_select ".result-card__lines li", text: "Grainger Museum"
+      assert_select "img", count: 0
     end
     section = css_select("#collection-stories").first.text
     assert_no_match(/\d/, section, "no number of stories or records in the section")
@@ -35,7 +35,7 @@ class RecordCollectionStoriesTest < ActionDispatch::IntegrationTest
 
     stories, related = response.body.index('id="collection-stories"'), response.body.index('class="record-related"')
     skip "no Related records for this record in this index" unless related
-    assert stories && stories < related, "Stories from the collection is drawn above Related records"
+    assert stories && stories < related, "Stories from our collection is drawn above Related records"
   end
 
   test "a record the record-story map links to a story shows it, opening the story's page on this site" do

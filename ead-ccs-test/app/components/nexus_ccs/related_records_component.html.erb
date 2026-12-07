@@ -1,7 +1,7 @@
 <section class="record-related" aria-labelledby="<%= HEADING_ID %>">
   <div class="record-related__inner">
     <h2 class="record-related__title" id="<%= HEADING_ID %>"><%= t("nexus_ccs.record_page.sections.related_records") %></h2>
-    <ul class="record-related__list">
+    <ul class="<%= list_class %>">
       <% related.each do |related_document| %>
         <li class="record-related__item"><%= render card(related_document) %></li>
       <% end %>

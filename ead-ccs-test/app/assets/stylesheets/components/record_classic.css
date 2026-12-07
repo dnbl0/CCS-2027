@@ -76,12 +76,22 @@
   font-size: 1.375rem; font-weight: var(--ccs-font-weight-semibold); line-height: 1.2; color: var(--ccs-navy-1100);
 }
 /* Related records (RelatedRecordsComponent): their own section under the record, as wide as it, with the search results' card
-   (result_card.css, unchanged) in a row of four; each card keeps its own height, as in the results' mosaic */
+   (result_card.css, unchanged); each card keeps its own height, as in the results' mosaic. Only records with a picture, one to four,
+   and the grid follows how many (the list's --1 … --4 class): one is a card with its picture beside its text, kept to a readable
+   width; two sit side by side; three are a row of three; four are two by two, then a row of four on a wide screen. */
 .record--classic .record-related__inner { max-width: calc(75rem + 2 * var(--record-gutter)); margin-inline: auto; padding: 0 var(--record-gutter) 3.5rem; }
 .record--classic .record-related__title { margin: 0 0 var(--ccs-space-5); font-family: var(--ccs-font-heading); font-size: 1.375rem; font-weight: var(--ccs-font-weight-semibold); line-height: 1.2; color: var(--ccs-navy-1100); }
 .record--classic .record-related__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ccs-space-5); align-items: start; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 576px) { .record--classic .record-related__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .record--classic .record-related__list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 576px) { .record--classic :is(.record-related__list--2, .record-related__list--4) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .record--classic .record-related__list--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .record--classic .record-related__list--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* One related record: the picture beside the text */
+.record--classic .record-related__list--1 { max-width: 48rem; }
+@media (min-width: 576px) {
+  .record--classic .record-related__list--1 .result-card { flex-direction: row; align-items: flex-start; }
+  .record--classic .record-related__list--1 .result-card__media { flex: 0 0 40%; }
+  .record--classic .record-related__list--1 .result-card__content { flex: 1 1 auto; min-width: 0; }
+}
 .record--classic .record-related__item { display: flex; flex-direction: column; min-width: 0; }
 .record--classic .record-details__list { margin: 0; padding: var(--ccs-space-2) var(--ccs-space-5) var(--ccs-space-3); }
 .record--classic .record-details__row {
