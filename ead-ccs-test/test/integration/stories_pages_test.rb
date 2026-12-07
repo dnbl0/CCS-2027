@@ -50,6 +50,26 @@ class StoriesPagesTest < ActionDispatch::IntegrationTest
     assert_select ".story__source", text: /first published by Grainger Museum/
   end
 
+  test "a story from the record-story map is here with no summary of its own, linking to the full text, which says when it is a PDF" do
+    get "/browse/stories/joseph-brown-chris-mcauliffe"
+
+    assert_response :success
+    assert_select "h1", "Joseph Brown (Chris McAuliffe)"
+    assert_select ".story__text p", { text: "", count: 0 }, "no empty summary paragraph"
+    assert_select ".story__more a[href$='.pdf']", text: "Read the full story on the University of Melbourne Collections magazine website (PDF)"
+    assert_select ".story__source a[href$='.pdf']", text: "University of Melbourne Collections magazine (PDF)"
+
+    get "/browse/stories/thousands-of-sea-miles-and-water-as-metaphor"
+
+    assert_select ".story__more a", text: "Read the full story on the Archives and Special Collections website"
+  end
+
+  test "the stories page lists the curated stories, not the record-story map's" do
+    get "/browse/stories"
+
+    assert_select "a[href='/browse/stories/joseph-brown-chris-mcauliffe']", count: 0
+  end
+
   test "the old addresses still work: /stories and a story's old address lead to their place under Browse" do
     get "/stories"
     assert_redirected_to "/browse/stories"

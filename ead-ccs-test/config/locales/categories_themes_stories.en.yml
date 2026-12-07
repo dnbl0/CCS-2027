@@ -44,6 +44,8 @@ en:
       search_heading: "From the collections"
       missing_record: "A record shown here is no longer available."
       full_text: "Read the full story on the %{site} website"
+      # After a link to a PDF file
+      pdf: "%{link} (PDF)"
       objects: "Objects in this story"
       # Where a story about collection objects was first published (Stories.from_collection)
       source:

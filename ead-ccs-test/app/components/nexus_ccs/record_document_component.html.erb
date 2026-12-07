@@ -107,6 +107,9 @@
       </div>
     </div>
 
+    <%# Stories from the collection (docs/collection-stories.md), above Related records (Dean, 7 Dec 2026): read from the data files
+        only, drawn only when a story matches this record %>
+    <%= render NexusCcs::CollectionStoriesComponent.new(stories: CollectionStories.default.for(document), document: document) %>
     <%= render NexusCcs::RelatedRecordsComponent.new(document: document) %>
   </div>
 

@@ -45,8 +45,9 @@
 
     <div class="story__body">
       <% if @story.source && !@story.source.full_text %>
-        <div class="story__text"><p><%= @story.summary %></p></div>
-        <p class="story__more"><%= link_to t("nexus_ccs.stories.full_text", site: @story.source.name), @story.source.url, class: "arrow-link arrow-link--icon" %></p>
+        <% if @story.summary.present? %><div class="story__text"><p><%= @story.summary %></p></div><% end %>
+        <% full_text = t("nexus_ccs.stories.full_text", site: @story.source.name) %>
+        <p class="story__more"><%= link_to (@story.source.pdf? ? t("nexus_ccs.stories.pdf", link: full_text) : full_text), @story.source.url, class: "arrow-link arrow-link--icon" %></p>
       <% end %>
       <% @parts.each_with_index do |part, index| %>
         <% if part.is_a?(Stories::Embed) && part.kind == :record %>
@@ -75,7 +76,8 @@
         <aside class="story__source" aria-labelledby="story-source-heading">
           <h2 id="story-source-heading" class="story__source-heading"><%= t("nexus_ccs.stories.source.heading") %></h2>
           <p>
-            <%= t("nexus_ccs.stories.source.published_html", site: link_to(@story.source.name, @story.source.url)) %>
+            <% site_name = @story.source.pdf? ? t("nexus_ccs.stories.pdf", link: @story.source.name) : @story.source.name %>
+            <%= t("nexus_ccs.stories.source.published_html", site: link_to(site_name, @story.source.url)) %>
             <% if @story.source.licence && @story.source.licence_url %>
               <%= t("nexus_ccs.stories.source.licence_html", licence: link_to(@story.source.licence, @story.source.licence_url)) %>
             <% end %>

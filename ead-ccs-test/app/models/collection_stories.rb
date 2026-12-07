@@ -21,21 +21,32 @@ class CollectionStories
   # /stories/<slug> (Stories.from_collection): its text (body, HTML; only Museums Victoria's for now), author, picture caption and
   # credit, licence, the records it is about (record_ids) and a date when the source gives one.
   Story = Data.define(:title, :url, :image_url, :summary, :site, :collection, :accession_numbers, :slug, :image_alt, :image_caption,
-                      :image_credit, :author, :licence, :licence_url, :body, :record_ids, :date) do
+                      :image_credit, :author, :licence, :licence_url, :body, :record_ids, :date, :listed) do
+    # A story needs an https address, a title, and the records it is about: a collection with accession numbers, or record ids
+    # (the record-story map's)
     def self.from(entry)
       url = https(entry["url"])
-      return unless url && entry["title"].present? && entry["collection"].present?
+      return unless url && entry["title"].present? && (entry["collection"].present? || Array(entry["record_ids"]).any?)
 
       new(title: entry["title"].to_s, url: url, image_url: https(entry["image_url"]), summary: entry["summary"].to_s,
           site: entry["site"].to_s, collection: entry["collection"].to_s, accession_numbers: Array(entry["accession_numbers"]).map(&:to_s),
           slug: slug(entry["slug"].presence || entry["title"]), image_alt: entry["image_alt"].to_s, image_caption: entry["image_caption"].to_s,
           image_credit: entry["image_credit"].to_s, author: entry["author"].to_s.presence, licence: entry["licence"].to_s.presence,
           licence_url: https(entry["licence_url"]), body: entry["body"].to_s.presence, record_ids: Array(entry["record_ids"]).map(&:to_s),
-          date: date(entry["date"], url))
+          date: date(entry["date"], url), listed: entry.fetch("listed", true))
     end
 
     # The story's page on this site
     def path = SitePrefix.routes.story_path(slug)
+
+    # The site and the last part of the address: one story at two addresses of its site (the Grainger Museum's
+    # ".../from-the-collection/from-the-collection-july-2017" and ".../news/from-the-collection-july-2017") is one story. A file
+    # (".../1378726/news.pdf") keeps its whole path: the magazine has a news.pdf in every issue's folder.
+    def same_page
+      uri = URI.parse(url)
+      last = uri.path.split("/").reject(&:empty?).last.to_s
+      [ uri.host, File.extname(last).empty? ? last : uri.path ]
+    end
 
     # Lower-case words joined by hyphens (Stories::SLUG), as scripts/museums-victoria/build_harvested_rows.py writes them
     def self.slug(text)
@@ -62,12 +73,13 @@ class CollectionStories
     end
   end
 
-  def self.default = @default ||= load(PATH, MUSEUMS_VICTORIA_PATH)
+  # The harvested stories, then the record-story map's (RecordStoryMap), which adds no story already harvested
+  def self.default = @default ||= load(PATH, MUSEUMS_VICTORIA_PATH, more: RecordStoryMap.entries)
 
-  # The stories of every file, in order. An unreadable, missing or malformed file is logged and adds no stories: it never breaks a
-  # record page
-  def self.load(*paths)
-    new("stories" => paths.flat_map { |path| Array(read(path)["stories"]) })
+  # The stories of every file, in order, then any more entries. An unreadable, missing or malformed file is logged and adds no
+  # stories: it never breaks a record page
+  def self.load(*paths, more: [])
+    new("stories" => paths.flat_map { |path| Array(read(path)["stories"]) } + more)
   end
 
   def self.read(path)
@@ -81,9 +93,11 @@ class CollectionStories
 
   def initialize(data)
     @index = Hash.new { |hash, key| hash[key] = [] }
-    @stories = Array(data["stories"]).filter_map { |entry| Story.from(entry) }.uniq(&:slug)
+    @by_record = Hash.new { |hash, key| hash[key] = [] }
+    @stories = Array(data["stories"]).filter_map { |entry| Story.from(entry) }.uniq(&:slug).uniq(&:same_page)
     @stories.each do |story|
       story.accession_numbers.each { |number| @index[[ story.collection, number ]] << story }
+      story.record_ids.each { |id| @by_record[id] << story } if story.accession_numbers.empty?
     end
   end
 
@@ -94,6 +108,7 @@ class CollectionStories
   def for(document)
     collections = Array(document["collection_ssim"]).map(&:to_s)
     numbers = Array(document["accession_number_ssim"]).map { |number| number.to_s.strip }
-    collections.product(numbers).flat_map { |key| @index.fetch(key, []) }.uniq(&:url)
+    by_number = collections.product(numbers).flat_map { |key| @index.fetch(key, []) }
+    (by_number + @by_record.fetch(document.id.to_s, [])).uniq(&:url)
   end
 end
