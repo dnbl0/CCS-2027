@@ -58,9 +58,6 @@ module Stories
       end
     end
 
-    def text(story)
-      @text ||= {}
-      @text[story.slug] ||= [ story.title, story.summary, story.category, ActionController::Base.helpers.strip_tags(story.body.to_s) ].join(" ").downcase
-    end
+    def text(story) = (@text ||= {})[story.slug] ||= story.search_text
   end
 end

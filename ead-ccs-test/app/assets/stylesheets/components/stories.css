@@ -40,6 +40,11 @@
 .stories-filter__count { font-size: var(--ccs-font-size-sm); color: var(--ccs-text-secondary); }
 .stories-filter__link[aria-current="page"] .stories-filter__count { color: var(--ccs-text-inverse); }
 .stories-results__empty { margin: var(--ccs-space-7) 0 0; font-size: var(--ccs-font-size-lg); }
+/* on a phone the sites are one row that scrolls sideways, so the stories start on the first screen */
+@media (max-width: 575.98px) {
+  .stories-filter__list { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--ccs-space-2); scrollbar-width: thin; }
+  .stories-filter__link { white-space: nowrap; }
+}
 .stories-results__empty a { color: var(--ccs-text-link); }
 
 /* ---- Sections */

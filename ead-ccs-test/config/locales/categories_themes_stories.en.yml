@@ -58,7 +58,9 @@ en:
       results:
         one: "%{count} story"
         other: "%{count} stories"
-      no_match: "No stories match your search."
+      no_match: "No stories match."
+      # After a site's count of stories, for a screen reader ("Grainger Museum 11 stories")
+      count_noun: "stories"
       show_all: "Show all stories"
       pages_label: "Pages of stories"
       # Where a story about collection objects was first published (Stories.from_collection)

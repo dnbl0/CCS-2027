@@ -34,6 +34,7 @@ module NexusCcs
     # Labels of the help home and the about page (the help topics are HelpTopic.all).
     HELP_HOME_LABEL = "Help and support"
     ABOUT_LABEL = "About"
+    # The header's and the footer's Stories link (decision 24)
     STORIES_LABEL = "Stories"
 
     FOOTER_ABOUT = [

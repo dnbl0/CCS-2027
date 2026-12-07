@@ -36,9 +36,15 @@ module Stories
     def reading_minutes
       return if source && !source.full_text
 
-      words = ActionController::Base.helpers.strip_tags(html ? body : Kramdown::Document.new(body.to_s).to_html).split.size
+      words = plain_text.split.size
       [ (words / 200.0).ceil, 1 ].max if words.positive?
     end
+
+    # Its title, summary, site and text, lower case, for searching the Stories page (Stories::Listing)
+    def search_text = [ title, summary, category, plain_text ].join(" ").downcase
+
+    # Its text without markup (Markdown rendered first, so its syntax is not read as words)
+    def plain_text = ActionController::Base.helpers.strip_tags(html ? body.to_s : Kramdown::Document.new(body.to_s).to_html)
   end
 
   Image = Data.define(:url, :alt, :caption, :credit)

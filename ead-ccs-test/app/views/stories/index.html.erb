@@ -35,8 +35,8 @@
 
   <div class="stories-page__inner">
     <div class="stories-tools">
-      <form class="stories-search" role="search" action="<%= stories_path %>" method="get">
-        <label class="stories-search__label" for="stories-q"><%= t("nexus_ccs.stories.search_label") %></label>
+      <form class="stories-search" role="search" aria-labelledby="stories-q-label" action="<%= stories_path %>" method="get">
+        <label class="stories-search__label" id="stories-q-label" for="stories-q"><%= t("nexus_ccs.stories.search_label") %></label>
         <div class="stories-search__row">
           <input class="stories-search__input" type="search" id="stories-q" name="q" value="<%= @listing.query %>" autocomplete="off" maxlength="200">
           <% if @listing.site %><input type="hidden" name="from" value="<%= @listing.site.slug %>"><% end %>
@@ -52,14 +52,14 @@
               <%= t("nexus_ccs.stories.all") %><% end %></li>
             <% @listing.sites.each do |site| %>
               <li><%= link_to stories_path(q: @listing.query.presence, from: site.slug), class: "stories-filter__link", aria: { current: ("page" if @listing.site == site) } do %>
-                <%= site.name %> <span class="stories-filter__count"><%= site.count %></span><% end %></li>
+                <%= site.name %> <span class="stories-filter__count"><%= site.count %><span class="visually-hidden"> <%= t("nexus_ccs.stories.count_noun") %></span></span><% end %></li>
             <% end %>
           </ul>
         </nav>
       <% end %>
     </div>
 
-    <% if @listing.narrowed? && @listing.total.zero? %>
+    <% if (@listing.narrowed? && @listing.total.zero?) || (listed.empty? && !lead && @listing.total.positive?) %>
       <p class="stories-results__empty"><%= t("nexus_ccs.stories.no_match") %> <%= link_to t("nexus_ccs.stories.show_all"), stories_path %></p>
     <% elsif !@listing.narrowed? && @listing.total.zero? && @themes.empty? %>
       <p class="browse-empty"><%= t("nexus_ccs.stories.empty") %></p>
@@ -80,10 +80,8 @@
             <li><%= render "stories/card", tile: story_tiles[index], kind: kind.call(story), date: story.date, month_only: story.source.present? %></li>
           <% end %>
         </ul>
-        <% if @listing.page.total_pages > 1 %>
-          <%# Blacklight's page links (its Kaminari theme, as the results use them, and their styles: pagination.css) %>
-          <nav class="paginate-section stories-pagination" aria-label="<%= t("nexus_ccs.stories.pages_label") %>"><%= paginate @listing.page, theme: "blacklight", window: 2, outer_window: 1 %></nav>
-        <% end %>
+        <%# The site's page links: Blacklight's Kaminari theme, as the results and the Browse lists use it %>
+        <%= render "browse/pager", page: @listing.page.current_page, pages: @listing.page.total_pages, label: t("nexus_ccs.stories.pages_label") %>
       </section>
     <% end %>
 

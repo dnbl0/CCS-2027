@@ -13,7 +13,7 @@ class StoriesController < ApplicationController
 
   def index
     @listing = Stories::Listing.new(Stories.all.reject(&:draft), query: params[:q], site: params[:from], page: params[:page])
-    @themes = @listing.featured ? Themes.all : []
+    @themes = @listing.narrowed? ? [] : Themes.all
     use_meta t("nexus_ccs.stories.title"), t("nexus_ccs.stories.description"), [ [ t("browse.title"), browse_path ], [ t("nexus_ccs.stories.title"), nil ] ]
   end
 

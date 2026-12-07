@@ -70,14 +70,14 @@ class StoriesPagesTest < ActionDispatch::IntegrationTest
 
     get "/browse/stories"
 
-    assert_select "nav.stories-pagination[aria-label] ul.pagination a[href*='page=2']"
+    assert_select "nav.browse-pager[aria-label='Pages of stories'] ul.pagination a[href*='page=2']"
   end
 
   test "searching the stories: a labelled box keeps the words, says how many match, and leaves out the feature and themes" do
     get "/browse/stories", params: { q: "baton" }
 
     assert_response :success
-    assert_select "form.stories-search[role=search][action='/browse/stories'] label[for=stories-q]", text: "Search stories"
+    assert_select "form.stories-search[role=search][aria-labelledby=stories-q-label][action='/browse/stories'] label#stories-q-label[for=stories-q]", text: "Search stories"
     assert_select "input#stories-q[name=q][value=baton]"
     assert_select ".stories-results__count", text: /\A1 story\b/
     assert_select ".story-card__link", text: "Bridgeport Presentation Baton"
@@ -91,7 +91,7 @@ class StoriesPagesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".stories-filter a[aria-current=page]", text: /Museums Victoria/
     assert_select ".stories-filter a[href='/browse/stories']", text: /All stories/
-    assert_select ".stories-filter a", text: /Grainger Museum\s+\d+/
+    assert_select ".stories-filter a", text: /Grainger Museum\s+\d+\s+stories/ # the count says what it counts, to a screen reader
     assert_select ".story-card__kind", text: "Grainger Museum", count: 0
     assert_select ".story-card__kind", text: "Museums Victoria", minimum: 1
   end
@@ -103,6 +103,29 @@ class StoriesPagesTest < ActionDispatch::IntegrationTest
     assert_select ".stories-results__empty", text: /No stories match/
     assert_select ".stories-results__empty a[href='/browse/stories']", text: "Show all stories"
     assert_select ".story-card", count: 0
+
+    get "/browse/stories", params: { page: 99 }
+
+    assert_select ".stories-results__empty", text: /No stories match/
+    assert_select ".stories-results__empty a[href='/browse/stories']", text: "Show all stories"
+  end
+
+  test "the themes follow the stories on every page of the whole list, and not on a narrowed one" do
+    get "/browse/stories", params: { page: 2 }
+
+    assert_select "#themes"
+    assert_select "#featured", count: 0
+
+    get "/browse/stories", params: { from: "grainger-museum" }
+
+    assert_select "#themes", count: 0
+  end
+
+  test "You may also like: other stories as the Stories page draws them, with where each is from" do
+    get "/browse/stories/csirac-collection"
+
+    assert_select ".story__also .story-card__kind", text: "Museums Victoria", minimum: 1
+    assert_select ".story__also .story-card__kind", text: "Story", count: 0
   end
 
   test "Stories is in the header's menu and the footer, marked as the current page on the stories pages" do
