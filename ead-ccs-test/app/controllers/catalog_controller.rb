@@ -62,7 +62,7 @@ class CatalogController < ApplicationController
       q: "{!term f=id v=$id}", defType: "lucene", rows: 1, facet: false, spellcheck: false,
       mlt: true, "mlt.fl": "object_type_ssim,creator_ssim,subject_ssim,production_place_ssim",
       "mlt.qf": "object_type_ssim^4 creator_ssim^3 subject_ssim^2 production_place_ssim^2", "mlt.boost": true,
-      "mlt.mintf": 1, "mlt.mindf": 2, "mlt.count": SolrDocument::RELATED_LIMIT * 2
+      "mlt.mintf": 1, "mlt.mindf": 2, "mlt.count": SolrDocument::RELATED_CANDIDATES
     }
 
     # solr field configuration for search results/index views
