@@ -100,7 +100,7 @@ en:
       contact:
         label: "About contacting the team"
         anchor: "contact-us"
-        text: "Contact the team to ask a question, suggest a correction or arrange to see the object. Say which record you mean by quoting its ID or accession number; the email we start for you already does."
+        text: "Contact the team to ask a question, suggest a correction or arrange to see the object. Say which record you mean by quoting its accession number; the email we start for you already includes it."
     access_requests:
       # The Contact us form (CCS-501). Placeholder wording throughout this block: the University must approve the request types,
       # privacy, retention and next-steps text.

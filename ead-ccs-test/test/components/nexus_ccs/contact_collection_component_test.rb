@@ -79,4 +79,13 @@ class ContactCollectionComponentTest < ActiveSupport::TestCase
     controls = page.find("button[aria-expanded]")[:"aria-controls"]
     assert_selector "##{controls}[hidden]", visible: :all, text: /accession number/
   end
+
+  test "the help tip asks for the accession number alone, the identifier the Help page and the persistent link note ask for (CCS-570)" do
+    render_card
+
+    controls = page.find("button[aria-expanded]")[:"aria-controls"]
+    tip = page.find("##{controls}", visible: :all).text(:all)
+    assert_includes tip, "quoting its accession number"
+    assert_not_includes tip, "ID or accession number"
+  end
 end
