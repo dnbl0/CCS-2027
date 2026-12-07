@@ -48,7 +48,7 @@ Components: `CollectionStoriesComponent` (the section and the layout) and `Colle
 |---|---|
 | `config/collection_story_sources.yml` | The sites to harvest: name, collection, list page, story address prefix, and stories held back |
 | `config/collection_stories.yml` | The harvest's output: `stories` (read by the record page) and `unmatched` (the curator list) |
-| `app/models/collection_stories.rb` | Reads the data file and finds a record's stories (accession number and collection) |
+| `app/models/collection_stories.rb` | Reads the data files and finds a record's stories (accession number and collection; record id for the map's) |
 | `app/models/collection_stories/*.rb` | The harvest: `Harvester`, `Fetcher` (https only), `Page` (reads one story), `Candidates` (accession numbers), `SolrMatcher` |
 | `lib/tasks/collection_stories.rake` | `bin/rails stories:harvest` |
 | `data/record-story-map.csv` | The record-story map: which articles and blog posts (University sites, Museums Victoria) name which records, made in the 2026 repository |

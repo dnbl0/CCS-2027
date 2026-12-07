@@ -6,8 +6,9 @@ require "yaml"
 # object (the Grainger Museum's "From the collection" first). The stories are harvested offline (bin/rails stories:harvest,
 # CollectionStories::Harvester) into a reviewed data file, config/collection_stories.yml; the record page reads only that file and
 # never fetches another site. Museums Victoria's stories about University objects (scripts/museums-victoria/) have their own file,
-# config/collection_stories_museums_victoria.yml, so a Grainger harvest never overwrites them; both are read together. A story belongs on a record only when the record's accession number AND collection both match the
-# story's, exactly. The file's "unmatched" list is for a curator and is never shown. docs/collection-stories.md explains it.
+# config/collection_stories_museums_victoria.yml, so a Grainger harvest never overwrites them; both are read together, then the
+# record-story map's (RecordStoryMap: articles and blog posts that name a record). A harvested story belongs on a record only when
+# the record's accession number AND collection both match the story's, exactly; a mapped story, on the records the map names. The file's "unmatched" list is for a curator and is never shown. docs/collection-stories.md explains it.
 class CollectionStories
   PATH = Rails.root.join("config/collection_stories.yml")
   MUSEUMS_VICTORIA_PATH = Rails.root.join("config/collection_stories_museums_victoria.yml")
@@ -42,7 +43,7 @@ class CollectionStories
     # The site and the last part of the address: one story at two addresses of its site (the Grainger Museum's
     # ".../from-the-collection/from-the-collection-july-2017" and ".../news/from-the-collection-july-2017") is one story. A file
     # (".../1378726/news.pdf") keeps its whole path: the magazine has a news.pdf in every issue's folder.
-    def same_page
+    def page_key
       uri = URI.parse(url)
       last = uri.path.split("/").reject(&:empty?).last.to_s
       [ uri.host, File.extname(last).empty? ? last : uri.path ]
@@ -94,7 +95,7 @@ class CollectionStories
   def initialize(data)
     @index = Hash.new { |hash, key| hash[key] = [] }
     @by_record = Hash.new { |hash, key| hash[key] = [] }
-    @stories = Array(data["stories"]).filter_map { |entry| Story.from(entry) }.uniq(&:slug).uniq(&:same_page)
+    @stories = Array(data["stories"]).filter_map { |entry| Story.from(entry) }.uniq(&:slug).uniq(&:page_key)
     @stories.each do |story|
       story.accession_numbers.each { |number| @index[[ story.collection, number ]] << story }
       story.record_ids.each { |id| @by_record[id] << story } if story.accession_numbers.empty?

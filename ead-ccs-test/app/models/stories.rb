@@ -43,6 +43,9 @@ module Stories
     rescue URI::Error
       false
     end
+
+    # A link's words to this source, saying "(PDF)" when it is one
+    def link_text(text) = pdf? ? I18n.t("nexus_ccs.stories.pdf", link: text) : text
   end
 
   # An embed: kind :record (value: the id) or :search (value: the search parameters, heading: the strip's heading or nil)

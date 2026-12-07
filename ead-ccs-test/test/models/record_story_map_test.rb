@@ -3,9 +3,9 @@
 require "test_helper"
 require "csv"
 
-# The record-story map (data/record-story-map.csv, made by the 2026 repository's map_records_to_stories.py): which University
-# stories (exhibitions, blog posts, news, e-news and magazine articles) name which records. Its stories join "Stories from the
-# collection" on the records they name.
+# The record-story map (data/record-story-map.csv, made by the 2026 repository's map_records_to_stories.py): which stories name
+# which records. A story is an article or blog post on a University of Melbourne website, or a Museums Victoria article (Dean,
+# 7 Dec 2026). Its stories join "Stories from the collection" on the records they name.
 class RecordStoryMapTest < ActiveSupport::TestCase
   HEADERS = %w[record_id record_path accession_number record_title story_title story_url story_site story_type match_basis
                matched_text text_source excerpt].freeze
@@ -17,7 +17,7 @@ class RecordStoryMapTest < ActiveSupport::TestCase
     file.path
   end
 
-  def row(record_id, title, url, site: "potter", type: "exhibition")
+  def row(record_id, title, url, site: "library.unimelb.edu.au/asc (ASC blog)", type: "blog")
     { record_id: record_id, story_title: title, story_url: url, story_site: site, story_type: type }
   end
 
@@ -26,11 +26,11 @@ class RecordStoryMapTest < ActiveSupport::TestCase
   def stories(*rows) = CollectionStories.new("stories" => CollectionStories::RecordStoryMap.entries(map_file(*rows)))
 
   test "a record has the stories the map links to its id, with the site's own name" do
-    found = stories(row("emu_mc-9539", "Tim Jones: The Phantom and the City", "https://potter-museum.unimelb.edu.au/tim-jones")).for(doc("emu_mc-9539"))
+    found = stories(row("emu_mc-9539", "Tim Jones: The Phantom and the City", "https://blogs.unimelb.edu.au/tim-jones")).for(doc("emu_mc-9539"))
 
     assert_equal [ "Tim Jones: The Phantom and the City" ], found.map(&:title)
-    assert_equal "https://potter-museum.unimelb.edu.au/tim-jones", found.first.url
-    assert_equal "Ian Potter Museum of Art", found.first.site
+    assert_equal "https://blogs.unimelb.edu.au/tim-jones", found.first.url
+    assert_equal "Archives and Special Collections", found.first.site
     assert_equal [ "emu_mc-9539" ], found.first.record_ids
     assert_empty stories(row("emu_mc-9539", "Tim Jones", "https://potter.example/t")).for(doc("emu_mc-1"))
   end
@@ -45,12 +45,19 @@ class RecordStoryMapTest < ActiveSupport::TestCase
     assert_equal [ "Joseph Brown" ], set.for(doc("emu_mc-12665")).map(&:title)
   end
 
-  test "the e-news's http short links are linked as https, and two stories with one title each have their own address" do
-    set = stories(row("emu_mc-1", "Museums and Collections e-news June 2021", "http://eepurl.com/hgJBX1", site: "e-news", type: "e-news"),
-                  row("emu_mc-2", "High drama and comedy", "https://m.example/a.pdf"), row("emu_mc-3", "High drama and comedy", "https://m.example/b.pdf"))
+  test "two stories with one title each have their own address" do
+    set = stories(row("emu_mc-2", "High drama and comedy", "https://m.example/a.pdf"), row("emu_mc-3", "High drama and comedy", "https://m.example/b.pdf"))
 
-    assert_equal "https://eepurl.com/hgJBX1", set.for(doc("emu_mc-1")).first.url
-    assert_equal [ "high-drama-and-comedy", "high-drama-and-comedy-2" ], set.stories.drop(1).map(&:slug)
+    assert_equal [ "high-drama-and-comedy", "high-drama-and-comedy-2" ], set.stories.map(&:slug)
+  end
+
+  test "only articles and blog posts are stories: an exhibition page, a newsletter or a news round-up in the map is never shown" do
+    set = stories(row("emu_mc-1", "The Score", "https://potter-museum.unimelb.edu.au/the-score", site: "potter", type: "exhibition"),
+                  row("emu_mc-1", "Museums and Collections e-news June 2021", "https://eepurl.com/hgJBX1", site: "e-news", type: "e-news"),
+                  row("emu_mc-1", "News from the collections (Issue 25)", "https://m.example/news.pdf", site: "collections-magazine", type: "magazine-news"),
+                  row("emu_mc-1", "Thousands of sea miles", "https://blogs.unimelb.edu.au/sea"))
+
+    assert_equal [ "Thousands of sea miles" ], set.for(doc("emu_mc-1")).map(&:title)
   end
 
   test "a story already harvested under another address of the same site is shown once, as harvested" do
