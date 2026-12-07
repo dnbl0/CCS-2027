@@ -22,6 +22,30 @@ class StickySearchTest < ApplicationSystemTestCase
     assert_no_selector ".sticky-search.is-visible"
   end
 
+  # WCAG 2.2 "Focus Not Obscured" (2.4.11): Shift+Tab back up a page scrolls the banner into view while focus is in the
+  # strip. The strip used to slide away and turn inert under the focused control, hiding it and dropping focus to <body>.
+  test "the bar stays while it holds keyboard focus, even with the banner back in view, and goes once focus leaves it" do
+    visit root_path
+    scroll_to 1200
+    assert_selector ".sticky-search.is-visible"
+
+    page.execute_script("document.getElementById('sticky_q').focus()")
+    scroll_to 0
+    wait_for_settled_page
+
+    assert_selector ".sticky-search.is-visible"
+    assert_equal false, page.evaluate_script("document.querySelector('.sticky-search').inert"), "the strip holding focus is not inert"
+    assert_equal "sticky_q", page.evaluate_script("document.activeElement.id"), "focus stays on the search box"
+    on_top = find("#sticky_q").evaluate_script(<<~JS)
+      (() => { const r = this.getBoundingClientRect(); return this.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) })()
+    JS
+    assert on_top, "the focused search box is not covered by the site header behind it"
+
+    page.execute_script("document.querySelector('.site-header__search-toggle').focus()")
+    assert_no_selector ".sticky-search.is-visible"
+    assert_equal true, page.evaluate_script("document.querySelector('.sticky-search').inert")
+  end
+
   test "the bar is slim and searches the collections" do
     visit root_path
     scroll_to 1200

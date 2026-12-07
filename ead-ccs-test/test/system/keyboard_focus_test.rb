@@ -45,6 +45,21 @@ class KeyboardFocusTest < ApplicationSystemTestCase
     tree["nodes"].first.dig("name", "value").to_s.squish
   end
 
+  # WCAG 2.4.7 Focus Visible: the content pages' skip link is parked above the window and used to slide down over 0.2 s, so at
+  # the moment the first Tab landed on it the focused link was still off screen.
+  test "on a content page the first Tab shows the skip link on screen at once" do
+    visit story_path("csirac-collection")
+    page.execute_script("document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0)")
+    press_tab
+
+    link = page.evaluate_script(<<~JS)
+      (() => { const el = document.activeElement, r = el.getBoundingClientRect(); return { skip: el.matches("a.skip-link"), top: r.top, bottom: r.bottom } })()
+    JS
+    assert link["skip"], "the first Tab stop is the skip link"
+    assert_operator link["top"], :>=, 0, "the focused skip link starts inside the window"
+    assert_operator link["bottom"], :<=, page.evaluate_script("innerHeight")
+  end
+
   test "Tab stays inside the search overlay while it is open, and Escape returns focus to the search button" do
     page.current_window.resize_to(1400, 900)
     visit search_catalog_path(q: "skull", any_assets: "1")

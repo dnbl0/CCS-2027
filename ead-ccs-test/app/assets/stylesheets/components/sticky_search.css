@@ -8,7 +8,9 @@
  * Markup: NexusCcs::StickySearchComponent; behaviour: controllers/sticky_search_controller.js. Above the page, below modals.
  */
 .sticky-search {
-  z-index: 1030; /* Bootstrap's fixed-top layer: under modals (1055) */
+  /* Above the site header (1040) and its menu panels: they only meet at the top of the page while the strip holds keyboard
+     focus (sticky_search_controller.js), and the focused control must not be covered. Below the filter drawer (1050) and modals (1055). */
+  z-index: calc(var(--ccs-z-header) + 2);
   background: var(--ccs-navy-1200);
   box-shadow: var(--ccs-shadow-md);
   transform: translateY(-100%);
