@@ -7,6 +7,14 @@ class RecordCardComponentTest < ViewComponent::TestCase
 
   def card(document = doc, **options) = render_inline NexusCcs::RecordCardComponent.new(document: document, **options)
 
+  test "a Library thumbnail, which exists only small, is marked to show at its own size; a museum picture is not" do
+    card(doc("thumbnail_path_ssi" => "https://minerva-access.unimelb.edu.au/server/api/core/bitstreams/c48aa418-2775-55e7-85d4-dffeaa7b774c/content"))
+    assert_selector "img.object-card__image.is-natural-size"
+
+    card(doc("thumbnail_path_ssi" => "/digital-assets/thumbs/x.jpg"))
+    assert_selector "img.object-card__image:not(.is-natural-size)"
+  end
+
   test "the title is an h3 and the only link, so the whole card is one target" do
     card(doc("creator_ssim" => [ "Unknown", "Lees, Derwent" ], "production_date_ssim" => [ "1950" ]))
 
