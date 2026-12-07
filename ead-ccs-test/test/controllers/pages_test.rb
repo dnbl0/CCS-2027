@@ -185,4 +185,15 @@ class PagesTest < ActionDispatch::IntegrationTest
   def whole_collection_path(facet_value)
     "/catalog?#{{ any_assets: "1", f: { collection_ssim: [ facet_value ] }, search_field: "all_fields" }.to_query}"
   end
+
+  test "the Help page asks for the accession number the record page tells people to quote, and points to Cite this record (CCS-570)" do
+    get "/help"
+
+    assert_select "#contact-us .help-section__text", text: "In your request, quote the item's accession number, which is on its record page. You can also include its persistent link, or copy the whole reference from Cite this record on the record page."
+    [ "#faq", "#copyright", "#contact-us" ].each do |section|
+      assert_select "#{section} .help-section__text", text: /accession number.*persistent link.*Cite this record/
+    end
+    assert_not_includes response.body, "persistent identifier"
+    assert_not_includes response.body, "Cite this record information"
+  end
 end
