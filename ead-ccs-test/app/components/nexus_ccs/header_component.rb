@@ -94,6 +94,11 @@ module NexusCcs
 
     def about = SiteNavigation::Link.new(SiteNavigation::ABOUT_LABEL, helpers.about_path)
 
+    # Stories: a page of the menu's own (Dean, 7 Dec 2026), current on the Stories page and on every story
+    def stories = SiteNavigation::Link.new(SiteNavigation::STORIES_LABEL, helpers.stories_path)
+
+    def stories_page? = helpers.request.path == stories.href || helpers.request.path.start_with?("#{stories.href}/")
+
     def all_records_path = helpers.search_catalog_path
 
     # The nav link opens the catalog on the All Fields search; the search form needs the bare path as its action.

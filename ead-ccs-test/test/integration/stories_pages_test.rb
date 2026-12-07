@@ -17,9 +17,8 @@ class StoriesPagesTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "#featured .story-card--feature", count: 1
-    assert_select "#stories .story-card h3.story-card__title a.story-card__link", minimum: 20
-    assert_select ".story-card__kind", text: "Museums Victoria"
-    assert_select ".story-card__kind", text: "Grainger Museum"
+    assert_select "#stories .story-card h3.story-card__title a.story-card__link", count: Stories::Listing::PER
+    assert_select ".story-card__kind", text: "Grainger Museum" # undated stories, such as Museums Victoria's, come after the dated ones
     assert_select ".story-card__date", text: /\A[A-Z][a-z]+ \d{4}\z/ # a story first published elsewhere: its month
     assert_select ".story-card__link[href^='http']", count: 0, message: "every story opens on this site"
     assert_select ".story-card__media img[alt='']"
@@ -64,10 +63,91 @@ class StoriesPagesTest < ActionDispatch::IntegrationTest
     assert_select ".story__more a", text: "Read the full story on the Archives and Special Collections website"
   end
 
-  test "the stories page lists the curated stories, not the record-story map's" do
+  test "the stories page lists the record-story map's stories too (Dean, 7 Dec 2026), twelve to a page with Blacklight's page links" do
+    get "/browse/stories", params: { q: "Joseph Brown" }
+
+    assert_select ".story-card__link[href='/browse/stories/joseph-brown-chris-mcauliffe']", text: "Joseph Brown (Chris McAuliffe)"
+
     get "/browse/stories"
 
-    assert_select "a[href='/browse/stories/joseph-brown-chris-mcauliffe']", count: 0
+    assert_select "nav.browse-pager[aria-label='Pages of stories'] ul.pagination a[href*='page=2']"
+  end
+
+  test "searching the stories: a labelled box keeps the words, says how many match, and leaves out the feature and themes" do
+    get "/browse/stories", params: { q: "baton" }
+
+    assert_response :success
+    assert_select "form.stories-search[role=search][aria-labelledby=stories-q-label][action='/browse/stories'] label#stories-q-label[for=stories-q]", text: "Search stories"
+    assert_select "input#stories-q[name=q][value=baton]"
+    assert_select ".stories-results__count", text: /\A1 story\b/
+    assert_select ".story-card__link", text: "Bridgeport Presentation Baton"
+    assert_select "#featured", count: 0
+    assert_select "#themes", count: 0
+  end
+
+  test "narrowing by where a story is from: each site with its count, the chosen one marked, only its stories listed" do
+    get "/browse/stories", params: { from: "museums-victoria" }
+
+    assert_response :success
+    assert_select ".stories-filter a[aria-current=page]", text: /Museums Victoria/
+    assert_select ".stories-filter a[href='/browse/stories']", text: /All stories/
+    assert_select ".stories-filter a", text: /Grainger Museum\s+\d+\s+stories/ # the count says what it counts, to a screen reader
+    assert_select ".story-card__kind", text: "Grainger Museum", count: 0
+    assert_select ".story-card__kind", text: "Museums Victoria", minimum: 1
+  end
+
+  test "no story matches: it says so and offers every story" do
+    get "/browse/stories", params: { q: "zzzzqqq" }
+
+    assert_response :success
+    assert_select ".stories-results__empty", text: /No stories match/
+    assert_select ".stories-results__empty a[href='/browse/stories']", text: "Show all stories"
+    assert_select ".story-card", count: 0
+
+    get "/browse/stories", params: { page: 99 }
+
+    assert_select ".stories-results__empty", text: /No stories match/
+    assert_select ".stories-results__empty a[href='/browse/stories']", text: "Show all stories"
+  end
+
+  test "the themes follow the stories on every page of the whole list, and not on a narrowed one" do
+    get "/browse/stories", params: { page: 2 }
+
+    assert_select "#themes"
+    assert_select "#featured", count: 0
+
+    get "/browse/stories", params: { from: "grainger-museum" }
+
+    assert_select "#themes", count: 0
+  end
+
+  test "You may also like: other stories as the Stories page draws them, with where each is from" do
+    get "/browse/stories/csirac-collection"
+
+    assert_select ".story__also .story-card__kind", text: "Museums Victoria", minimum: 1
+    assert_select ".story__also .story-card__kind", text: "Story", count: 0
+  end
+
+  test "Stories is in the header's menu and the footer, marked as the current page on the stories pages" do
+    get "/browse/stories"
+
+    assert_select "header .site-nav a[href='/browse/stories'][aria-current=page]", text: "Stories"
+    assert_select "footer a[href='/browse/stories']", text: "Stories"
+
+    get "/browse/stories/csirac-collection"
+
+    assert_select "header .site-nav a[href='/browse/stories'][aria-current=page]", text: "Stories"
+
+    get "/help"
+
+    assert_select "header .site-nav a[href='/browse/stories']", text: "Stories"
+    assert_select "header .site-nav a[href='/browse/stories'][aria-current]", count: 0
+  end
+
+  test "a story read here in full says how long it takes to read" do
+    get "/browse/stories/csirac-collection"
+
+    assert_select ".story__byline", text: /\d+ min read/
   end
 
   test "the old addresses still work: /stories and a story's old address lead to their place under Browse" do

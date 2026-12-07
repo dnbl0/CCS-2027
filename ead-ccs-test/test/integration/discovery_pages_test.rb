@@ -164,7 +164,7 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
 
   test "stories are listed (drafts left out), and a story is shown with its text even when the index cannot answer" do
     Outages::SolrDown.active = true
-    get "/browse/stories"
+    get "/browse/stories", params: { q: "CSIRAC" } # twelve to a page: found by its name
     assert_response :success
     assert_select "a[href='/browse/stories/csirac-collection']"
     assert_select "a[href='/browse/stories/example-story']", count: 0 # a draft is not listed; its address still works

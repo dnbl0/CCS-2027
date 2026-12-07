@@ -13,9 +13,13 @@ Added 2026-11-18, with Dean's approval of new page types (recorded in `../../doc
   pictures, the commonest object types, eras and named collections as links that narrow the search, and "See all N records".
 - **Themes** (`/browse/themes/<slug>`, listed on the Stories page): curated searches from `config/themes.yml`, each a page like a collection page.
 - **Stories** (`/browse/stories`, after the National Gallery of Art's Stories; one Stories page holds stories and themes): online exhibitions written as Markdown files in `content/stories/`, with record and search embeds; each story is an article.
-- **Home page**: On this day, Recently viewed and links to Stories, Themes and Browse by category, after the Explore sections.
-- **Header**: Browse is now a menu (Browse the collections, Browse by category, Themes, Stories). My saved items links to a short
-  explainer of saving, lists and shared galleries on `/lists`.
+- **Home page**: no links to Stories since the home page redesign (24 Nov 2026); the header's menu has it.
+- **Header**: Stories is an item of the menu (Dean, 7 Dec 2026, decision 24), current on the Stories page and every story;
+  the footer links to it too. The Browse menu was removed on 3 Dec 2026 (PR #130).
+- **Saved items**: links to a short explainer of saving, lists and shared galleries on `/lists`.
+- **Stories page** (`/browse/stories`): a search box and the sites the stories are from narrow the list (`Stories::Listing`),
+  twelve to a page with Blacklight's page links; unnarrowed, the newest story with a picture and a summary is the feature and
+  the themes follow. Every story is listed, the record-story map's too.
 - **Maker pages** also show born, died, nationality and roles (when the records say so), works with pictures, records by object type and
   related makers (makers sharing this maker's subjects or named collections). See `browse-and-entities.md`.
 

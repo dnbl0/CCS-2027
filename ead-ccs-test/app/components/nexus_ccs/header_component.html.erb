@@ -72,6 +72,7 @@
             </div>
           </li>
 
+          <li><%= link_to stories.label, stories.href, aria: { current: (stories_page? ? "page" : nil) } %></li>
           <li><%= link_to about.label, about.href, aria: { current: (helpers.current_page?(about.href) ? "page" : nil) } %></li>
 
           <li>

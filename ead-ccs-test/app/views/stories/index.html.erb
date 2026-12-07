@@ -1,15 +1,20 @@
-<%# The Stories page, under Browse (after the National Gallery of Art's Stories, looked at 26 Nov 2026, described in our own words): a
-    hero with the newest story's picture behind the title; a "Jump to" bar that stays in view; the newest story as the large feature;
-    the other stories as cards; then the themes (records gathered around a subject) as cards. Sections with nothing in them are left out,
-    and so is their place in the bar. %>
+<%# The Stories page, under Browse and in the header's menu (after the National Gallery of Art's Stories, looked at 26 Nov 2026, and
+    the Met's Perspectives and Art UK's Stories, which search and narrow their stories, looked at 7 Dec 2026, described in our own
+    words): a hero with the newest story's picture behind the title; a "Jump to" bar that stays in view; a search box and the sites the
+    stories are from, to narrow them (Stories::Listing); the newest story as the large feature; the other stories as cards, twelve to a
+    page with Blacklight's page links; then the themes (records gathered around a subject) as cards. Narrowed, the list has no feature or
+    themes and says how many stories match. Sections with nothing in them are left out, and so is their place in the bar. %>
 <% content_for :title, "#{t('nexus_ccs.stories.title')} — Collections Navigator — University of Melbourne" %>
 <% content_for :body_class, "page-browse page-stories" %>
-<% lead, *rest = @stories %>
-<% story_tiles = discovery_tiles(@stories, text: ->(story) { story.summary }) %>
+<% lead = @listing.featured %>
+<% listed = @listing.page.to_a %>
+<% tiles = discovery_tiles([ lead, *listed ].compact, text: ->(story) { story.summary }) %>
+<% lead_tile, *story_tiles = lead ? tiles : [ nil, *tiles ] %>
 <% theme_tiles = discovery_tiles(@themes, text: ->(theme) { theme.intro }, fallback: ->(theme) { theme_picture(theme) }) %>
 <% hero = lead && hero_pictures([ lead.hero ].compact)[lead.hero] %>
-<% sections = [ ([ "featured", t("nexus_ccs.stories.featured") ] if lead), ([ "stories", t("nexus_ccs.stories.more_stories") ] if rest.any?),
+<% sections = [ ([ "featured", t("nexus_ccs.stories.featured") ] if lead), ([ "stories", t("nexus_ccs.stories.more_stories") ] if listed.any?),
                 ([ "themes", t("nexus_ccs.stories.themes_heading") ] if @themes.any?) ].compact %>
+<% kind = ->(story) { story.category.presence || t("nexus_ccs.stories.kind_story") } %>
 <main class="stories-page" id="main-content">
   <header class="stories-hero<%= " stories-hero--picture" if hero %>">
     <% if hero %><img class="stories-hero__image" src="<%= DamImage.sized(AssetVersion.url(hero), 1800) %>" alt="" decoding="async" fetchpriority="high"><% end %>
@@ -29,27 +34,54 @@
   <% end %>
 
   <div class="stories-page__inner">
-    <% if @stories.empty? && @themes.empty? %>
+    <div class="stories-tools">
+      <form class="stories-search" role="search" aria-labelledby="stories-q-label" action="<%= stories_path %>" method="get">
+        <label class="stories-search__label" id="stories-q-label" for="stories-q"><%= t("nexus_ccs.stories.search_label") %></label>
+        <div class="stories-search__row">
+          <input class="stories-search__input" type="search" id="stories-q" name="q" value="<%= @listing.query %>" autocomplete="off" maxlength="200">
+          <% if @listing.site %><input type="hidden" name="from" value="<%= @listing.site.slug %>"><% end %>
+          <button class="stories-search__button" type="submit"><%= t("nexus_ccs.stories.search_button") %></button>
+        </div>
+      </form>
+
+      <% if @listing.sites.size > 1 || @listing.site %>
+        <nav class="stories-filter" aria-labelledby="stories-filter-label">
+          <p class="stories-filter__label" id="stories-filter-label"><%= t("nexus_ccs.stories.filter_label") %></p>
+          <ul class="stories-filter__list">
+            <li><%= link_to stories_path(q: @listing.query.presence), class: "stories-filter__link", aria: { current: ("page" unless @listing.site) } do %>
+              <%= t("nexus_ccs.stories.all") %><% end %></li>
+            <% @listing.sites.each do |site| %>
+              <li><%= link_to stories_path(q: @listing.query.presence, from: site.slug), class: "stories-filter__link", aria: { current: ("page" if @listing.site == site) } do %>
+                <%= site.name %> <span class="stories-filter__count"><%= site.count %><span class="visually-hidden"> <%= t("nexus_ccs.stories.count_noun") %></span></span><% end %></li>
+            <% end %>
+          </ul>
+        </nav>
+      <% end %>
+    </div>
+
+    <% if (@listing.narrowed? && @listing.total.zero?) || (listed.empty? && !lead && @listing.total.positive?) %>
+      <p class="stories-results__empty"><%= t("nexus_ccs.stories.no_match") %> <%= link_to t("nexus_ccs.stories.show_all"), stories_path %></p>
+    <% elsif !@listing.narrowed? && @listing.total.zero? && @themes.empty? %>
       <p class="browse-empty"><%= t("nexus_ccs.stories.empty") %></p>
     <% end %>
 
     <% if lead %>
       <section class="stories-section" id="featured" aria-labelledby="featured-heading">
         <h2 class="stories-section__heading" id="featured-heading"><%= t("nexus_ccs.stories.featured") %></h2>
-        <%= render "stories/card", tile: story_tiles.first, kind: lead.category.presence || t("nexus_ccs.stories.kind_story"), date: lead.date,
-                                   month_only: lead.source.present?, feature: true %>
+        <%= render "stories/card", tile: lead_tile, kind: kind.call(lead), date: lead.date, month_only: lead.source.present?, feature: true %>
       </section>
     <% end %>
 
-    <% if rest.any? %>
+    <% if listed.any? %>
       <section class="stories-section" id="stories" aria-labelledby="stories-heading">
-        <h2 class="stories-section__heading" id="stories-heading"><%= t("nexus_ccs.stories.more_stories") %></h2>
+        <h2 class="stories-section__heading<%= " stories-results__count" if @listing.narrowed? %>" id="stories-heading"><%= @listing.narrowed? ? t("nexus_ccs.stories.results", count: @listing.total) : t("nexus_ccs.stories.more_stories") %></h2>
         <ul class="story-grid">
-          <% rest.each_with_index do |story, index| %>
-            <li><%= render "stories/card", tile: story_tiles[index + 1], kind: story.category.presence || t("nexus_ccs.stories.kind_story"), date: story.date,
-                                         month_only: story.source.present? %></li>
+          <% listed.each_with_index do |story, index| %>
+            <li><%= render "stories/card", tile: story_tiles[index], kind: kind.call(story), date: story.date, month_only: story.source.present? %></li>
           <% end %>
         </ul>
+        <%# The site's page links: Blacklight's Kaminari theme, as the results and the Browse lists use it %>
+        <%= render "browse/pager", page: @listing.page.current_page, pages: @listing.page.total_pages, label: t("nexus_ccs.stories.pages_label") %>
       </section>
     <% end %>
 

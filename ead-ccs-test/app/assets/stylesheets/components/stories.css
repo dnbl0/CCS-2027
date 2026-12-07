@@ -22,6 +22,30 @@
 .stories-jump__link:focus-visible { outline: 3px solid var(--ccs-focus-ring); outline-offset: 2px; }
 .page-stories { scroll-padding-top: 4rem; } /* a jumped-to heading lands below the bar */
 
+/* ---- Searching and narrowing the stories (after Art UK's Stories and the Met's Perspectives): a labelled search box, then the
+   sites the stories are from as a row of links, each with its count; the chosen one is filled. Targets are 44px high. */
+.stories-tools { display: flex; flex-direction: column; gap: var(--ccs-space-5); padding-top: var(--ccs-space-7); }
+.stories-search__label { display: block; margin-bottom: var(--ccs-space-2); font-weight: var(--ccs-font-weight-semibold); color: var(--ccs-text-primary); }
+.stories-search__row { display: flex; max-width: 36rem; }
+.stories-search__input { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--ccs-space-3); border: 1px solid var(--ccs-border-strong); border-right: 0; border-radius: 0; font: inherit; color: var(--ccs-text-primary); background: var(--ccs-surface-default); }
+.stories-search__button { min-height: 44px; padding: 0 var(--ccs-space-5); border: 1px solid var(--ccs-action-primary); border-radius: 0; background: var(--ccs-action-primary); color: var(--ccs-action-primary-text); font: inherit; font-weight: var(--ccs-font-weight-semibold); cursor: pointer; }
+.stories-search__button:hover { background: var(--ccs-action-primary-hover); }
+.stories-search__input:focus-visible, .stories-search__button:focus-visible { outline: 3px solid var(--ccs-focus-ring); outline-offset: 2px; position: relative; }
+.stories-filter__label { margin: 0 0 var(--ccs-space-2); font-weight: var(--ccs-font-weight-semibold); color: var(--ccs-text-primary); }
+.stories-filter__list { display: flex; flex-wrap: wrap; gap: var(--ccs-space-2); margin: 0; padding: 0; list-style: none; }
+.stories-filter__link { display: inline-flex; align-items: center; gap: var(--ccs-space-2); min-height: 44px; padding: 0 var(--ccs-space-4); border: 1px solid var(--ccs-border-strong); color: var(--ccs-text-primary); text-decoration: none; }
+.stories-filter__link:hover { border-color: var(--ccs-border-brand); text-decoration: underline; text-underline-offset: 0.2em; }
+.stories-filter__link:focus-visible { outline: 3px solid var(--ccs-focus-ring); outline-offset: 2px; }
+.stories-filter__link[aria-current="page"] { border-color: var(--ccs-surface-brand); background: var(--ccs-surface-brand); color: var(--ccs-text-inverse); font-weight: var(--ccs-font-weight-semibold); }
+.stories-filter__count { font-size: var(--ccs-font-size-sm); color: var(--ccs-text-secondary); }
+.stories-filter__link[aria-current="page"] .stories-filter__count { color: var(--ccs-text-inverse); }
+.stories-results__empty { margin: var(--ccs-space-7) 0 0; font-size: var(--ccs-font-size-lg); }
+/* on a phone the site links wrap onto rows, smaller, rather than scroll sideways (a scrolling row widened the whole page) */
+@media (max-width: 575.98px) {
+  .stories-filter__link { min-height: 40px; padding: 0 var(--ccs-space-3); font-size: var(--ccs-font-size-sm); }
+}
+.stories-results__empty a { color: var(--ccs-text-link); }
+
 /* ---- Sections */
 .stories-page__inner { max-width: 1272px; margin: 0 auto; padding: 0 var(--space-16) var(--ccs-space-8); }
 .stories-section { padding-top: var(--ccs-space-8); scroll-margin-top: 4rem; }
@@ -51,6 +75,9 @@
   .story-card--feature .story-card__media { aspect-ratio: 16 / 10; }
 }
 .story-card--feature .story-card__title { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.1; }
+/* a text card (no picture, or none would load: story_image_controller.js): a rule above it instead of the frame */
+.story-card--text { padding-top: var(--ccs-space-4); border-top: 3px solid var(--ccs-border-brand); }
+.story-card--feature.story-card--text { display: flex; max-width: 44rem; }
 .story-card--feature .story-card__summary { font-size: var(--ccs-font-size-lg); }
 @media (prefers-reduced-motion: reduce) { .story-card__media img { transition: none; } .story-card:hover .story-card__media img { transform: none; } }
 

@@ -76,7 +76,7 @@ stories. To refresh it, run that script there and copy its `data/record-story-ma
 
 A mapped story matches by record id, not accession number; has no picture or summary of its own (the card shows the record's
 picture, the story page links to the full text, saying "(PDF)" for a magazine PDF); is shown once when the harvest already has it at
-another address of the same site; and has its own page but is not listed on `/browse/stories`, which keeps to the curated stories.
+another address of the same site; and has its own page and is listed on `/browse/stories` with the others (decision 24).
 
 ## Harvest
 

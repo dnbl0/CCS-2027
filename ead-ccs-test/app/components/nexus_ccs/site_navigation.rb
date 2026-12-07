@@ -34,6 +34,8 @@ module NexusCcs
     # Labels of the help home and the about page (the help topics are HelpTopic.all).
     HELP_HOME_LABEL = "Help and support"
     ABOUT_LABEL = "About"
+    # The header's and the footer's Stories link (decision 24)
+    STORIES_LABEL = "Stories"
 
     FOOTER_ABOUT = [
       Link.new("About us", "https://about.unimelb.edu.au/"),
@@ -64,6 +66,7 @@ module NexusCcs
     FOOTER_SITE = [
       Link.new("Search all records", "/catalog?search_field=all_fields"),
       Link.new("Browse the collections", SitePrefix.path("/browse")),
+      Link.new(STORIES_LABEL, SitePrefix.path("/browse/stories")),
       Link.new("Help and support", "/help"),
       Link.new("About Collections Navigator", "/about"),
       Link.new("Accessibility of this site", "/accessibility"),

@@ -47,6 +47,22 @@ en:
       # After a link to a PDF file
       pdf: "%{link} (PDF)"
       objects: "Objects in this story"
+      reading_time:
+        one: "%{count} min read"
+        other: "%{count} min read"
+      # Searching and narrowing the Stories page (Stories::Listing)
+      search_label: "Search stories"
+      search_button: "Search"
+      filter_label: "Where the stories are from"
+      all: "All stories"
+      results:
+        one: "%{count} story"
+        other: "%{count} stories"
+      no_match: "No stories match."
+      # After a site's count of stories, for a screen reader ("Grainger Museum 11 stories")
+      count_noun: "stories"
+      show_all: "Show all stories"
+      pages_label: "Pages of stories"
       # Where a story about collection objects was first published (Stories.from_collection)
       source:
         heading: "About this story"
