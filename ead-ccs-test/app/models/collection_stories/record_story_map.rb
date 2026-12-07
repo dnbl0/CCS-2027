@@ -37,7 +37,7 @@ class CollectionStories
     def self.entry(url, rows)
       first = rows.first
       { "title" => first["story_title"].to_s, "url" => url, "site" => SITES.fetch(first["story_site"].to_s, first["story_site"].to_s),
-        "record_ids" => rows.map { |row| row["record_id"].to_s }.uniq, "listed" => false }
+        "record_ids" => rows.map { |row| row["record_id"].to_s }.uniq }
     end
 
     # Two stories with one title (two parts of one magazine interview) each keep an address of their own

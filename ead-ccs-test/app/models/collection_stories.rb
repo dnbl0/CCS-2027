@@ -22,7 +22,7 @@ class CollectionStories
   # /stories/<slug> (Stories.from_collection): its text (body, HTML; only Museums Victoria's for now), author, picture caption and
   # credit, licence, the records it is about (record_ids) and a date when the source gives one.
   Story = Data.define(:title, :url, :image_url, :summary, :site, :collection, :accession_numbers, :slug, :image_alt, :image_caption,
-                      :image_credit, :author, :licence, :licence_url, :body, :record_ids, :date, :listed) do
+                      :image_credit, :author, :licence, :licence_url, :body, :record_ids, :date) do
     # A story needs an https address, a title, and the records it is about: a collection with accession numbers, or record ids
     # (the record-story map's)
     def self.from(entry)
@@ -34,7 +34,7 @@ class CollectionStories
           slug: slug(entry["slug"].presence || entry["title"]), image_alt: entry["image_alt"].to_s, image_caption: entry["image_caption"].to_s,
           image_credit: entry["image_credit"].to_s, author: entry["author"].to_s.presence, licence: entry["licence"].to_s.presence,
           licence_url: https(entry["licence_url"]), body: entry["body"].to_s.presence, record_ids: Array(entry["record_ids"]).map(&:to_s),
-          date: date(entry["date"], url), listed: entry.fetch("listed", true))
+          date: date(entry["date"], url))
     end
 
     # The story's page on this site

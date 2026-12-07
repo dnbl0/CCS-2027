@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
-# Stories (Stories: content/stories/*.md and the stories about collection objects), under Browse: /browse/stories lists them, newest
-# first, and the themes (Themes), after the National Gallery of Art's Stories page; /browse/stories/:slug draws one as an article, with
-# its record and search embeds and the records it is about. Draft stories are not listed.
+# Stories (Stories: content/stories/*.md and the stories about collection objects), under Browse and in the header's menu:
+# /browse/stories lists them (Stories::Listing: newest first, searchable by words, narrowed by the site a story is from, twelve to a
+# page) and, unnarrowed, the themes (Themes), after the National Gallery of Art's Stories page; /browse/stories/:slug draws one as an
+# article, with its record and search embeds and the records it is about. Draft stories are not listed.
 # The embeds' records come from one request for every embedded record and one search per search embed, kept for an hour.
 class StoriesController < ApplicationController
   include DiscoveryPage
@@ -11,8 +12,8 @@ class StoriesController < ApplicationController
   TTL = 1.hour
 
   def index
-    @stories = Stories.all.reject(&:draft)
-    @themes = Themes.all
+    @listing = Stories::Listing.new(Stories.all.reject(&:draft), query: params[:q], site: params[:from], page: params[:page])
+    @themes = @listing.featured ? Themes.all : []
     use_meta t("nexus_ccs.stories.title"), t("nexus_ccs.stories.description"), [ [ t("browse.title"), browse_path ], [ t("nexus_ccs.stories.title"), nil ] ]
   end
 
@@ -20,7 +21,7 @@ class StoriesController < ApplicationController
     @story = Stories.find(params[:slug]) || not_found!
     @parts = @story.parts
     @embedded = embedded(@parts.grep(Stories::Embed), @story.hero, @story.records)
-    @others = Stories.all.reject { |story| story.draft || story.slug == @story.slug }.first(3) # "You may also like": other stories, then themes
+    @others = Stories.related(@story, Stories.all.reject(&:draft)).first(3) # "You may also like": other stories, then themes
     @other_themes = Themes.all.first([ 3 - @others.size, 0 ].max)
     use_meta @story.title, @story.summary, [ [ t("browse.title"), browse_path ], [ t("nexus_ccs.stories.title"), stories_path ], [ @story.title, nil ] ]
   end

@@ -77,12 +77,12 @@ class RecordStoryMapTest < ActiveSupport::TestCase
     assert_equal [ "News (Issue 1)", "News (Issue 2)" ], set.stories.map(&:title)
   end
 
-  test "a mapped story has its own page on the site but is not listed on /stories, which keeps to the curated stories" do
+  test "a mapped story has its own page on the site and is listed on /stories with the others (Dean, 7 Dec 2026)" do
     set = stories(row("emu_mc-9539", "Tim Jones: The Phantom and the City", "https://potter-museum.unimelb.edu.au/tim-jones"))
     directory = Dir.mktmpdir
 
     assert_equal "Tim Jones: The Phantom and the City", Stories.find("tim-jones-the-phantom-and-the-city", directory, collection: set)&.title
-    assert_empty Stories.all(directory, collection: set)
+    assert_equal [ "Tim Jones: The Phantom and the City" ], Stories.all(directory, collection: set).map(&:title)
   ensure
     FileUtils.remove_entry(directory) if directory
   end

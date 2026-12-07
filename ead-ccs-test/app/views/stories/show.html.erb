@@ -18,6 +18,7 @@
       <p class="story__byline">
         <% if @story.author %><span><%= t("nexus_ccs.stories.by", author: @story.author) %></span><% end %>
         <% if @story.date %><time datetime="<%= @story.date.iso8601 %>"><%= l(@story.date, format: @story.source ? "%B %Y" : "%-d %B %Y") %></time><% end %>
+        <% if (minutes = @story.reading_minutes) %><span><%= t("nexus_ccs.stories.reading_time", count: minutes) %></span><% end %>
       </p>
     </header>
 

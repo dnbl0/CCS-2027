@@ -31,6 +31,14 @@ module Stories
     # wording the collections team has not written yet: kept out of the sitemap until it is
     def placeholder? = title.include?("(placeholder)")
     def parts = Stories.parts(body, html: html)
+
+    # Minutes to read the text this site has of it (200 words a minute), or nil when the page has only a summary and a link out
+    def reading_minutes
+      return if source && !source.full_text
+
+      words = ActionController::Base.helpers.strip_tags(html ? body : Kramdown::Document.new(body.to_s).to_html).split.size
+      [ (words / 200.0).ceil, 1 ].max if words.positive?
+    end
   end
 
   Image = Data.define(:url, :alt, :caption, :credit)
@@ -55,10 +63,14 @@ module Stories
   def self.all(directory = DIRECTORY, collection: CollectionStories.default)
     written = Dir[File.join(directory, "*.md")].filter_map { |file| load(file) }
     taken = written.map(&:slug)
-    # the record-story map's stories are found from their records, not listed (CollectionStories::RecordStoryMap)
-    listed = collection.stories.select(&:listed).reject { |story| taken.include?(story.slug) }
-    stories = written + listed.map { |story| from_collection(story) }
+    stories = written + collection.stories.reject { |story| taken.include?(story.slug) }.map { |story| from_collection(story) }
     stories.sort_by { |story| [ story.date ? 0 : 1, -(story.date&.jd || 0), story.title.downcase ] }
+  end
+
+  # The other stories, most like this one first: those about the same records, then those from the same site, each newest first
+  def self.related(story, stories)
+    others = stories.reject { |other| other.slug == story.slug }
+    others.sort_by.with_index { |other, index| [ -(other.records & story.records).size, other.category == story.category ? 0 : 1, index ] }
   end
 
   def self.find(slug, directory = DIRECTORY, collection: CollectionStories.default)
