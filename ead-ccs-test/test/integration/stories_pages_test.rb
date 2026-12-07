@@ -49,18 +49,22 @@ class StoriesPagesTest < ActionDispatch::IntegrationTest
     assert_select ".story__source", text: /first published by Grainger Museum/
   end
 
-  test "a story from the record-story map is here with no summary of its own, linking to the full text, which says when it is a PDF" do
+  test "a story from the record-story map is read here in full (Dean, 7 Dec 2026): its author, its text and notes, and where it was first published" do
     get "/browse/stories/joseph-brown-chris-mcauliffe"
 
     assert_response :success
     assert_select "h1", "Joseph Brown (Chris McAuliffe)"
-    assert_select ".story__text p", { text: "", count: 0 }, "no empty summary paragraph"
-    assert_select ".story__more a[href$='.pdf']", text: "Read the full story on the University of Melbourne Collections magazine website (PDF)"
+    assert_select ".story__byline", text: /Chris McAuliffe/
+    assert_select ".story__text p", minimum: 5
+    assert_select ".story__text ul li", text: /Bush verandah no\. 2/
+    assert_select ".story__text h2", text: "Notes"
+    assert_select ".story__more", { count: 0 }, "no link away to read the rest"
     assert_select ".story__source a[href$='.pdf']", text: "University of Melbourne Collections magazine (PDF)"
 
     get "/browse/stories/thousands-of-sea-miles-and-water-as-metaphor"
 
-    assert_select ".story__more a", text: "Read the full story on the Archives and Special Collections website"
+    assert_select ".story__text p", minimum: 3
+    assert_select ".story__more", count: 0
   end
 
   test "the stories page lists the record-story map's stories too (Dean, 7 Dec 2026), twelve to a page with Blacklight's page links" do
