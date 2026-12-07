@@ -21,7 +21,7 @@ Collection stories are also listed on the site's **Stories** page (`/browse/stor
 
 ## What the visitor sees
 
-Under the record's details, before the similar objects: an h2 "Stories from the collection" and one line of description, then the
+Inside the record, just above Related records (Dean, 7 Dec 2026): an h2 "Stories from the collection" and one line of description, then the
 stories, after the National Gallery of Art's article listings (nga.gov/stories/articles). The layout depends on how many there are:
 
 - **One story** is a wide row between two rules: the site's name on the left, then an "Article" kicker, the headline and the summary,
@@ -48,10 +48,12 @@ Components: `CollectionStoriesComponent` (the section and the layout) and `Colle
 |---|---|
 | `config/collection_story_sources.yml` | The sites to harvest: name, collection, list page, story address prefix, and stories held back |
 | `config/collection_stories.yml` | The harvest's output: `stories` (read by the record page) and `unmatched` (the curator list) |
-| `app/models/collection_stories.rb` | Reads the data file and finds a record's stories (accession number and collection) |
+| `app/models/collection_stories.rb` | Reads the data files and finds a record's stories (accession number and collection; record id for the map's) |
 | `app/models/collection_stories/*.rb` | The harvest: `Harvester`, `Fetcher` (https only), `Page` (reads one story), `Candidates` (accession numbers), `SolrMatcher` |
 | `lib/tasks/collection_stories.rake` | `bin/rails stories:harvest` |
-| `app/components/nexus_ccs/collection_stories_component.*` | The section on the record page (`app/views/catalog/show.html.erb`) |
+| `data/record-story-map.csv` | The record-story map: which articles and blog posts (University sites, Museums Victoria) name which records, made in the 2026 repository |
+| `app/models/collection_stories/record_story_map.rb` | Reads the map into stories, matched to records by id (`RecordStoryMap`) |
+| `app/components/nexus_ccs/collection_stories_component.*` | The section on the record page (`app/components/nexus_ccs/record_document_component.html.erb`, above Related records) |
 
 ## How a story is matched
 
@@ -63,6 +65,18 @@ A story with no candidate, or none that names exactly one record, goes to the cu
 
 The record page then shows a story on any record whose `accession_number_ssim` and `collection_ssim` match one of the story's
 confirmed numbers and its collection.
+
+## The record-story map
+
+`data/record-story-map.csv` adds the stories found by the 2026 repository's `ead-ccs-test/script/map_records_to_stories.py`:
+articles and blog posts on the University's websites (the Archives and Special Collections blog, Grainger Museum news, the Potter's
+stories and ideas, Collections magazine articles) and Museums Victoria's articles (read from its public API), each linked to a record
+only when the story names that object (its accession number, or its title beside its maker). Exhibition pages and newsletters are not
+stories. To refresh it, run that script there and copy its `data/record-story-map.csv` here.
+
+A mapped story matches by record id, not accession number; has no picture or summary of its own (the card shows the record's
+picture, the story page links to the full text, saying "(PDF)" for a magazine PDF); is shown once when the harvest already has it at
+another address of the same site; and has its own page but is not listed on `/browse/stories`, which keeps to the curated stories.
 
 ## Harvest
 

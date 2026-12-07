@@ -36,7 +36,17 @@ module Stories
   Image = Data.define(:url, :alt, :caption, :credit)
 
   # full_text: the page has the whole story (else its summary and a link to the source for the rest)
-  Source = Data.define(:name, :url, :licence, :licence_url, :full_text)
+  Source = Data.define(:name, :url, :licence, :licence_url, :full_text) do
+    # The magazine's articles are PDF files: their links say so (WCAG 2.4.4, the University's link convention)
+    def pdf?
+      URI.parse(url.to_s).path.to_s.downcase.end_with?(".pdf")
+    rescue URI::Error
+      false
+    end
+
+    # A link's words to this source, saying "(PDF)" when it is one
+    def link_text(text) = pdf? ? I18n.t("nexus_ccs.stories.pdf", link: text) : text
+  end
 
   # An embed: kind :record (value: the id) or :search (value: the search parameters, heading: the strip's heading or nil)
   Embed = Data.define(:kind, :value, :heading)
@@ -45,7 +55,9 @@ module Stories
   def self.all(directory = DIRECTORY, collection: CollectionStories.default)
     written = Dir[File.join(directory, "*.md")].filter_map { |file| load(file) }
     taken = written.map(&:slug)
-    stories = written + collection.stories.reject { |story| taken.include?(story.slug) }.map { |story| from_collection(story) }
+    # the record-story map's stories are found from their records, not listed (CollectionStories::RecordStoryMap)
+    listed = collection.stories.select(&:listed).reject { |story| taken.include?(story.slug) }
+    stories = written + listed.map { |story| from_collection(story) }
     stories.sort_by { |story| [ story.date ? 0 : 1, -(story.date&.jd || 0), story.title.downcase ] }
   end
 
