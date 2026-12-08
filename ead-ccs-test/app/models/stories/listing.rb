@@ -12,7 +12,12 @@ module Stories
     # A site to narrow the list by, with how many of the stories (as the words narrow them) are from it
     Site = Data.define(:name, :slug, :count)
 
-    def initialize(stories, query: nil, site: nil, page: nil)
+    # picture: whether a story's picture may really be shown (its own, else its record's, by the record's access and sensitivity
+    # rules); the page gives the tiles' rule, a test a lambda. The feature is chosen with it.
+    FEATURE_CANDIDATES = 24
+
+    def initialize(stories, query: nil, site: nil, page: nil, picture: ->(_story) { true })
+      @picture = picture
       @stories = stories
       @query = query.to_s.strip
       @site_slug = site.to_s.strip.presence
@@ -39,7 +44,7 @@ module Stories
 
     def total = results.size
 
-    # The newest story with a picture and a summary of its own (else the newest), on the first page of the whole list only
+    # The newest story with a summary and a picture that may be shown (lead), on the first page of the whole list only
     def featured = (lead unless narrowed? || @page_number > 1)
 
     # This page's stories, leaving out the feature (a Kaminari array, for the page links)
@@ -49,7 +54,14 @@ module Stories
 
     private
 
-    def lead = @lead ||= results.find { |story| story.image && story.summary.present? } || results.first
+    # The newest story with a summary and a picture that may be shown, else the newest with such a picture, else the newest
+    def lead
+      @lead ||= begin
+        candidates = results.first(FEATURE_CANDIDATES)
+        shown = candidates.select { |story| @picture.call(story) }
+        shown.find { |story| story.summary.present? } || shown.first || results.first
+      end
+    end
 
     def matching
       @matching ||= begin

@@ -177,4 +177,13 @@ class StoriesPagesTest < ActionDispatch::IntegrationTest
 
     assert_select ".story-card__link", text: /\(placeholder\)/, count: 0
   end
+
+  test "the Stories page starts with its stories: a short band without a picture, no jump bar, short site names (plan step 2)" do
+    get "/browse/stories"
+
+    assert_select ".stories-jump", count: 0
+    assert_select ".stories-filter a", text: /\ACollections magazine\s/
+    assert_select ".stories-filter a", text: /University of Melbourne Collections magazine/, count: 0
+    assert_select ".story-card--text .story-card__summary", minimum: 1 # a text card keeps its summary where a picture would be
+  end
 end

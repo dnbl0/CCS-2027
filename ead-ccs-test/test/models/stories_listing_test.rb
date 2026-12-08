@@ -36,6 +36,16 @@ class StoriesListingTest < ActiveSupport::TestCase
     assert_equal [ "From the Collection July 2019" ], listing.page.map(&:title)
   end
 
+  test "the feature is the newest story whose picture may really be shown (the picture rule is given to the listing)" do
+    picture = Stories::Image.new(url: "https://example.org/a.jpg", alt: "", caption: "", credit: "")
+    withheld = story("Melba sings", site: "Grainger Museum", date: Date.new(2025, 1, 1), summary: "Two concerts.").with(image: picture)
+    shown = story("Hats off to Grainger", site: "Grainger Museum", date: Date.new(2024, 1, 1), summary: "Hats.").with(image: picture)
+    listing = Stories::Listing.new([ withheld, shown ], picture: ->(candidate) { candidate.title != "Melba sings" })
+
+    assert_equal "Hats off to Grainger", listing.featured.title
+    assert_equal [ "Melba sings" ], listing.page.map(&:title)
+  end
+
   test "the sites the stories are from, with how many each, most first, to narrow the list by" do
     sites = Stories::Listing.new(stories).sites
 
