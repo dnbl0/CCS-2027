@@ -82,6 +82,11 @@ module Stories
     others.sort_by.with_index { |other, index| [ -(other.records & story.records).size, other.category == story.category ? 0 : 1, index ] }
   end
 
+  # A site's name as short as a chip or a card's kicker needs (the story page keeps the full name)
+  SHORT_SITES = { "University of Melbourne Collections magazine" => "Collections magazine" }.freeze
+
+  def self.short_site(name) = SHORT_SITES.fetch(name.to_s, name.to_s)
+
   def self.find(slug, directory = DIRECTORY, collection: CollectionStories.default)
     return unless slug.to_s.match?(SLUG)
 

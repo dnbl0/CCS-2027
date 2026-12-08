@@ -12,7 +12,8 @@ class StoriesController < ApplicationController
   TTL = 1.hour
 
   def index
-    @listing = Stories::Listing.new(Stories.all.reject(&:draft), query: params[:q], site: params[:from], page: params[:page])
+    @listing = Stories::Listing.new(Stories.all.reject(&:draft), query: params[:q], site: params[:from], page: params[:page],
+                                    picture: ->(story) { helpers.discovery_tiles([ story ], text: ->(_) { }).first.image.present? })
     @themes = @listing.narrowed? ? [] : Themes.all.reject(&:placeholder?) # placeholders stay off until approved (decision 27)
     use_meta t("nexus_ccs.stories.title"), t("nexus_ccs.stories.description"), [ [ t("browse.title"), browse_path ], [ t("nexus_ccs.stories.title"), nil ] ]
   end

@@ -1,6 +1,6 @@
 <%# The Stories page, under Browse and in the header's menu (after the National Gallery of Art's Stories, looked at 26 Nov 2026, and
     the Met's Perspectives and Art UK's Stories, which search and narrow their stories, looked at 7 Dec 2026, described in our own
-    words): a hero with the newest story's picture behind the title; a "Jump to" bar that stays in view; a search box and the sites the
+    words): a hero with the newest story's picture behind the title (a short band when there is none); a search box and the sites the
     stories are from, to narrow them (Stories::Listing); the newest story as the large feature; the other stories as cards, twelve to a
     page with Blacklight's page links; then the themes (records gathered around a subject) as cards. Narrowed, the list has no feature or
     themes and says how many stories match. Sections with nothing in them are left out, and so is their place in the bar. %>
@@ -12,9 +12,7 @@
 <% lead_tile, *story_tiles = lead ? tiles : [ nil, *tiles ] %>
 <% theme_tiles = discovery_tiles(@themes, text: ->(theme) { theme.intro }, fallback: ->(theme) { theme_picture(theme) }) %>
 <% hero = lead && hero_pictures([ lead.hero ].compact)[lead.hero] %>
-<% sections = [ ([ "featured", t("nexus_ccs.stories.featured") ] if lead), ([ "stories", t("nexus_ccs.stories.more_stories") ] if listed.any?),
-                ([ "themes", t("nexus_ccs.stories.themes_heading") ] if @themes.any?) ].compact %>
-<% kind = ->(story) { story.category.presence || t("nexus_ccs.stories.kind_story") } %>
+<% kind = ->(story) { story.category.present? ? Stories.short_site(story.category) : t("nexus_ccs.stories.kind_story") } %>
 <main class="stories-page" id="main-content">
   <header class="stories-hero<%= " stories-hero--picture" if hero %>">
     <% if hero %><img class="stories-hero__image" src="<%= DamImage.sized(AssetVersion.url(hero), 1800) %>" alt="" decoding="async" fetchpriority="high"><% end %>
@@ -23,15 +21,6 @@
       <p class="stories-hero__intro"><%= t("nexus_ccs.stories.description") %></p>
     </div>
   </header>
-
-  <% if sections.size > 1 %>
-    <nav class="stories-jump" aria-labelledby="stories-jump-label">
-      <p class="stories-jump__label" id="stories-jump-label"><%= t("nexus_ccs.stories.jump") %></p>
-      <ul class="stories-jump__list">
-        <% sections.each do |id, label| %><li><a class="stories-jump__link" href="#<%= id %>"><%= label %></a></li><% end %>
-      </ul>
-    </nav>
-  <% end %>
 
   <div class="stories-page__inner">
     <div class="stories-tools">
@@ -52,7 +41,7 @@
               <%= t("nexus_ccs.stories.all") %><% end %></li>
             <% @listing.sites.each do |site| %>
               <li><%= link_to stories_path(q: @listing.query.presence, from: site.slug), class: "stories-filter__link", aria: { current: ("page" if @listing.site == site) } do %>
-                <%= site.name %> <span class="stories-filter__count"><%= site.count %><span class="visually-hidden"> <%= t("nexus_ccs.stories.count_noun") %></span></span><% end %></li>
+                <%= Stories.short_site(site.name) %> <span class="stories-filter__count"><%= site.count %><span class="visually-hidden"> <%= t("nexus_ccs.stories.count_noun", count: site.count) %></span></span><% end %></li>
             <% end %>
           </ul>
         </nav>

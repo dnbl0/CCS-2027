@@ -31,7 +31,6 @@ en:
       description: "Stories told with records from the University's collections, and themes that gather records from across them."
       empty: "There are no stories yet."
       # the Stories page (after the National Gallery of Art's Stories, looked at 26 Nov 2026)
-      jump: "Jump to"
       featured: "Featured"
       more_stories: "More stories"
       themes_heading: "Themes"
@@ -60,7 +59,9 @@ en:
         other: "%{count} stories"
       no_match: "No stories match."
       # After a site's count of stories, for a screen reader ("Grainger Museum 11 stories")
-      count_noun: "stories"
+      count_noun:
+        one: "story"
+        other: "stories"
       show_all: "Show all stories"
       pages_label: "Pages of stories"
       # Where a story about collection objects was first published (Stories.from_collection)
