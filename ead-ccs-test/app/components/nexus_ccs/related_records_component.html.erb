@@ -6,5 +6,8 @@
         <li class="record-related__item"><%= render card(related_document) %></li>
       <% end %>
     </ul>
+    <% if more_by %>
+      <p class="record-related__more"><%= link_to t("nexus_ccs.record_page.more_by", name: more_by.name), helpers.search_catalog_path(more_by.search_params), class: "record-related__more-link" %></p>
+    <% end %>
   </div>
 </section>

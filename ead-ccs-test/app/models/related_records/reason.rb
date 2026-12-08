@@ -19,19 +19,23 @@ module RelatedRecords
       nil
     end
 
+    # A value that says something ("Bernard Hall", "etchings"), not a general one ("Work", "Unknown") or a blank
+    def self.specific?(value) = (k = key(value)).present? && !GENERAL.include?(k)
+
+    # A maker as people read the name: "Hall, Bernard" is "Bernard Hall"
+    def self.person(value)
+      last, first = value.to_s.split(",", 2).map(&:squish)
+      first.present? ? "#{first} #{last}" : last
+    end
+
     def self.shared_values(mine, theirs)
       wanted = Array(theirs).map { |value| key(value) }
-      Array(mine).select { |value| (k = key(value)).present? && !GENERAL.include?(k) && wanted.include?(k) }
+      Array(mine).select { |value| specific?(value) && wanted.include?(key(value)) }
     end
 
     def self.key(value) = value.to_s.squish.downcase
 
-    def self.display(label, value)
-      return value.to_s.squish unless label == :maker
-
-      last, first = value.to_s.split(",", 2).map(&:squish)
-      first.present? ? "#{first} #{last}" : last
-    end
+    def self.display(label, value) = label == :maker ? person(value) : value.to_s.squish
     private_class_method :shared_values, :key, :display
 
     attr_reader :label, :value

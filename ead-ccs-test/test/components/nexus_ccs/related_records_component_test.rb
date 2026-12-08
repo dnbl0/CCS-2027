@@ -20,11 +20,12 @@ class RelatedRecordsComponentTest < ActiveSupport::TestCase
   end
 
   # On the record page, as there: @document is the record (the cards' Save controls read the visitor's bookmarks for it and its related)
-  def render_for(document)
+  # maker_records: how many records the index holds by a maker (none, unless a test says)
+  def render_for(document, maker_records: ->(_maker) { 0 })
     with_controller_class(CatalogController) do
       with_request_url("/catalog/rec-1") do
         vc_test_controller.instance_variable_set(:@document, document)
-        render_inline(NexusCcs::RelatedRecordsComponent.new(document: document))
+        render_inline(NexusCcs::RelatedRecordsComponent.new(document: document, maker_records: maker_records))
       end
     end
   end
@@ -68,5 +69,20 @@ class RelatedRecordsComponentTest < ActiveSupport::TestCase
 
     assert_selector ".record-related__item:nth-child(1) .result-card p.result-card__reason", exact_text: "Same maker: Bernard Hall"
     assert_no_selector ".record-related__item:nth-child(2) .result-card__reason"
+  end
+
+  test "the section ends with More by the record's maker, a catalogue search for them, when they have other records (plan step 5)" do
+    body = { "response" => { "numFound" => 1, "start" => 0, "docs" => [ { "id" => "rec-1", "creator_ssim" => [ "Hall, Bernard" ] } ] },
+             "moreLikeThis" => { "rec-1" => { "numFound" => 1, "start" => 0, "docs" => [
+               { "id" => "a", "title_tsim" => [ "Emu egg" ], "thumbnail_path_ssi" => "/media/a.jpg" } ] } } }
+    document = Blacklight::Solr::Response.new(body, {}, blacklight_config: CatalogController.blacklight_config).documents.first
+
+    render_for(document, maker_records: ->(maker) { maker == "Hall, Bernard" ? 24 : 0 })
+    link = page.find("section.record-related .record-related__more a")
+    assert_equal "More by Bernard Hall", link.text
+    assert_includes CGI.unescape(link[:href]), "f[creator_ssim][]=Hall, Bernard"
+
+    render_for(document, maker_records: ->(_maker) { 1 })
+    assert_no_selector ".record-related__more"
   end
 end
