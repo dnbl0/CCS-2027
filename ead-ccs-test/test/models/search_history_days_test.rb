@@ -13,21 +13,22 @@ class SearchHistoryDaysTest < ActiveSupport::TestCase
 
     groups = SearchHistoryDays.group([ today, earlier_today, yesterday, last_week ], now: now)
 
-    assert_equal [ "Today", "Yesterday", "Wednesday 28 October 2026" ], groups.map(&:first)
-    assert_equal [ [ today, earlier_today ], [ yesterday ], [ last_week ] ], groups.map(&:last)
+    assert_equal [ "Today", "Yesterday", "7 days ago" ], groups.map(&:label)
+    assert_equal [ Date.new(2026, 11, 4), Date.new(2026, 11, 3), Date.new(2026, 10, 28) ], groups.map(&:date)
+    assert_equal [ [ today, earlier_today ], [ yesterday ], [ last_week ] ], groups.map(&:searches)
   end
 
   test "the order within a day is the order the searches were given" do
     newer = Entry.new(Time.zone.local(2026, 11, 4, 12))
     older = Entry.new(Time.zone.local(2026, 11, 4, 8))
 
-    assert_equal [ newer, older ], SearchHistoryDays.group([ newer, older ], now: now).first.last
+    assert_equal [ newer, older ], SearchHistoryDays.group([ newer, older ], now: now).first.searches
   end
 
   test "a day is a Melbourne day, not a UTC one" do
     just_after_midnight = Entry.new(Time.zone.local(2026, 11, 4, 0, 30)) # still 3 November in UTC
 
-    assert_equal [ "Today" ], SearchHistoryDays.group([ just_after_midnight ], now: now).map(&:first)
+    assert_equal [ "Today" ], SearchHistoryDays.group([ just_after_midnight ], now: now).map(&:label)
   end
 
   Query = Struct.new(:query_params, :created_at)
@@ -53,6 +54,23 @@ class SearchHistoryDaysTest < ActiveSupport::TestCase
 
     assert_equal [ redirected ], SearchHistoryDays.redirect_origins([ filtered, redirected, other ], filtered)
     assert_empty SearchHistoryDays.redirect_origins([ filtered, redirected, other ], other)
+  end
+
+  test "days further back are counted: 2 days ago, 4 days ago" do
+    entries = [ 2, 4 ].map { |days| Entry.new(now - days.days) }
+
+    assert_equal [ "2 days ago", "4 days ago" ], SearchHistoryDays.group(entries, now: now).map(&:label)
+  end
+
+  test "recent_terms offers each different term once, newest first, a few at most" do
+    skull = Query.new({ "q" => "skull" }, now)
+    violin = Query.new({ "q" => "violin" }, now)
+    skull_again = Query.new({ "q" => "Skull ", "f" => { "has_digital_asset" => [ "with" ] } }, now)
+    filters_only = Query.new({ "f" => { "has_digital_asset" => [ "with" ] } }, now)
+
+    assert_equal [ skull, violin ], SearchHistoryDays.recent_terms([ skull, filters_only, violin, skull_again ])
+    many = (1..8).map { |n| Query.new({ "q" => "term #{n}" }, now) }
+    assert_equal 5, SearchHistoryDays.recent_terms(many).size
   end
 
   test "no searches, no groups" do

@@ -62,19 +62,144 @@
   font-size: var(--ccs-font-size-xl);
 }
 
-.search-history-day {
-  margin-bottom: var(--ccs-space-6);
+/* Search again: a panel above the history with a search box and the last few terms as chips (CCS-206) */
+.history-again {
+  margin-bottom: var(--ccs-space-7);
+  padding: var(--ccs-space-5);
+  border: 1px solid var(--ccs-border-subtle);
+  border-radius: var(--ccs-radius-panel);
+  background: var(--ccs-surface-subtle);
 }
 
-.search-history-day__heading {
-  margin: 0 0 var(--ccs-space-2);
-  font-size: var(--ccs-font-size-lg);
+.history-again__title {
+  margin: 0 0 var(--ccs-space-3);
+  font-size: var(--ccs-font-size-xl);
   font-weight: var(--ccs-font-weight-semibold);
   color: var(--ccs-text-brand);
 }
 
-.search-history td.query a,
+.history-again__label {
+  display: block;
+  margin-bottom: var(--ccs-space-2);
+  font-weight: var(--ccs-font-weight-semibold);
+}
+
+.history-again__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ccs-space-3);
+}
+
+.history-again__input {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.history-again__subtitle {
+  margin: var(--ccs-space-5) 0 var(--ccs-space-2);
+  font-size: var(--ccs-font-size-md);
+  font-weight: var(--ccs-font-weight-semibold);
+  color: var(--ccs-text-primary);
+}
+
+.history-recent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ccs-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--ccs-space-4);
+  border: 1px solid var(--ccs-border-brand);
+  border-radius: var(--ccs-radius-pill);
+  background: var(--ccs-white);
+  color: var(--ccs-text-brand);
+  font-weight: var(--ccs-font-weight-semibold);
+  text-decoration: none;
+}
+
+.history-chip:hover {
+  background: var(--ccs-navy-100);
+  text-decoration: underline;
+}
+
+.history-chip:focus-visible {
+  outline: 3px solid var(--ccs-focus-ring, currentcolor);
+  outline-offset: 2px;
+}
+
+/* A day: its heading in a left column (it stays in view while its searches scroll past), its searches a list on the
+   right. Under 768px the heading sits above the list. */
+.search-history-day {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  column-gap: var(--ccs-space-6);
+  margin-bottom: var(--ccs-space-6);
+  padding-top: var(--ccs-space-4);
+  border-top: 2px solid var(--ccs-border-brand);
+}
+
+.search-history-day__header {
+  align-self: start;
+  position: sticky;
+  top: var(--ccs-space-5);
+}
+
+.search-history-day__heading {
+  margin: 0;
+  font-size: var(--ccs-font-size-xl);
+  font-weight: var(--ccs-font-weight-semibold);
+  color: var(--ccs-text-brand);
+}
+
+.search-history-day__meta {
+  margin: var(--ccs-space-1) 0 0;
+  font-size: var(--ccs-font-size-sm);
+  color: var(--ccs-text-secondary);
+}
+
+.search-history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-history-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--ccs-space-4);
+  padding: var(--ccs-space-3) 0;
+  border-bottom: 1px solid var(--ccs-border-subtle);
+}
+
+.search-history-item:hover {
+  background: var(--ccs-surface-subtle);
+}
+
+.search-history-item__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ccs-space-2) var(--ccs-space-3);
+  min-width: 0;
+}
+
+.search-history-item__time {
+  font-size: var(--ccs-font-size-sm);
+  color: var(--ccs-text-secondary);
+  white-space: nowrap;
+}
+
+.search-history .query a,
 .saved-searches td.saved-searches__name a {
+  font-size: var(--ccs-font-size-lg);
   font-weight: var(--ccs-font-weight-semibold);
 }
 
@@ -89,17 +214,16 @@
   white-space: nowrap;
 }
 
-.search-history .constraint {
-  margin-inline-end: var(--ccs-space-3);
+/* Visually hidden text is absolutely positioned: the list is the containing block, so it cannot make the page scroll sideways */
+.search-history-day__count {
+  display: block;
 }
 
-/* Each day's table has the same three columns, so a row's filters start at the same place in every row */
-.search-history th:first-child,
-.search-history td.query {
-  width: 25%;
+.search-history-list,
+.saved-searches-scroll {
+  position: relative;
 }
 
-/* The Actions column is as wide as its icons, and its heading starts where they do */
 :is(.search-history, .saved-searches) .history-actions-heading,
 :is(.search-history, .saved-searches) td.history-actions {
   width: 1%;
@@ -107,12 +231,47 @@
   text-align: start;
 }
 
+@media (max-width: 768px) {
+  .history-again {
+    padding: var(--ccs-space-4);
+  }
 
-/* The table scrolls inside its own box on a narrow screen. Visually hidden text is absolutely positioned: without a
-   positioned scroll box its containing block is the page, so it escapes the box and makes the whole page scroll sideways. */
-.search-history-day .table-responsive,
-.saved-searches-scroll {
-  position: relative;
+  .search-history-day {
+    display: block;
+  }
+
+  .search-history-day__header {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--ccs-space-1) var(--ccs-space-3);
+    margin-bottom: var(--ccs-space-2);
+  }
+
+  .search-history-day__meta {
+    display: flex;
+    gap: var(--ccs-space-2);
+  }
+
+  .search-history-day__count::before {
+    content: "·";
+    margin-inline-end: var(--ccs-space-2);
+  }
+
+  .search-history-day__count {
+    display: inline;
+  }
+
+  /* term and time on one line, the actions under them */
+  .search-history-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--ccs-space-1);
+  }
+
+  .search-history-item .history-actions {
+    grid-column: 1 / -1;
+  }
 }
 
 /* The row's actions (Save, Share, Delete): icon buttons, each 40px square (WCAG 2.5.8 asks 24px) */
