@@ -106,6 +106,12 @@ for src in sorted((D / "src").glob("*.txt")):
     for bl in difflib.SequenceMatcher(None, article, s, autojunk=False).get_matching_blocks():
         for k in range(bl.size):
             covered[bl.a + k] = True
+    hay, pairs = set(s), set(x + y for x, y in zip(s, s[1:]))
+    for i, w in enumerate(article):   # as in subsequence(): words the source split or ran together ("nineteenthcentury")
+        if not covered[i] and i + 1 < len(article) and w + article[i + 1] in hay:
+            covered[i] = covered[i + 1] = True
+        elif not covered[i] and w in pairs:
+            covered[i] = True
     src_text = " " + " ".join(s) + " "
     runs, i = [], 0
     while i < len(article):
@@ -132,14 +138,49 @@ for src in sorted((D / "src").glob("*.txt")):
             if n == len(run):
                 return True
         return False
-    moved = [r for r in runs if len(r) >= 3 and in_source(r)]
-    stray = [r for r in runs if r not in moved and len(r) >= 3]
-    ok_moved = not stray and sum(map(len, runs)) - sum(map(len, moved)) <= max(2, len(c) // 500)
+    def in_pieces(run, pieces=3):
+        """True when the run splits into at most `pieces` parts, each found whole in the source (a heading moved back over the
+        passage it heads, when the PDF printed them apart)."""
+        if in_source(run):
+            return True
+        if pieces == 1:
+            return False
+        return any(in_source(run[:k]) and in_pieces(run[k:], pieces - 1) for k in range(len(run) - 2, 1, -1))
+    moved = [r for r in runs if len(r) >= 3 and in_pieces(r)]
+
+    def interleaved(run):
+        """True when every word of the run, counted, comes from one stretch of the source at most three times the run's length:
+        a passage whose lines the PDF extraction mixed with another column's (it cannot be found in order, but nothing in it
+        is new or taken from elsewhere). A source word run together at a line end ("afterwe") may stand for two of the run's, and
+        one fused with a word of the other column ("threeGiant") for its own half."""
+        from collections import Counter
+        need = Counter(run)
+        width = 3 * len(run)
+        for start in range(0, max(1, len(s) - len(run) + 1)):
+            if s[start] not in need:
+                continue
+            have = Counter()
+            for w in s[start:start + width]:
+                have[w] += 1
+                for k in range(2, len(w) - 1):   # a word fused with one from the other column ("threegiant")
+                    if w[:k] in need and w[k:] in need:
+                        have[w[:k]] += 1
+                        have[w[k:]] += 1
+                    elif w[k:] in need and len(w[k:]) >= 4:
+                        have[w[k:]] += 1
+                    elif w[:k] in need and len(w[:k]) >= 4:
+                        have[w[:k]] += 1
+            if not need - have:
+                return True
+        return False
+    mixed = [r for r in runs if len(r) >= 3 and r not in moved and interleaved(r)]
+    stray = [r for r in runs if r not in moved and r not in mixed and len(r) >= 3]
+    ok_moved = not stray and sum(map(len, runs)) - sum(map(len, moved + mixed)) <= max(2, len(c) // 500)
     status = "pass" if (ok >= 0.998 or ok_moved) and not unknown and kept >= 0.55 else "fail"
     report[cid] = {"status": status, "in_order": round(ok, 4), "kept_of_source": round(kept, 3), "words": len(c),
                    "unknown_words": unknown[:10],
                    "first_out_of_order": " ".join(c[first_miss:first_miss + 12]) if first_miss is not None else None,
-                   "author": author, "moved_passages": len(moved), "stray": [" ".join(r)[:120] for r in stray[:3]]}
+                   "author": author, "moved_passages": len(moved), "interleaved_passages": [" ".join(r)[:100] for r in mixed], "stray": [" ".join(r)[:120] for r in stray[:3]]}
 json.dump(report, open(D / "report.json", "w"), indent=1)
 from collections import Counter
 print(Counter(r["status"] for r in report.values()))

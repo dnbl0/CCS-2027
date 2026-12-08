@@ -16,5 +16,11 @@ The record-story map's stories (articles and blog posts that name a record) are 
 4. **Write the data file** from the passing texts: `{"url", "author", "text"}` per line. `test/models/story_texts_test.rb`
    fails if a story the map shows has no text.
 
+A passage the PDF extraction mixed line by line with another column cannot be found in order; check.py accepts it only when
+every word of it, counted, comes from one nearby stretch of the source, and names it under "interleaved_passages".
+
+The 8 Dec 2026 run (the new map from Enterprise-Services-Group/CCS-2026-MVP#302, 79 stories): 24 new stories restructured the same
+way, all passing; two have a mixed-column passage (the Ray Marginson interview, "Mystery and music in the anatomy museum").
+
 The 7 Dec 2026 run: 60 stories, all passing; passages moved back into reading order where a PDF broke a column; lead paragraphs restored on two Grainger Museum pages, an
 author biography on one article, and the list of Dr Joseph Brown's gifts kept as a list.
