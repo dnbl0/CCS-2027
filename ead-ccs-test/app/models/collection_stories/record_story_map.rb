@@ -25,10 +25,12 @@ class CollectionStories
       "collections.museumsvictoria.com.au" => "Museums Victoria"
     }.freeze
 
-    # One entry per story address, in the file's order. A missing or unreadable file gives none: it never breaks a record page.
-    def self.entries(path = PATH)
+    # One entry per story address, in the file's order, with its full text when StoryTexts has it (texts: that file). A missing or
+    # unreadable file gives none: it never breaks a record page.
+    def self.entries(path = PATH, texts: StoryTexts::PATH)
+      full = StoryTexts.load(texts)
       rows = CSV.read(path, headers: true).select { |row| TYPES.include?(row["story_type"]) }.group_by { |row| row["story_url"].to_s }
-      rows.map { |url, linked| entry(url, linked) }.then { |entries| unique_slugs(entries) }
+      rows.map { |url, linked| entry(url, linked).merge(text_fields(full[url])) }.then { |entries| unique_slugs(entries) }
     rescue StandardError => e
       Rails.logger.warn("CollectionStories::RecordStoryMap: #{path} not read (#{e.class}: #{e.message})")
       []
@@ -40,6 +42,9 @@ class CollectionStories
         "record_ids" => rows.map { |row| row["record_id"].to_s }.uniq }
     end
 
+    # The story's body (HTML) and author, from its full text
+    def self.text_fields(text) = text ? { "body" => text.html, "author" => text.author } : {}
+
     # Two stories with one title (two parts of one magazine interview) each keep an address of their own
     def self.unique_slugs(entries)
       seen = Hash.new(0)
@@ -49,6 +54,6 @@ class CollectionStories
         entry["slug"] = "#{slug}-#{seen[slug]}" if seen[slug] > 1
       end
     end
-    private_class_method :entry, :unique_slugs
+    private_class_method :entry, :text_fields, :unique_slugs
   end
 end

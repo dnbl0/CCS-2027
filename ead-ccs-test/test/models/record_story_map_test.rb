@@ -23,7 +23,34 @@ class RecordStoryMapTest < ActiveSupport::TestCase
 
   def doc(id) = SolrDocument.new("id" => id, "accession_number_ssim" => [ "1990.0007.000.000" ], "collection_ssim" => [ "University Art Collection" ])
 
-  def stories(*rows) = CollectionStories.new("stories" => CollectionStories::RecordStoryMap.entries(map_file(*rows)))
+  def stories(*rows, texts: "/no/such/file.jsonl")
+    CollectionStories.new("stories" => CollectionStories::RecordStoryMap.entries(map_file(*rows), texts: texts))
+  end
+
+  def texts_file(*entries)
+    file = Tempfile.new([ "record-story-texts", ".jsonl" ])
+    entries.each { |entry| file.puts(entry.to_json) }
+    file.close
+    file.path
+  end
+
+  test "a story with its full text in the texts file is read here in full: its page has the text and the author" do
+    url = "https://museumsandcollections.unimelb.edu.au/__data/assets/pdf_file/0011/2482157/05_Ewing-Rosier-19.pdf"
+    texts = texts_file({ "url" => url, "author" => "Cathleen Rosier", "text" => "A portrait of significance.\n\nEwing acquired the works." })
+    story = stories(row("emu_mc-9907", "Portrait of a collector", url, site: "collections-magazine", type: "magazine-article"), texts: texts).stories.first
+
+    assert_equal "<p>A portrait of significance.</p><p>Ewing acquired the works.</p>", story.body
+    assert_equal "Cathleen Rosier", story.author
+    page = Stories.from_collection(story)
+    assert page.source.full_text, "the story page shows the whole text, not a link to read it elsewhere"
+  end
+
+  test "a story with no text in the file keeps its link to the site that published it" do
+    story = stories(row("emu_mc-9539", "Tim Jones", "https://blogs.unimelb.edu.au/tim-jones")).stories.first
+
+    assert_nil story.body
+    assert_not Stories.from_collection(story).source.full_text
+  end
 
   test "a record has the stories the map links to its id, with the site's own name" do
     found = stories(row("emu_mc-9539", "Tim Jones: The Phantom and the City", "https://blogs.unimelb.edu.au/tim-jones")).for(doc("emu_mc-9539"))

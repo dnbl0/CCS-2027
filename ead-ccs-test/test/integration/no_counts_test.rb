@@ -11,11 +11,13 @@ class NoCountsTest < ActionDispatch::IntegrationTest
   PAGES = %w[/ /browse /browse/collections /browse/makers /browse/places /browse/time /browse/colours /browse/stories].freeze
 
   # The visible text of the page, without the parts that may count (the visitor's own saved bar and selections) and without
-  # record cards, whose titles are the records' own ("Unused certificates (3)"), and story summaries, which are the publisher's
-  # own words ("The CSIRAC Computer collection consists of over 300 objects", Museums Victoria): the site counts nothing there
+  # record cards, whose titles are the records' own ("Unused certificates (3)"), and story summaries and texts, which are the
+  # publisher's own words ("The CSIRAC Computer collection consists of over 300 objects", Museums Victoria; a note citing
+  # "Musicology Australia. 2011; 33 (1)"): the site counts nothing there
   def visible_text
     page = Nokogiri::HTML(response.body)
-    page.css("script, style, template, .saved-bar, .selection-stepper, [hidden], [data-document-id], .object-card, .story-card__summary")
+    page.css("script, style, template, .saved-bar, .selection-stepper, [hidden], [data-document-id], .object-card, .story-card__summary, " \
+             ".story__text")
         .each(&:remove)
     page.at("body")&.text.to_s.squish
   end
