@@ -96,7 +96,7 @@
   </article>
 
   <%# Other stories as the Stories page draws them (where each is from, and its date), then themes %>
-  <% also = discovery_tiles(@others, text: ->(story) { story.summary }).zip(@others).map { |tile, story| [ tile, story.category.presence || t("nexus_ccs.stories.kind_story"), story.date, story.source.present? ] } +
+  <% also = discovery_tiles(@others, text: ->(story) { story.standfirst }).zip(@others).map { |tile, story| [ tile, story.category.presence || t("nexus_ccs.stories.kind_story"), story.date, story.source.present? ] } +
             discovery_tiles(@other_themes, text: ->(theme) { theme.intro }, fallback: ->(theme) { theme_picture(theme) }).map { |tile| [ tile, t("nexus_ccs.stories.kind_theme"), nil, false ] } %>
   <% if also.any? %>
     <section class="stories-section story__also" aria-labelledby="also-heading">

@@ -22,7 +22,7 @@ class CollectionStories
   # /stories/<slug> (Stories.from_collection): its text (body, HTML; only Museums Victoria's for now), author, picture caption and
   # credit, licence, the records it is about (record_ids) and a date when the source gives one.
   Story = Data.define(:title, :url, :image_url, :summary, :site, :collection, :accession_numbers, :slug, :image_alt, :image_caption,
-                      :image_credit, :author, :licence, :licence_url, :body, :record_ids, :date) do
+                      :image_credit, :author, :licence, :licence_url, :body, :record_ids, :date, :excerpts) do
     # A story needs an https address, a title, and the records it is about: a collection with accession numbers, or record ids
     # (the record-story map's)
     def self.from(entry)
@@ -34,11 +34,17 @@ class CollectionStories
           slug: slug(entry["slug"].presence || entry["title"]), image_alt: entry["image_alt"].to_s, image_caption: entry["image_caption"].to_s,
           image_credit: entry["image_credit"].to_s, author: entry["author"].to_s.presence, licence: entry["licence"].to_s.presence,
           licence_url: https(entry["licence_url"]), body: entry["body"].to_s.presence, record_ids: Array(entry["record_ids"]).map(&:to_s),
-          date: date(entry["date"], url))
+          date: date(entry["date"], url), excerpts: entry.fetch("excerpts", {}).to_h { |id, text| [ id.to_s, text.to_s ] })
     end
 
     # The story's page on this site
     def path = SitePrefix.routes.story_path(slug)
+
+    # What a card says the story is about: its summary, else its first sentences (Standfirst)
+    def standfirst = summary.presence || Standfirst.from(ActionController::Base.helpers.strip_tags(body.to_s))
+
+    # The words of the story that name this record (the record-story map's excerpt), or nil: why the story is on its page
+    def excerpt_for(record_id) = excerpts[record_id.to_s].presence
 
     # The site and the last part of the address: one story at two addresses of its site (the Grainger Museum's
     # ".../from-the-collection/from-the-collection-july-2017" and ".../news/from-the-collection-july-2017") is one story. A file

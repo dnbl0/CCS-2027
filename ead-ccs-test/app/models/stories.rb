@@ -40,6 +40,9 @@ module Stories
       [ (words / 200.0).ceil, 1 ].max if words.positive?
     end
 
+    # What a card says the story is about: its summary, else its first sentences (Standfirst)
+    def standfirst = summary.presence || Standfirst.from(plain_text)
+
     # Its title, summary, site and text, lower case, for searching the Stories page (Stories::Listing)
     def search_text = [ title, summary, category, plain_text ].join(" ").downcase
 

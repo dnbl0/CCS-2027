@@ -8,7 +8,7 @@
 <% content_for :body_class, "page-browse page-stories" %>
 <% lead = @listing.featured %>
 <% listed = @listing.page.to_a %>
-<% tiles = discovery_tiles([ lead, *listed ].compact, text: ->(story) { story.summary }) %>
+<% tiles = discovery_tiles([ lead, *listed ].compact, text: ->(story) { story.standfirst }) %>
 <% lead_tile, *story_tiles = lead ? tiles : [ nil, *tiles ] %>
 <% theme_tiles = discovery_tiles(@themes, text: ->(theme) { theme.intro }, fallback: ->(theme) { theme_picture(theme) }) %>
 <% hero = lead && hero_pictures([ lead.hero ].compact)[lead.hero] %>

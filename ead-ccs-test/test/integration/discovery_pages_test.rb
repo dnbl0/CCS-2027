@@ -142,7 +142,7 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "themes are listed on the Stories page (the old /themes answers 301 to it), and a theme page shows its records and opens its search" do
+  test "approved themes are listed on the Stories page, placeholders are not (decision 27); the old /themes answers 301 to it; a theme page shows its records and opens its search" do
     theme = Themes.find("grainger-in-the-1920s")
     seed_showcase(theme.fq)
 
@@ -150,8 +150,10 @@ class DiscoveryPagesTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/browse/stories#themes"
     get "/browse/stories"
     assert_response :success
-    assert_select "section#themes h2", "Themes"
-    Themes.all.each { |each_theme| assert_select "a[href='/browse/themes/#{each_theme.slug}']", text: each_theme.title }
+    approved, placeholders = Themes.all.partition { |each_theme| !each_theme.placeholder? }
+    assert_select "section#themes h2", { text: "Themes", count: approved.any? ? 1 : 0 }
+    approved.each { |each_theme| assert_select "a[href='/browse/themes/#{each_theme.slug}']", text: each_theme.title }
+    placeholders.each { |each_theme| assert_select "a[href='/browse/themes/#{each_theme.slug}']", count: 0 }
 
     get "/browse/themes/grainger-in-the-1920s"
     assert_response :success
