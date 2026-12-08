@@ -10,9 +10,13 @@ module NexusCcs
 
     # The card's heading is an h3, under the results page's h2 (it keeps Blacklight's h5 look through the `h5` class)
     # (title_tag: the discovery sections put cards under an h2 or h3, so their cards are an h3 or h4)
-    def initialize(title_tag: TITLE_TAG, **args)
+    # reason: why the card is shown, as a line under its lines (a related record's RelatedRecords::Reason), or nil
+    def initialize(title_tag: TITLE_TAG, reason: nil, **args)
       super(**args, title_component: title_tag)
+      @reason = reason
     end
+
+    attr_reader :reason
 
     # The card places the Save control itself (below the lines), so the title does not also draw Blacklight's tools. When the
     # search words are in the title they are marked (CCS-39).

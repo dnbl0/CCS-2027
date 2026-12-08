@@ -58,4 +58,15 @@ class RelatedRecordsComponentTest < ActiveSupport::TestCase
 
     assert_no_selector "section"
   end
+
+  test "each related card says why it is related, when the records share a maker, collection, subject or kind (decision 27)" do
+    body = { "response" => { "numFound" => 1, "start" => 0, "docs" => [ { "id" => "rec-1", "creator_ssim" => [ "Hall, Bernard" ] } ] },
+             "moreLikeThis" => { "rec-1" => { "numFound" => 2, "start" => 0, "docs" => [
+               { "id" => "a", "title_tsim" => [ "Study for Despair" ], "creator_ssim" => [ "Hall, Bernard" ], "thumbnail_path_ssi" => "/media/a.jpg" },
+               { "id" => "b", "title_tsim" => [ "Emu egg" ], "creator_ssim" => [ "Australian" ], "thumbnail_path_ssi" => "/media/b.jpg" } ] } } }
+    render_for(Blacklight::Solr::Response.new(body, {}, blacklight_config: CatalogController.blacklight_config).documents.first)
+
+    assert_selector ".record-related__item:nth-child(1) .result-card p.result-card__reason", exact_text: "Same maker: Bernard Hall"
+    assert_no_selector ".record-related__item:nth-child(2) .result-card__reason"
+  end
 end

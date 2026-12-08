@@ -25,7 +25,8 @@ module NexusCcs
     # A card as the results' list view draws it (its presenter and partials)
     def card(related_document)
       ResultCardComponent.new(title_tag: CARD_TITLE_TAG, document: helpers.document_presenter(related_document),
-                              partials: helpers.blacklight_config.view_config(:list).partials)
+                              partials: helpers.blacklight_config.view_config(:list).partials,
+                              reason: RelatedRecords::Reason.for(@document, related_document)&.to_s)
     end
   end
 end

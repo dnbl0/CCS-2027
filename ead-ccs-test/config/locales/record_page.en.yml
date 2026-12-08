@@ -1,5 +1,11 @@
 en:
   nexus_ccs:
+    # Why a related record is related (RelatedRecords::Reason, decision 27)
+    related_reason:
+      maker: "Same maker: %{value}"
+      named_collection: "Same named collection: %{value}"
+      subject: "Same subject: %{value}"
+      kind: "Same kind of object: %{value}"
     # The record page's layout (NexusCcs::RecordDocumentComponent and the components it draws). Wording marked PLACEHOLDER
     # is for the University and the collection teams to approve.
     record_page:

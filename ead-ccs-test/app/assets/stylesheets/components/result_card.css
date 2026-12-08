@@ -117,6 +117,18 @@
 }
 
 /* The accession number (CCS-561), at the bottom of the card's text: small and secondary, like the "Matched in" line above it */
+/* Why a related record is related (RelatedRecords::Reason, decision 27): a short line in the brand colour, above the accession
+   number */
+.result-card__content > .result-card__reason {
+  margin: 0;
+  padding-top: var(--ccs-space-3);
+  font-size: var(--ccs-font-size-sm);
+  font-weight: var(--ccs-font-weight-semibold);
+  line-height: var(--ccs-line-height-normal);
+  color: var(--ccs-text-brand);
+  overflow-wrap: anywhere;
+}
+
 .result-card__content > .result-card__accession {
   margin: 0;
   padding-top: var(--ccs-space-3);
