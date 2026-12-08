@@ -8,7 +8,7 @@ class SavedSearchesSystemTest < ApplicationSystemTestCase
     visit search_catalog_path(q: term)
     assert_selector ".search-banner"
     visit "/search-history"
-    first("tbody tr").find("button[data-action-tooltip-text='Save']").click
+    first(".search-history-item").find("button[data-action-tooltip-text='Save']").click
     assert_selector "table.saved-searches"
   end
 

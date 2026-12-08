@@ -176,12 +176,17 @@ en:
     search_history:
       title: "Search history"
       description: "The searches you have made in this browser, newest first. Open one to run it again, or save the ones you want to keep."
-      recent: "Your recent searches"
-      column_search: "Search"
-      column_filters: "Filters"
+      recent: "Your searches by day"
+      again_title: "Search again"
+      new_search_label: "Start a new search"
+      new_search_placeholder: "Search the collections"
+      new_search_submit: "Search"
+      recent_terms: "Or use a recent search"
+      day_count:
+        one: "%{count} search"
+        other: "%{count} searches"
       column_actions: "Actions"
       no_term: "All records"
-      caption: "Searches from %{day}"
       removed: "Search removed from your history."
       not_found: "That search is no longer in your history."
       actions:

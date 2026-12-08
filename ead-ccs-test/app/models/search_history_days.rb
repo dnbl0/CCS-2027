@@ -3,14 +3,30 @@
 # The Search History page groups a visitor's searches by the day they were made, so a few days of searching stay easy
 # to navigate (CCS-206). A day is a Melbourne day (config.time_zone).
 module SearchHistoryDays
-  # searches: anything with a created_at, newest first. Returns [[label, searches], ...], newest day first.
+  # One day of the history: its heading ("Today", "Yesterday", "2 days ago"), the date to show beside it, and its searches.
+  Day = Struct.new(:label, :date, :searches)
+
+  # How many past terms the "Search again" shortcuts offer (CCS-206: "the past few searches")
+  RECENT_TERMS = 5
+
+  # searches: anything with a created_at, newest first. Returns [Day, ...], newest day first.
   def self.group(searches, now: Time.zone.now)
     today = now.to_date
 
     searches.group_by { |search| search.created_at.in_time_zone.to_date }
             .sort_by { |day, _| day }.reverse
-            .map { |day, entries| [ label(day, today), entries ] }
+            .map { |day, entries| Day.new(label(day, today), day, entries) }
   end
+
+  # The last few different search terms, newest first, one entry (the newest search that used the term) for each.
+  # searches: anything with query_params, newest first. A search with no term (only filters) has none to offer.
+  def self.recent_terms(searches, limit: RECENT_TERMS)
+    searches.select { |search| term(search).present? }
+            .uniq { |search| term(search).downcase }
+            .first(limit)
+  end
+
+  def self.term(search) = normalise(search.query_params)["q"].to_s.strip
 
   # A search with no Digital asset choice is saved as asked, then redirected to the same search with "With a digital asset"
   # applied (SearchDefaults), which is saved too. The visitor made one search, so the one they were not shown is hidden.
@@ -41,7 +57,7 @@ module SearchHistoryDays
     case day
     when today then "Today"
     when today - 1 then "Yesterday"
-    else day.strftime("%A %-d %B %Y")
+    else "#{(today - day).to_i} days ago"
     end
   end
 end

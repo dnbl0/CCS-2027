@@ -22,16 +22,15 @@ class SavedSearchesTest < ActionDispatch::IntegrationTest
 
     get "/search-history"
 
-    assert_select "th.history-actions-heading", text: "Actions"
-    assert_select "td.history-actions form[action='/saved-searches?search_id=#{Search.last.id}'] button.history-action" do
+    assert_select ".search-history-item .history-actions form[action='/saved-searches?search_id=#{Search.last.id}'] button.history-action" do
       assert_select "svg[aria-hidden=true]"
       assert_select ".visually-hidden", text: "Save search: skull"
       assert_select "[data-action-tooltip-text=Save]"
     end
-    assert_select "td.history-actions button[data-clipboard-target=button] .visually-hidden", text: "Share search: skull"
-    assert_select "td.history-actions button[data-action-tooltip-text=Share]"
-    assert_select "td.history-actions form[action='/search-history/#{Search.last.id}'] button .visually-hidden", text: "Delete search: skull"
-    assert_select "td.history-actions button[data-action-tooltip-text=Delete]"
+    assert_select ".search-history-item .history-actions button[data-clipboard-target=button] .visually-hidden", text: "Share search: skull"
+    assert_select ".search-history-item .history-actions button[data-action-tooltip-text=Share]"
+    assert_select ".search-history-item .history-actions form[action='/search-history/#{Search.last.id}'] button .visually-hidden", text: "Delete search: skull"
+    assert_select ".search-history-item .history-actions button[data-action-tooltip-text=Delete]"
   end
 
   test "Delete takes one search out of the history and leaves the others" do
@@ -41,8 +40,8 @@ class SavedSearchesTest < ActionDispatch::IntegrationTest
     delete "/search-history/#{drop}"
     follow_redirect!
 
-    assert_select "td.query", text: /violin/
-    assert_select "td.query", text: /skull/, count: 0
+    assert_select ".search-history .query", text: /violin/
+    assert_select ".search-history .query", text: /skull/, count: 0
     assert Search.exists?(keep)
   end
 
@@ -55,7 +54,7 @@ class SavedSearchesTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_equal [], session[:history]
-    assert_select "td.query", count: 0
+    assert_select ".search-history .query", count: 0
   end
 
   test "Delete does nothing to a search that is not in the visitor's own history" do
@@ -89,7 +88,6 @@ class SavedSearchesTest < ActionDispatch::IntegrationTest
     assert_select "table.saved-searches caption.visually-hidden"
     assert_select "th[scope=col]", text: "Search"
     assert_select "th[scope=col]", text: "Saved"
-    assert_select "th.history-actions-heading", text: "Actions"
     assert_select "td.history-actions button[data-action-tooltip-text=Share] .visually-hidden", text: "Share search: skull"
     assert_select "td.history-actions button[data-action-tooltip-text=Delete] .visually-hidden", text: "Delete search: skull"
     assert_select "td.history-actions button", text: "Save", count: 0
