@@ -186,4 +186,17 @@ class StoriesPagesTest < ActionDispatch::IntegrationTest
     assert_select ".stories-filter a", text: /University of Melbourne Collections magazine/, count: 0
     assert_select ".story-card--text .story-card__summary", minimum: 1 # a text card keeps its summary where a picture would be
   end
+
+  test "the stories can be sorted newest first or A to Z, keeping the words and the site (plan step 3)" do
+    get "/browse/stories", params: { q: "Grainger", from: "grainger-museum" }
+
+    assert_select ".stories-sort a[aria-current=page]", text: "Newest first"
+    assert_select ".stories-sort a[href*='sort=title'][href*='from=grainger-museum'][href*='q=Grainger']", text: "A–Z"
+
+    get "/browse/stories", params: { sort: "title", q: "Grainger" }
+
+    assert_select ".stories-sort a[aria-current=page]", text: "A–Z"
+    titles = css_select("#stories .story-card__link").map(&:text)
+    assert_equal titles.sort_by(&:downcase), titles
+  end
 end

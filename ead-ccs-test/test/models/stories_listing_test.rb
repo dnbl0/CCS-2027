@@ -88,4 +88,12 @@ class StoriesListingTest < ActiveSupport::TestCase
     assert_nil third.featured
     assert_empty Stories::Listing.new(many, page: "9").page
   end
+
+  test "sorted A to Z when asked, newest first otherwise, and an unknown sort is newest first" do
+    assert_equal [ "CSIRAC Collection", "Hats off to Grainger", "Melba sings", "Thousands of sea miles" ],
+                 Stories::Listing.new(stories, sort: "title").page.map(&:title)
+    assert_equal "title", Stories::Listing.new(stories, sort: "title").sort
+    assert_equal "newest", Stories::Listing.new(stories, sort: "bogus").sort
+    assert_equal "Hats off to Grainger", Stories::Listing.new(stories).featured.title
+  end
 end

@@ -53,6 +53,9 @@ en:
       search_label: "Search stories"
       search_button: "Search"
       filter_label: "Where the stories are from"
+      sort_label: "Sort"
+      sort_newest: "Newest first"
+      sort_title: "A–Z"
       all: "All stories"
       results:
         one: "%{count} story"

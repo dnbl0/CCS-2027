@@ -29,6 +29,7 @@
         <div class="stories-search__row">
           <input class="stories-search__input" type="search" id="stories-q" name="q" value="<%= @listing.query %>" autocomplete="off" maxlength="200">
           <% if @listing.site %><input type="hidden" name="from" value="<%= @listing.site.slug %>"><% end %>
+          <% if @listing.sort != "newest" %><input type="hidden" name="sort" value="<%= @listing.sort %>"><% end %>
           <button class="stories-search__button" type="submit"><%= t("nexus_ccs.stories.search_button") %></button>
         </div>
       </form>
@@ -37,15 +38,27 @@
         <nav class="stories-filter" aria-labelledby="stories-filter-label">
           <p class="stories-filter__label" id="stories-filter-label"><%= t("nexus_ccs.stories.filter_label") %></p>
           <ul class="stories-filter__list">
-            <li><%= link_to stories_path(q: @listing.query.presence), class: "stories-filter__link", aria: { current: ("page" unless @listing.site) } do %>
+            <% sort = (@listing.sort unless @listing.sort == "newest") %>
+            <li><%= link_to stories_path(q: @listing.query.presence, sort: sort), class: "stories-filter__link", aria: { current: ("page" unless @listing.site) } do %>
               <%= t("nexus_ccs.stories.all") %><% end %></li>
             <% @listing.sites.each do |site| %>
-              <li><%= link_to stories_path(q: @listing.query.presence, from: site.slug), class: "stories-filter__link", aria: { current: ("page" if @listing.site == site) } do %>
+              <li><%= link_to stories_path(q: @listing.query.presence, from: site.slug, sort: sort), class: "stories-filter__link", aria: { current: ("page" if @listing.site == site) } do %>
                 <%= Stories.short_site(site.name) %> <span class="stories-filter__count"><%= site.count %><span class="visually-hidden"> <%= t("nexus_ccs.stories.count_noun", count: site.count) %></span></span><% end %></li>
             <% end %>
           </ul>
         </nav>
       <% end %>
+
+      <%# Newest first (the default) or A to Z, keeping the words and the site %>
+      <nav class="stories-sort" aria-labelledby="stories-sort-label">
+        <p class="stories-filter__label" id="stories-sort-label"><%= t("nexus_ccs.stories.sort_label") %></p>
+        <ul class="stories-filter__list">
+          <% { "newest" => nil, "title" => "title" }.each do |key, value| %>
+            <li><%= link_to t("nexus_ccs.stories.sort_#{key}"), stories_path(q: @listing.query.presence, from: @listing.site&.slug, sort: value),
+                            class: "stories-filter__link", aria: { current: ("page" if @listing.sort == key) } %></li>
+          <% end %>
+        </ul>
+      </nav>
     </div>
 
     <% if (@listing.narrowed? && @listing.total.zero?) || (listed.empty? && !lead && @listing.total.positive?) %>
