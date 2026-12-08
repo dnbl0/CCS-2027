@@ -135,6 +135,12 @@ Engineering:
   "Stories about: Despair", with a way to clear it.
 - The "More by" link is an ordinary Blacklight facet search (`f[creator_ssim][]=…`), so it needs no new route.
 
+Done (8 Dec 2026), with one change. "All N stories about this record" was **not built**: no record has more than three stories (304 records
+have one, 37 have two, 10 have three), and the section already shows four, so the link would never appear. It can come back if the map
+grows past four for a record. "More by [maker]" is built as `RelatedRecords::MoreBy`. It uses the first specific maker ("Unknown" is
+none), and only appears when the index holds more than this one record by them, so it never opens just the record the visitor is on.
+The link has no number, and opens every record by the maker, with or without a picture, as the browse menus do.
+
 ### Also: placeholders (S1)
 
 The Stories page hides themes whose title is still marked "(placeholder)" until the collections team approves their wording. The theme

@@ -84,6 +84,10 @@
 .record--classic .record-related__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ccs-space-5); align-items: start; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 576px) { .record--classic :is(.record-related__list--2, .record-related__list--4) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 768px) { .record--classic .record-related__list--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* The way on: "More by [maker]" under the cards (RelatedRecords::MoreBy), a plain underlined link with a 44px target */
+.record--classic .record-related__more { margin: var(--ccs-space-5) 0 0; font-size: var(--ccs-font-size-md); }
+.record--classic .record-related__more-link { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: var(--ccs-font-weight-semibold); color: var(--ccs-text-link); text-decoration: underline; text-decoration-thickness: var(--ccs-link-underline-thickness); text-underline-offset: var(--ccs-link-underline-offset); }
+.record--classic .record-related__more-link:hover { color: var(--ccs-text-link-hover); text-decoration-thickness: var(--ccs-link-underline-thickness-hover); }
 @media (min-width: 1024px) { .record--classic .record-related__list--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* One related record: the picture beside the text */
 .record--classic .record-related__list--1 { max-width: 48rem; }

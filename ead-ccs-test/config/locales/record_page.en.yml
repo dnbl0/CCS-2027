@@ -30,6 +30,8 @@ en:
         about: "About this record"
         actions: "Use this record"
         related_records: "Related records"
+      # The way on from Related records: the catalogue filtered to the record's maker (RelatedRecords::MoreBy)
+      more_by: "More by %{name}"
       key_facts:
         date: "Date"
         materials: "Materials"
