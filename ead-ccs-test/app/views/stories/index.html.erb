@@ -12,7 +12,6 @@
 <% lead_tile, *story_tiles = lead ? tiles : [ nil, *tiles ] %>
 <% theme_tiles = discovery_tiles(@themes, text: ->(theme) { theme.intro }, fallback: ->(theme) { theme_picture(theme) }) %>
 <% hero = lead && hero_pictures([ lead.hero ].compact)[lead.hero] %>
-<% kind = ->(story) { story.category.present? ? Stories.short_site(story.category) : t("nexus_ccs.stories.kind_story") } %>
 <main class="stories-page" id="main-content">
   <header class="stories-hero<%= " stories-hero--picture" if hero %>">
     <% if hero %><img class="stories-hero__image" src="<%= DamImage.sized(AssetVersion.url(hero), 1800) %>" alt="" decoding="async" fetchpriority="high"><% end %>
@@ -70,7 +69,7 @@
     <% if lead %>
       <section class="stories-section" id="featured" aria-labelledby="featured-heading">
         <h2 class="stories-section__heading" id="featured-heading"><%= t("nexus_ccs.stories.featured") %></h2>
-        <%= render "stories/card", tile: lead_tile, kind: kind.call(lead), date: lead.date, month_only: lead.source.present?, feature: true %>
+        <%= render NexusCcs::StoryCardComponent.for_story(lead, tile: lead_tile, feature: true) %>
       </section>
     <% end %>
 
@@ -79,7 +78,7 @@
         <h2 class="stories-section__heading<%= " stories-results__count" if @listing.narrowed? %>" id="stories-heading"><%= @listing.narrowed? ? t("nexus_ccs.stories.results", count: @listing.total) : t("nexus_ccs.stories.more_stories") %></h2>
         <ul class="story-grid">
           <% listed.each_with_index do |story, index| %>
-            <li><%= render "stories/card", tile: story_tiles[index], kind: kind.call(story), date: story.date, month_only: story.source.present? %></li>
+            <li><%= render NexusCcs::StoryCardComponent.for_story(story, tile: story_tiles[index]) %></li>
           <% end %>
         </ul>
         <%# The site's page links: Blacklight's Kaminari theme, as the results and the Browse lists use it %>
@@ -93,7 +92,7 @@
         <p class="stories-section__intro"><%= t("nexus_ccs.stories.themes_intro") %></p>
         <ul class="story-grid">
           <% theme_tiles.each do |tile| %>
-            <li><%= render "stories/card", tile: tile, kind: t("nexus_ccs.stories.kind_theme") %></li>
+            <li><%= render NexusCcs::StoryCardComponent.for_theme(tile) %></li>
           <% end %>
         </ul>
       </section>

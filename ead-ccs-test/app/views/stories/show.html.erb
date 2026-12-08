@@ -96,13 +96,13 @@
   </article>
 
   <%# Other stories as the Stories page draws them (where each is from, and its date), then themes %>
-  <% also = discovery_tiles(@others, text: ->(story) { story.standfirst }).zip(@others).map { |tile, story| [ tile, story.category.presence || t("nexus_ccs.stories.kind_story"), story.date, story.source.present? ] } +
-            discovery_tiles(@other_themes, text: ->(theme) { theme.intro }, fallback: ->(theme) { theme_picture(theme) }).map { |tile| [ tile, t("nexus_ccs.stories.kind_theme"), nil, false ] } %>
+  <% also = discovery_tiles(@others, text: ->(story) { story.standfirst }).zip(@others).map { |tile, story| NexusCcs::StoryCardComponent.for_story(story, tile: tile) } +
+            discovery_tiles(@other_themes, text: ->(theme) { theme.intro }, fallback: ->(theme) { theme_picture(theme) }).map { |tile| NexusCcs::StoryCardComponent.for_theme(tile) } %>
   <% if also.any? %>
     <section class="stories-section story__also" aria-labelledby="also-heading">
       <h2 class="stories-section__heading" id="also-heading"><%= t("nexus_ccs.stories.also") %></h2>
       <ul class="story-grid">
-        <% also.each do |tile, kind, date, month_only| %><li><%= render "stories/card", tile: tile, kind: kind, date: date, month_only: month_only %></li><% end %>
+        <% also.each do |card| %><li><%= render card %></li><% end %>
       </ul>
     </section>
   <% end %>

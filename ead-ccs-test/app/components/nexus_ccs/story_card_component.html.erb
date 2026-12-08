@@ -1,0 +1,13 @@
+<%= tag.article class: card_classes, data: image_data do %>
+  <% if tile.image %>
+    <%= link_to tile.path, class: "story-card__media", tabindex: -1, "aria-hidden": true, data: { story_image_target: "media" } do %>
+      <img src="<%= tile.image %>" alt="" loading="<%= feature ? "eager" : "lazy" %>" decoding="async" data-story-image-target="image" data-action="error->story-image#fail">
+    <% end %>
+  <% end %>
+  <div class="story-card__body">
+    <p class="story-card__kind"><%= kind %></p>
+    <%= content_tag heading, class: "story-card__title" do %><%= link_to tile.title, tile.path, class: "story-card__link" %><% end %>
+    <% if tile.text.present? %><p class="story-card__summary"><%= tile.text %></p><% end %>
+    <% if date_text %><p class="story-card__date"><%= date_text %></p><% end %>
+  </div>
+<% end %>
