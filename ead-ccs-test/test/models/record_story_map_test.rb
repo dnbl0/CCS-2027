@@ -8,7 +8,7 @@ require "csv"
 # 7 Dec 2026). Its stories join "Stories from the collection" on the records they name.
 class RecordStoryMapTest < ActiveSupport::TestCase
   HEADERS = %w[record_id record_path accession_number record_title story_title story_url story_site story_type match_basis
-               matched_text text_source excerpt].freeze
+               matched_text text_source excerpt story_date].freeze
 
   def map_file(*rows)
     file = Tempfile.new([ "record-story-map", ".csv" ])
@@ -145,5 +145,13 @@ class RecordStoryMapTest < ActiveSupport::TestCase
     assert_no_match(/issue 19, December 2016/, quote)
     assert quote.start_with?("…") && quote.end_with?("…")
     assert_operator quote.length, :<=, 190
+  end
+
+  test "a story is dated by the map's story_date, a month or a day" do
+    set = stories(row("emu_mc-1", "Sea miles", "https://blogs.unimelb.edu.au/sea").merge(story_date: "2016-05-19"),
+                  row("emu_mc-2", "Issue article", "https://m.example/a.pdf", site: "collections-magazine", type: "magazine-article").merge(story_date: "2010-06"),
+                  row("emu_mc-3", "Undated", "https://blogs.unimelb.edu.au/undated"))
+
+    assert_equal [ Date.new(2016, 5, 19), Date.new(2010, 6, 1), nil ], set.stories.map(&:date)
   end
 end

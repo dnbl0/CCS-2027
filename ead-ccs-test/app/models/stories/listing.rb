@@ -16,15 +16,19 @@ module Stories
     # rules); the page gives the tiles' rule, a test a lambda. The feature is chosen with it.
     FEATURE_CANDIDATES = 24
 
-    def initialize(stories, query: nil, site: nil, page: nil, picture: ->(_story) { true })
+    # sort: "newest" (the default; Stories.all's order) or "title" (A to Z, with no feature)
+    SORTS = %w[newest title].freeze
+
+    def initialize(stories, query: nil, site: nil, page: nil, picture: ->(_story) { true }, sort: nil)
       @picture = picture
+      @sort = SORTS.include?(sort.to_s) ? sort.to_s : SORTS.first
       @stories = stories
       @query = query.to_s.strip
       @site_slug = site.to_s.strip.presence
       @page_number = [ page.to_i, 1 ].max
     end
 
-    attr_reader :query
+    attr_reader :query, :sort
 
     def narrowed? = @query.present? || @site_slug.present?
 
@@ -39,17 +43,21 @@ module Stories
     def site = @site_slug && sites.find { |candidate| candidate.slug == @site_slug }
 
     def results
-      @results ||= @site_slug ? matching.select { |story| site && story.category == site.name } : matching
+      @results ||= begin
+        found = @site_slug ? matching.select { |story| site && story.category == site.name } : matching
+        sort == "title" ? found.sort_by { |story| story.title.downcase } : found
+      end
     end
 
     def total = results.size
 
     # The newest story with a summary and a picture that may be shown (lead), on the first page of the whole list only
-    def featured = (lead unless narrowed? || @page_number > 1)
+    def featured = (lead unless narrowed? || sort == "title" || @page_number > 1)
 
-    # This page's stories, leaving out the feature (a Kaminari array, for the page links)
+    # This page's stories, leaving out the feature (a Kaminari array, for the page links). The feature only exists in the
+    # whole list newest first, and it stays out of every page of that list so no story shows twice.
     def page
-      @page ||= Kaminari.paginate_array(narrowed? ? results : results - [ lead ]).page(@page_number).per(PER)
+      @page ||= Kaminari.paginate_array(narrowed? || sort == "title" ? results : results - [ lead ]).page(@page_number).per(PER)
     end
 
     private
