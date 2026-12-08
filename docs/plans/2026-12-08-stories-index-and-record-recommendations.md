@@ -83,6 +83,12 @@ Design:
 Engineering:
 - A `NexusCcs::StoryCardComponent` (ViewComponent, with `layout: :feature | :grid | :compact`) replaces `stories/_card.html.erb` and
   `CollectionStoryComponent`. This deletes one of the two card systems, so a change to how a story card looks happens in one place.
+- Done (8 Dec 2026), changed: the two cards were **not merged**. The record page's card is deliberately the search results' card
+  (#153: it looks like every other card on the site), and the Stories page's is a picture card that also draws themes, so one
+  component would only hold both templates behind a switch. What was really duplicated was what a story card *says* (its kind,
+  date and month rule), worked out separately in `stories/index` and `stories/show`, which had drifted: "You may also like" still
+  gave the long site name. `NexusCcs::StoryCardComponent` replaces the `stories/_card` partial, and its `for_story` and `for_theme`
+  are now the one place that decides this, so "You may also like" shows the short name too.
 - `Stories::Listing` takes the picture rule as a dependency (`picture: ->(story) { … }`), so it can choose a feature that will really
   show a picture. In the page this is the tiles helper's rule; in tests it's a lambda. That gives two adapters, so the seam is real.
 - Tests: component tests for each layout and for a story with and without a picture, a Listing test for the feature rule, and the
