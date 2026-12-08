@@ -4,7 +4,8 @@
     <header class="documentHeader">
       <h3 class="document-title-heading h5"><%= link_to story.title, story.path %></h3>
     </header>
-    <% if story.summary.present? %><p class="collection-story__summary"><%= story.summary %></p><% end %>
+    <% if (standfirst = story.standfirst).present? %><p class="collection-story__summary"><%= standfirst %></p><% end %>
+    <% if excerpt %><blockquote class="collection-story__excerpt"><p>“<%= excerpt %>”</p></blockquote><% end %>
     <ul class="result-card__lines">
       <li><%= t("nexus_ccs.collection_stories.kicker") %></li>
       <% if story.site.present? %><li><%= story.site %></li><% end %>

@@ -120,4 +120,30 @@ class RecordStoryMapTest < ActiveSupport::TestCase
     assert_includes found.map(&:title), "Thousands of sea miles and water as metaphor"
     assert_equal "Archives and Special Collections", found.find { |story| story.title.start_with?("Thousands") }.site
   end
+
+  test "each record keeps the sentence of the story that names it, as an excerpt only for that record" do
+    url = "https://museumsandcollections.unimelb.edu.au/__data/assets/pdf_file/0001/1/brown.pdf"
+    set = stories(row("emu_mc-5074", "Joseph Brown", url, site: "collections-magazine", type: "magazine-article").merge(excerpt: "Wes Walters, Tree, 1996"),
+                  row("emu_mc-12665", "Joseph Brown", url, site: "collections-magazine", type: "magazine-article").merge(excerpt: "Jane Sutherland, Nellie Drake"))
+
+    story = set.stories.first
+    assert_equal "Wes Walters, Tree, 1996", story.excerpt_for("emu_mc-5074")
+    assert_equal "Jane Sutherland, Nellie Drake", story.excerpt_for("emu_mc-12665")
+    assert_nil story.excerpt_for("emu_mc-1")
+  end
+
+  test "a long excerpt is centred on the record's title, without the magazine's running header" do
+    url = "https://museumsandcollections.unimelb.edu.au/__data/assets/pdf_file/0001/1/ewing.pdf"
+    window = "nd drawings and watercolours and, University of Melbourne Collections, issue 19, December 2016 Bernard Hall, Despair, " \
+             "c. 1916, oil on canvas, 100.0 × 75.7 cm. Reg. no. 1938.0002, gift of Dr Samuel Arthur Ewing, University of Melbourne Art " \
+             "Collection. The painting was shown at the Society of Artists in 1916 and bought by Ewing soon afterwards for his collect"
+    set = stories(row("emu_mc-9772", "Portrait of a collector", url, site: "collections-magazine", type: "magazine-article")
+                    .merge(excerpt: window, record_title: "Despair"))
+
+    quote = set.stories.first.excerpt_for("emu_mc-9772")
+    assert_includes quote, "Bernard Hall, Despair, c. 1916, oil on canvas"
+    assert_no_match(/issue 19, December 2016/, quote)
+    assert quote.start_with?("…") && quote.end_with?("…")
+    assert_operator quote.length, :<=, 190
+  end
 end

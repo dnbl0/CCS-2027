@@ -8,11 +8,13 @@ module NexusCcs
   class CollectionStoriesComponent < ViewComponent::Base
     LIMIT = 4
 
-    def initialize(stories:)
+    # document: the record whose page this is, so each card can quote the words of its story that name it
+    def initialize(stories:, document: nil)
       @stories = stories.first(LIMIT)
+      @document = document
     end
 
-    attr_reader :stories
+    attr_reader :stories, :document
 
     def render? = stories.any?
 

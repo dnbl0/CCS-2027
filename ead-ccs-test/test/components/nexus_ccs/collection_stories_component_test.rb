@@ -76,4 +76,24 @@ class CollectionStoriesComponentTest < ViewComponent::TestCase
     render_inline NexusCcs::CollectionStoriesComponent.new(stories: [ story, story(title: "Pin") ])
     assert_no_text(/\d/) # nothing in the section is a number: no "2 stories", no record count
   end
+
+  def mapped_story
+    CollectionStories::Story.from("title" => "Joseph Brown", "url" => "https://m.example/brown.pdf", "site" => "Collections magazine",
+                                  "record_ids" => [ "emu_mc-5074" ], "body" => "<p>Joseph Brown gave 75 works. He was generous.</p>",
+                                  "excerpts" => { "emu_mc-5074" => "Wes Walters (b. 1928) Tree, 1996, charcoal on paper" })
+  end
+
+  test "a story without a summary shows its first sentences, and quotes where it names this record (why it is here)" do
+    render_inline NexusCcs::CollectionStoriesComponent.new(stories: [ mapped_story ], document: SolrDocument.new("id" => "emu_mc-5074"))
+
+    assert_selector "article.collection-story p.collection-story__summary", exact_text: "Joseph Brown gave 75 works. He was generous."
+    assert_selector "article.collection-story blockquote.collection-story__excerpt p", text: "Wes Walters (b. 1928) Tree, 1996"
+    assert_selector "article.collection-story h3 a", exact_text: "Joseph Brown" # the excerpt is not part of the link's name
+  end
+
+  test "no excerpt on another record's page" do
+    render_inline NexusCcs::CollectionStoriesComponent.new(stories: [ mapped_story ], document: SolrDocument.new("id" => "emu_mc-1"))
+
+    assert_no_selector ".collection-story__excerpt"
+  end
 end

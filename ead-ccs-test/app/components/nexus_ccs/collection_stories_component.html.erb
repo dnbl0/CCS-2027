@@ -6,7 +6,7 @@
     <p class="collection-stories__description"><%= t("nexus_ccs.collection_stories.description") %></p>
     <ul class="<%= list_class %>">
       <% stories.each do |story| %>
-        <li class="collection-story-grid__item"><%= render NexusCcs::CollectionStoryComponent.new(story: story) %></li>
+        <li class="collection-story-grid__item"><%= render NexusCcs::CollectionStoryComponent.new(story: story, record_id: document&.id) %></li>
       <% end %>
     </ul>
   </div>

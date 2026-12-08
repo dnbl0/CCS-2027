@@ -114,11 +114,13 @@ class StoriesPagesTest < ActionDispatch::IntegrationTest
     assert_select ".stories-results__empty a[href='/browse/stories']", text: "Show all stories"
   end
 
-  test "the themes follow the stories on every page of the whole list, and not on a narrowed one" do
+  test "approved themes follow the stories on every page of the whole list, not on a narrowed one; placeholders never" do
+    approved = Themes.all.reject(&:placeholder?)
+
     get "/browse/stories", params: { page: 2 }
 
-    assert_select "#themes"
     assert_select "#featured", count: 0
+    assert_select "#themes", count: approved.any? ? 1 : 0 # every theme in config/themes.yml is still a placeholder (decision 27)
 
     get "/browse/stories", params: { from: "grainger-museum" }
 
@@ -160,5 +162,19 @@ class StoriesPagesTest < ActionDispatch::IntegrationTest
     get "/stories/csirac-collection"
     assert_response :redirect
     assert_match %r{/browse/stories/csirac-collection\z}, response.location
+  end
+
+  test "a story card says what the story is about: its summary, else its first sentences" do
+    get "/browse/stories", params: { q: "Joseph Brown" }
+
+    card = css_select(".story-card").find { |c| c.at_css(".story-card__link")&.text == "Joseph Brown (Chris McAuliffe)" }
+    assert card, "the Joseph Brown story is listed"
+    assert_operator card.at_css(".story-card__summary")&.text.to_s.length, :>, 20
+  end
+
+  test "themes still marked as placeholders are not listed on the Stories page (decision 27)" do
+    get "/browse/stories"
+
+    assert_select ".story-card__link", text: /\(placeholder\)/, count: 0
   end
 end

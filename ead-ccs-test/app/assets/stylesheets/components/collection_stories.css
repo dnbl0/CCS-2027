@@ -79,6 +79,18 @@
   overflow-wrap: anywhere;
 }
 
+/* The words of the story that name this record, quoted: why the story is on this record's page (decision 27). Secondary text, a rule
+   at the start so it reads as a quotation, not part of the summary or the link. */
+.result-card__content > .collection-story__excerpt {
+  margin: var(--ccs-space-3) 0 0;
+  padding-left: var(--ccs-space-3);
+  border-left: 3px solid var(--ccs-border-strong);
+  font-size: var(--ccs-font-size-sm);
+  line-height: 1.5;
+  color: var(--ccs-text-secondary);
+}
+.collection-story__excerpt p { margin: 0; overflow-wrap: anywhere; }
+
 /* Related records come straight after the band, so they need room above their heading */
 .record-stories + .record-related .record-related__inner {
   padding-top: var(--ccs-space-8);

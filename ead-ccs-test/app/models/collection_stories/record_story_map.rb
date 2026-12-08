@@ -39,7 +39,28 @@ class CollectionStories
     def self.entry(url, rows)
       first = rows.first
       { "title" => first["story_title"].to_s, "url" => url, "site" => SITES.fetch(first["story_site"].to_s, first["story_site"].to_s),
-        "record_ids" => rows.map { |row| row["record_id"].to_s }.uniq }
+        "record_ids" => rows.map { |row| row["record_id"].to_s }.uniq,
+        "excerpts" => rows.to_h { |row| [ row["record_id"].to_s, excerpt(row["excerpt"], row["record_title"]) ] }.compact }
+    end
+
+    # The Collections magazine's running header, which a PDF's text repeats on every page ("University of Melbourne Collections,
+    # issue 19, December 2016")
+    RUNNING_HEADER = /University of Melbourne Collections,? issue \d+,? \w+ \d{4}\s*/i
+    BEFORE, AFTER = 60, 90
+
+    # The map's excerpt is a window of the story's text around the record's name. A long one is cut to BEFORE characters before the
+    # record's title and AFTER after it, at whole words, without the magazine's running header; an ellipsis marks both cut ends.
+    def self.excerpt(text, title = nil)
+      text = text.to_s.gsub(RUNNING_HEADER, "").gsub(/\s+/, " ").strip
+      return if text.empty?
+      return text if text.length < 200
+
+      at = title.present? ? text.downcase.index(title.to_s.downcase.gsub(/\s+/, " ").strip) : nil
+      at ||= text.length / 2 - BEFORE
+      from = [ at - BEFORE, 0 ].max
+      to = [ at + title.to_s.length + AFTER, text.length ].min
+      # the window itself starts and ends inside words, so both ends are always cut back to a whole word
+      "…#{text[from...to].split(' ', 2).last.to_s.sub(/\s+\S*\z/, '').strip}…"
     end
 
     # The story's body (HTML) and author, from its full text
@@ -54,6 +75,6 @@ class CollectionStories
         entry["slug"] = "#{slug}-#{seen[slug]}" if seen[slug] > 1
       end
     end
-    private_class_method :entry, :text_fields, :unique_slugs
+    private_class_method :entry, :excerpt, :text_fields, :unique_slugs
   end
 end
