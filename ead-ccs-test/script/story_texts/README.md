@@ -19,6 +19,11 @@ The record-story map's stories (articles and blog posts that name a record) are 
 A passage the PDF extraction mixed line by line with another column cannot be found in order; check.py accepts it only when
 every word of it, counted, comes from one nearby stretch of the source, and names it under "interleaved_passages".
 
+The 8 Dec 2026 Grainger run (Enterprise-Services-Group/CCS-2026-MVP#303, 85 stories): the five Grainger Museum "From the
+Collection" texts that left the map with #302 came back as they were checked on 7 Dec; one new text, the Grainger research hub's
+"Percy Aldridge Grainger and the Sea Chanty Settings", restructured the same way and passing (in order 1.0, no unknown words; the
+only left-out run is its byline, now the AUTHOR).
+
 The 8 Dec 2026 run (the new map from Enterprise-Services-Group/CCS-2026-MVP#302, 79 stories): 24 new stories restructured the same
 way, all passing; two have a mixed-column passage (the Ray Marginson interview, "Mystery and music in the anatomy museum").
 
