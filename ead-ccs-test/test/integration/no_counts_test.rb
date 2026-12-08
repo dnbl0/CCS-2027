@@ -6,7 +6,9 @@ require "test_helper"
 # Allowed: the search results page's total and its filter counts, and the visitor's own counts (saved records, lists, selections).
 # (Both branches wrote this test; it is one now.) Each page below is a browse or explore page, so none may show a number of records, results, categories or places.
 class NoCountsTest < ActionDispatch::IntegrationTest
-  COUNT = /\b\d[\d,]*\s+(?:records?|results?|items?|categories|places|collections|objects?)\b|\(\d[\d,]*\)/
+  # A bracketed number is a count, except four bare digits: the site writes a count of a thousand or more with a comma ("(1,776)"),
+  # so "(1776)" is a year, as in a story's title ("Life imitates art: The Three Graces (1776)")
+  COUNT = /\b\d[\d,]*\s+(?:records?|results?|items?|categories|places|collections|objects?)\b|\((?!\d{4}\))\d[\d,]*\)/
 
   PAGES = %w[/ /browse /browse/collections /browse/makers /browse/places /browse/time /browse/colours /browse/stories].freeze
 
