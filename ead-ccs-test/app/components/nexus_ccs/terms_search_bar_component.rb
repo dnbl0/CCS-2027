@@ -8,6 +8,9 @@ module NexusCcs
   class TermsSearchBarComponent < Blacklight::SearchBarComponent
     def popup_id = "autocomplete-popup"
 
+    # Keeps the Recent searches list's ids apart from another bar's on the same page (RecentSearchesComponent)
+    def recent_prefix = "main"
+
     # The one search landmark of the page needs no name (the sticky strip's second one has its own, SuggestingSearchBarComponent)
     def search_label = nil
 

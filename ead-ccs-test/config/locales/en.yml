@@ -173,6 +173,10 @@ en:
         no_email: "This site does not send a confirmation email."
         back_to_record: "Back to the record"
         keep_searching: "Keep searching"
+    recent_searches:
+      button: "Recent searches"
+      heading: "Your recent searches"
+      all: "All recent searches"
     search_history:
       title: "Search history"
       description: "The searches you have made in this browser, newest first. Open one to run it again, or save the ones you want to keep."

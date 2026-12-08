@@ -41,7 +41,11 @@
     </div>
   <% end %>
 
-  <% if advanced_search_enabled? %>
-    <%= link_to t('blacklight.advanced_search.more_options'), @advanced_search_url, class: 'advanced_search btn btn-link text-body' %>
-  <% end %>
+  <%# The links under the bar: Advanced search, and Recent searches once the visitor has searched (CCS-206) %>
+  <div class="search-links">
+    <% if advanced_search_enabled? %>
+      <%= link_to t('blacklight.advanced_search.more_options'), @advanced_search_url, class: 'advanced_search btn btn-link text-body' %>
+    <% end %>
+    <%= render NexusCcs::RecentSearchesComponent.new(prefix: recent_prefix) %>
+  </div>
 </search>
