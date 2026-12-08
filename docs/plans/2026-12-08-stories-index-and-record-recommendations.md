@@ -1,7 +1,7 @@
 # Plan: a better Stories page and better recommendations on the record page (/2027)
 
 Asked for by Dean Noble (product owner), 8 Dec 2026: "plan to improve the stories index page and the recommended sections on the
-record page". This is a plan for his review; nothing here is built yet. It builds on what is live (#151, the Stories page) and on the
+record page". This plan was for his review; he asked Claude to decide its questions (decision 27), and it is now being carried out. It builds on what is live (#151, the Stories page) and on the
 two open pull requests from the record-page session, which must merge first: #153 (Stories from our collection on a grey band, text
 cards; Related records only with pictures; layout by card count) and #154 (the record-story map's stories read here in full).
 
@@ -155,7 +155,13 @@ decision 13 chose to show placeholder wording, marked, on purpose.
 Every piece follows the house rules: test first, the University accessibility build and audit, Blacklight's own components where they
 exist, the browser checked at 1440px and 390px, a decision row for any visible change, and a PR merged by the agent once CI passes.
 
-## Questions for Dean
+## Decided (8 Dec 2026)
+
+Dean asked Claude to make these decisions (decision 27). Related records get one reason line each. Placeholder themes are left
+off the Stories page until their wording is approved. Every story stays on the Stories page, since all now have their full text.
+The Grainger Museum's home page becomes a starting page for the map. The plan is being carried out in the order above.
+
+## The questions that were asked
 
 1. **Related records:** may they show one "Same maker / Same collection / …" reason line each (piece 4)? This revisits decision 19's
    removal of the labelled rows, though it keeps one section.
