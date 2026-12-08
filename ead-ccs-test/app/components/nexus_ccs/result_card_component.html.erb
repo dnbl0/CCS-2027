@@ -18,6 +18,7 @@
       </ul>
     <% end %>
     <%= render NexusCcs::MatchRationaleComponent.new(match: match, show_snippet: show_snippet?, pdf: found_in_pdf?) %>
+    <% if reason %><p class="result-card__reason"><%= reason %></p><% end %>
     <% if accession_number %>
       <p class="result-card__accession"><%= t("nexus_ccs.result_card.accession_number") %> <span class="result-card__accession-value"><%= accession_number %></span></p>
     <% end %>
