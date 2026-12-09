@@ -25,8 +25,13 @@
 }
 
 /* Keep the strip from covering what keyboard focus or an in-page link scrolls into view (WCAG 2.2 "Focus Not Obscured") */
+:root {
+  /* The strip's height plus a little room: what scrolls or sticks near the top of the window clears it with this */
+  --sticky-search-offset: 4.5rem;
+}
+
 html {
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: var(--sticky-search-offset);
 }
 
 .sticky-search__inner {
