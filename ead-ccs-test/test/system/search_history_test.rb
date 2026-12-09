@@ -71,6 +71,53 @@ class SearchHistoryTest < ApplicationSystemTestCase
     page.driver.resize(1440, 900)
   end
 
+  def make_many_searches(count)
+    (1..count).each do |n|
+      visit search_catalog_path(q: "term #{n}")
+      assert_selector ".search-banner"
+    end
+    visit "/search-history"
+  end
+
+  test "a long day shows five searches and Show more reveals the rest, and Show fewer hides them again" do
+    make_many_searches(8)
+
+    assert_selector ".search-history-item", count: 5, visible: :visible
+    assert_text "Show 3 more searches"
+    assert_no_text "Show fewer searches"
+
+    find("summary.search-history-more__summary").click
+
+    assert_selector ".search-history-item", count: 8, visible: :visible
+    assert_text "Show fewer searches"
+    assert_no_text "Show 3 more searches"
+
+    find("summary.search-history-more__summary").click
+
+    assert_selector ".search-history-item", count: 5, visible: :visible
+  end
+
+  test "Show more works from the keyboard and the page has no axe violations open or closed" do
+    make_many_searches(7)
+    assert_accessible
+
+    page.execute_script("document.querySelector('summary.search-history-more__summary').focus()")
+    page.driver.browser.keyboard.type(:enter)
+    assert_selector ".search-history-item", count: 7, visible: :visible
+    assert_equal "true", page.evaluate_script("document.activeElement.classList.contains('search-history-more__summary')").to_s
+    assert_accessible
+  end
+
+  test "the Show more button is at least 24px tall, and the revealed searches keep their actions in line" do
+    make_many_searches(7)
+    height = find("summary.search-history-more__summary").evaluate_script("this.getBoundingClientRect().height")
+    assert_operator height, :>=, 24
+
+    find("summary.search-history-more__summary").click
+    lefts = page.all(".search-history-item .history-actions__group").map { |group| group.evaluate_script("this.getBoundingClientRect().left").round }
+    assert_equal 1, lefts.uniq.size, "the actions do not line up: #{lefts}"
+  end
+
   test "a tooltip names the action on hover, is linked to the button, and stays while the pointer is on it" do
     make_searches
 

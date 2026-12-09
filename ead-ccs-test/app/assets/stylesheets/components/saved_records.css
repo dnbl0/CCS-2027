@@ -75,6 +75,8 @@
 
 /* Sticks 16px below the sticky search strip (--sticky-search-offset), so the heading is not hidden under it */
 .search-history-day__header {
+  grid-column: 1;
+  grid-row: 1 / span 2; /* beside the day's list and its Show more */
   align-self: start;
   position: sticky;
   top: calc(var(--sticky-search-offset) + var(--space-16));
@@ -93,10 +95,65 @@
   color: var(--ccs-text-secondary);
 }
 
+.search-history-list,
+.search-history-more {
+  grid-column: 2;
+}
+
 .search-history-list {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Show more: a native <details>. Its summary is a text button with a chevron; the closed label says how many are hidden, the open
+   one offers to hide them again */
+.search-history-more__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ccs-space-2);
+  min-height: 2.75rem;
+  margin-top: var(--ccs-space-2);
+  font-weight: var(--ccs-font-weight-semibold);
+  color: var(--ccs-text-link);
+  cursor: pointer;
+  list-style: none;
+}
+
+.search-history-more__summary::-webkit-details-marker {
+  display: none;
+}
+
+.search-history-more__summary::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-inline-end: 2px solid currentcolor;
+  border-block-end: 2px solid currentcolor;
+  transform: translateY(-0.125rem) rotate(45deg);
+}
+
+.search-history-more[open] > .search-history-more__summary::before {
+  transform: translateY(0.125rem) rotate(-135deg);
+}
+
+.search-history-more__summary:hover .search-history-more__open,
+.search-history-more__summary:hover .search-history-more__close {
+  text-decoration: underline;
+}
+
+.search-history-more__summary:focus-visible {
+  outline: 3px solid var(--ccs-focus-ring, currentcolor);
+  outline-offset: 2px;
+}
+
+.search-history-more__close,
+.search-history-more[open] .search-history-more__open {
+  display: none;
+}
+
+.search-history-more[open] .search-history-more__close {
+  display: inline;
 }
 
 .search-history-item {

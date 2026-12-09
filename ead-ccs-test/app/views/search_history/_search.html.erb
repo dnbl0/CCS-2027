@@ -1,0 +1,31 @@
+<%# One search of a day (CCS-206): its term (a link that opens the whole search), when it was made, and Save / Share / Delete. %>
+<% term = search_history_term(search.query_params) %>
+<% term_text = strip_tags(term) %>
+<li class="search-history-item">
+  <div class="search-history-item__main">
+    <span class="query"><%= term %></span>
+  </div>
+  <time class="search-history-item__time" datetime="<%= search.created_at.in_time_zone.iso8601 %>"><%= search.created_at.in_time_zone.strftime("%-l:%M %P") %></time>
+  <div class="history-actions">
+    <div class="history-actions__group" data-controller="action-tooltip">
+      <% if Rails.configuration.x.saved_records %>
+        <%= button_to saved_searches_path(search_id: search.id), method: :post, class: "history-action",
+                      form: { class: "history-actions__form" }, data: { action_tooltip_text: t("nexus_ccs.search_history.actions.save") } do %>
+          <%= history_action_content(:save, term_text) %>
+        <% end %>
+      <% end %>
+      <div class="history-actions__form" data-controller="clipboard">
+        <span hidden data-clipboard-target="source" data-copy="<%= search_action_url(search_state.reset(search.query_params).to_hash) %>"></span>
+        <button type="button" class="history-action" data-action="clipboard#copy" data-clipboard-target="button"
+                data-action-tooltip-text="<%= t("nexus_ccs.search_history.actions.share") %>">
+          <%= history_action_content(:share, term_text) %>
+        </button>
+        <span class="visually-hidden" role="status" data-clipboard-target="status"></span>
+      </div>
+      <%= button_to search_history_entry_path(search), method: :delete, class: "history-action",
+                    form: { class: "history-actions__form" }, data: { action_tooltip_text: t("nexus_ccs.search_history.actions.delete") } do %>
+        <%= history_action_content(:delete, term_text) %>
+      <% end %>
+    </div>
+  </div>
+</li>
