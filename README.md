@@ -1,3 +1,10 @@
+> # This repository has moved
+>
+> The `/2027` app now lives in the **`ead-ccs-2027/`** folder of
+> [Enterprise-Services-Group/CCS-2026-MVP](https://github.com/Enterprise-Services-Group/CCS-2026-MVP). The server builds `/2027` from there
+> and no longer reads this repository, so nothing merged here reaches the site. This copy was last in sync at commit `4cb266f` (2026-12-09).
+> Open pull requests were moved or closed; their branches are kept here. Please make new changes in the new repository.
+
 # Collections Navigator (Cultural Collections Search) - University of Melbourne
 
 The product is the Rails/Blacklight app in `ead-ccs-test/`, searching the University of Melbourne's cultural collections. **New here? Read in this order:**
