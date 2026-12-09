@@ -73,10 +73,11 @@
   border-top: 2px solid var(--ccs-border-brand);
 }
 
+/* Sticks 16px below the sticky search strip (--sticky-search-offset), so the heading is not hidden under it */
 .search-history-day__header {
   align-self: start;
   position: sticky;
-  top: var(--ccs-space-5);
+  top: calc(var(--sticky-search-offset) + var(--space-16));
 }
 
 .search-history-day__heading {

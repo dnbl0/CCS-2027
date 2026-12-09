@@ -54,6 +54,23 @@ class SearchHistoryTest < ApplicationSystemTestCase
     end
   end
 
+  test "a day's heading sticks below the sticky search strip, never under it" do
+    make_searches
+    page.driver.resize(1200, 420)
+    visit "/search-history"
+    # Scroll until the day's own list is longer than the window: the heading is stuck, and the sticky search strip is showing
+    page.execute_script("document.documentElement.style.scrollBehavior = 'auto'") # the site scrolls smoothly: measure after the jump
+    page.execute_script("window.scrollTo(0, document.querySelector('.search-history-day').offsetTop + 40)")
+    assert_selector ".sticky-search.is-visible"
+    wait_for_settled_page
+
+    strip = page.evaluate_script("document.querySelector('.sticky-search').getBoundingClientRect().bottom")
+    heading = page.evaluate_script("document.querySelector('.search-history-day__header').getBoundingClientRect().top")
+    assert_operator heading, :>=, strip, "the day heading (top #{heading}px) is under the sticky search strip (bottom #{strip}px)"
+  ensure
+    page.driver.resize(1440, 900)
+  end
+
   test "a tooltip names the action on hover, is linked to the button, and stays while the pointer is on it" do
     make_searches
 
