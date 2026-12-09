@@ -18,12 +18,9 @@ module NexusCcs
     def panel_id = "#{prefix}-searches-panel"
     def heading_id = "#{prefix}-searches-heading"
 
+    # Blacklight's own search history (searches_from_history), the last few different terms
     def searches
-      @searches ||= begin
-        ids = Array(helpers.session[:history])
-        found = ids.empty? ? [] : Search.where(id: ids).order(updated_at: :desc).to_a
-        SearchHistoryDays.recent_terms(SearchHistoryDays.without_redirected(found))
-      end
+      @searches ||= SearchHistoryDays.recent_terms(SearchHistoryDays.without_redirected(helpers.searches_from_history.to_a))
     end
 
     def render? = searches.any?

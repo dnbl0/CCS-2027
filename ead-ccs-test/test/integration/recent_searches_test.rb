@@ -35,6 +35,17 @@ class RecentSearchesTest < ActionDispatch::IntegrationTest
     assert_select ".recent-searches__panel[aria-labelledby]", count: 2
   end
 
+  test "it follows Blacklight's own search history: Blacklight's Clear action empties it" do
+    get "/catalog", params: { q: "skull" }
+    get "/"
+    assert_select ".recent-searches", minimum: 1
+
+    delete "/search_history/clear" # Blacklight's route, the same Clear Search History button the history page has
+    get "/"
+
+    assert_select ".recent-searches", count: 0
+  end
+
   test "a term is offered once, and at most five terms" do
     %w[a1 b2 c3 d4 e5 f6 a1].each { |term| get "/catalog", params: { q: term } }
 

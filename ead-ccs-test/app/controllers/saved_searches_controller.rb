@@ -33,7 +33,7 @@ class SavedSearchesController < ApplicationController
   private
 
   # Only searches in this visitor's own history can be saved
-  def searches_in_history = Search.where(id: Array(session[:history]))
+  def searches_in_history = searches_from_history # Blacklight's own search history
 
   def saved_searches
     id = session[:blacklight_guest_user_id]
