@@ -26,12 +26,24 @@ class RecentSearchesSuggestTest < ActionDispatch::IntegrationTest
     assert_select ".search-suggestions__all a[role=option][href$='/search-history']", text: "All recent searches"
   end
 
+  test "a recent search in a field other than All Fields says which, and every recent search has a decorative clock" do
+    get "/catalog", params: { q: "flute", search_field: "title" }
+    get "/catalog", params: { q: "skull" }
+
+    get "/catalog/suggest", params: { q: "" }
+
+    assert_select "a[role=option].search-suggestion--recent svg.search-suggestion__icon[aria-hidden=true]", count: 2
+    assert_select "a[role=option] .search-suggestion__kind", text: /\ATitle · Today\z/
+    assert_select "a[role=option] .search-suggestion__kind", text: "Today"
+    assert_select ".search-suggestions__all a[role=option] svg[aria-hidden=true]", count: 1
+  end
+
   test "a term is listed once, and at most five terms" do
     %w[a1 b2 c3 d4 e5 f6 a1].each { |term| get "/catalog", params: { q: term } }
 
     get "/catalog/suggest", params: { q: "  " }
 
-    assert_select "a[role=option].search-suggestion .search-suggestion__value", count: 5
+    assert_select "a[role=option].search-suggestion--recent .search-suggestion__value", count: 5
   end
 
   test "a visitor with no searches gets an empty list" do

@@ -275,10 +275,14 @@
   min-width: 0;
   max-width: none;
   height: auto;
-  margin: 2px 0 0;
+  margin: 6px 0 0; /* clear of the bar's 3px focus ring */
+  padding-block: 0.25rem;
   border: 1px solid var(--ccs-border-default);
   border-radius: var(--ccs-radius-none);
   box-shadow: 0 6px 16px rgb(0 15 70 / 18%);
+  max-height: min(26rem, calc(100vh - 9rem)); /* a short window scrolls the list rather than lose its end */
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 1060;
 }
 :is(.search-banner, .ccs-hero__search, .sticky-search) .search-autocomplete-wrapper > .dropdown-menu .dropdown-item {
@@ -286,6 +290,7 @@
   overflow-wrap: anywhere;
   line-height: 1.35;
   padding-block: 0.5rem;
+  padding-inline: 1rem;
 }
 /* the open list sits above whatever follows the bar (the hero image and its saved-records tab on a phone) */
 :is(.search-banner, .ccs-hero__search) .search-banner__search { position: relative; z-index: 5; }
@@ -450,6 +455,12 @@ body.blacklight-catalog-index .search-banner--no-results .search-banner__inner {
    list opens from the field as before: the box is its positioning context (Bootstrap gave that to the input group's direct child) */
 .search-terms-field > :is(auto-complete, .search-autocomplete-wrapper) { position: relative; align-self: stretch; height: 100%; }
 .search-terms-field .search-q { height: 100%; }
+
+/* From 768px the list opens under the whole bar (the box, the scope menu and the button), as wide as the bar and starting at its left
+   edge, not after the search-term tags: the bar is its positioning context. Phones keep the field's, where the scope wraps below it. */
+@media (min-width: 768px) {
+  :is(.search-banner, .ccs-hero__search, .sticky-search) .search-terms-field > :is(auto-complete, .search-autocomplete-wrapper) { position: static; }
+}
 
 
 /* The sticky strip on a narrow screen has no room for tags beside its scope menu and button (at 320px with text at 200% they pushed the
