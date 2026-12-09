@@ -3,18 +3,24 @@
     those, Blacklight's own suggester terms are plain options that fill the box, as before. %>
 <% if @recent.present? %>
   <%# An empty box: the visitor's recent searches (Blacklight's own history, CCS-206). The heading is for the eye; each option's name starts
-      "Recent search" and ends with its day, so a screen reader hears what it is. Each is a link to the search as it was made. %>
+      "Recent search" and ends with its field (when it is not All Fields) and its day, so a screen reader hears what it is. Each is a link
+      to the search as it was made; the clock is decoration. %>
   <li role="presentation" class="search-suggestions__heading" aria-hidden="true"><%= t("nexus_ccs.recent_searches.heading") %></li>
   <% @recent.each do |search| %>
+    <% field = blacklight_config.search_fields[search.query_params["search_field"].to_s] unless search.query_params["search_field"].to_s.in?([ "", "all_fields" ]) %>
     <li role="presentation">
-      <%= link_to search_action_path(search_state.reset(search.query_params).to_hash), role: "option", class: "dropdown-item search-suggestion" do %>
+      <%= link_to search_action_path(search_state.reset(search.query_params).to_hash), role: "option", class: "dropdown-item search-suggestion search-suggestion--recent" do %>
+        <svg class="search-suggestion__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
         <span class="visually-hidden"><%= t("nexus_ccs.recent_searches.option_prefix") %> </span><span class="search-suggestion__value"><%= SearchHistoryDays.term(search) %></span><span class="visually-hidden">, </span>
-        <span class="search-suggestion__kind"><%= SearchHistoryDays.label(search.updated_at.in_time_zone.to_date, Time.zone.today) %></span>
+        <span class="search-suggestion__kind"><%= [ field&.label, SearchHistoryDays.label(search.updated_at.in_time_zone.to_date, Time.zone.today) ].compact.join(" · ") %></span>
       <% end %>
     </li>
   <% end %>
   <li role="presentation" class="search-suggestions__all">
-    <%= link_to t("nexus_ccs.recent_searches.all"), search_history_page_path, role: "option", class: "dropdown-item search-suggestion" %>
+    <%= link_to search_history_page_path, role: "option", class: "dropdown-item search-suggestion" do %>
+      <span class="search-suggestion__value"><%= t("nexus_ccs.recent_searches.all") %></span>
+      <svg class="search-suggestion__arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    <% end %>
   </li>
 <% elsif @categorised.any? %>
   <% @categorised.each do |suggestion| %>

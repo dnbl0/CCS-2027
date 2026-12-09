@@ -2,18 +2,27 @@
    type (catalog/suggest). Design tokens only; every link is at least 24px high and wraps rather than widening the page. */
 
 /* ---- what each suggestion is ---- */
-.search-suggestion { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--ccs-space-3); min-height: 1.5rem; }
-.search-suggestion__value { overflow-wrap: anywhere; }
-/* Recent searches in the empty box's list (CCS-206): a small heading, the searches, then a link to all of them */
-.search-suggestions__heading { padding: 0.5rem 1rem 0.25rem; font-size: var(--ccs-font-size-sm); font-weight: var(--ccs-font-weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ccs-text-secondary); }
-.search-suggestions__all { margin-top: 0.25rem; border-top: 1px solid var(--ccs-border-subtle); }
-.search-suggestions__all a { font-weight: var(--ccs-font-weight-semibold); }
-.search-suggestion__kind { color: var(--ccs-text-secondary); font-size: var(--ccs-font-size-sm); white-space: nowrap; }
+/* A row: the suggestion on the left (up to two lines, then cut), what it is on the right (Creator, Today...), always on the first line,
+   so every row reads the same however long its text. At least 44px tall, a touch target. */
+.search-suggestion { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--ccs-space-3); min-height: 2.75rem; }
+.search-suggestion__value {
+  flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.search-suggestion__kind { flex: none; margin-inline-start: auto; color: var(--ccs-text-secondary); font-size: var(--ccs-font-size-sm); white-space: nowrap; }
 [aria-selected="true"] .search-suggestion__kind,
 .search-suggestion[aria-selected="true"] .search-suggestion__kind { color: inherit; }
+/* Recent searches in the empty box's list (CCS-206): a small heading, the searches (a clock marks each as recent), then a link to all of them */
+.search-suggestions__heading { padding: 0.75rem 1rem 0.25rem; font-size: var(--ccs-font-size-sm); font-weight: var(--ccs-font-weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ccs-text-secondary); }
+.search-suggestion__icon { flex: none; color: var(--ccs-text-secondary); }
+.search-suggestion__arrow { flex: none; color: var(--ccs-text-link); }
+.search-suggestions__all { margin-top: 0.25rem; border-top: 1px solid var(--ccs-border-subtle); }
+.search-autocomplete-wrapper .search-suggestions__all a[role="option"] { font-weight: var(--ccs-font-weight-semibold); color: var(--ccs-text-link); }
 /* The option the arrow keys are on (aria-selected, aria-activedescendant on the box) is marked by an outline and a tint, not colour alone */
 .search-autocomplete-wrapper [role="option"][aria-selected="true"] {
-  outline: 3px solid var(--ccs-focus-ring); outline-offset: -3px; background: var(--ccs-surface-subtle); color: var(--ccs-text-primary);
+  outline: 3px solid var(--ccs-focus-ring); outline-offset: -3px; background: var(--ccs-navy-100); color: var(--ccs-text-primary);
 }
+/* The pointer: a light tint (the keyboard's option has the stronger tint and an outline, so the two never look alike) */
+.search-autocomplete-wrapper a[role="option"]:hover:not([aria-selected="true"]) { background: var(--ccs-surface-subtle); }
 .search-autocomplete-wrapper a[role="option"] { color: var(--ccs-text-primary); text-decoration: none; }
 .search-autocomplete-wrapper a[role="option"]:hover .search-suggestion__value { text-decoration: underline; }
