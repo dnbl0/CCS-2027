@@ -6,6 +6,9 @@ module SearchHistoryDays
   # One day of the history: its heading ("Today", "Yesterday", "2 days ago"), the date to show beside it, and its searches.
   Day = Struct.new(:label, :date, :searches)
 
+  # A day shows this many searches; the rest are behind "Show more" (CCS-206: "the past few searches")
+  VISIBLE_PER_DAY = 5
+
   # How many past terms the "Search again" shortcuts offer (CCS-206: "the past few searches")
   RECENT_TERMS = 5
 

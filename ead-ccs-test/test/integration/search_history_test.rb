@@ -54,6 +54,44 @@ class SearchHistoryTest < ActionDispatch::IntegrationTest
     assert_select ".search-history-item time[datetime]", count: 1
   end
 
+  test "a day shows its latest five searches; the rest are behind a Show more disclosure, in the same order" do
+    (1..7).each { |n| get "/catalog", params: { q: "term#{n}" } }
+
+    get "/search-history"
+
+    assert_select ".search-history-day", count: 1
+    assert_select ".search-history-day__meta", text: /7 searches/ # the day's count is all of them
+    assert_select ".search-history-day > ul.search-history-list .search-history-item", count: 5
+    assert_select ".search-history-day > ul.search-history-list li:first-child .query", text: /term7/
+    assert_select "details.search-history-more", count: 1
+    assert_select "details.search-history-more summary .search-history-more__open", text: "Show 2 more searches"
+    assert_select "details.search-history-more summary .search-history-more__close", text: "Show fewer searches"
+    assert_select "details.search-history-more .search-history-item", count: 2
+    assert_select "details.search-history-more li:first-child .query", text: /term2/
+    assert_select "details.search-history-more .history-action", minimum: 2 # the hidden ones keep Save / Share / Delete
+  end
+
+  test "a day of five or fewer searches has no Show more" do
+    (1..5).each { |n| get "/catalog", params: { q: "term#{n}" } }
+
+    get "/search-history"
+
+    assert_select ".search-history-item", count: 5
+    assert_select "details.search-history-more", count: 0
+  end
+
+  test "each day has its own five" do
+    (1..6).each { |n| get "/catalog", params: { q: "old#{n}" } }
+    Search.update_all(created_at: 3.days.ago, updated_at: 3.days.ago)
+    (1..6).each { |n| get "/catalog", params: { q: "new#{n}" } }
+
+    get "/search-history"
+
+    assert_select ".search-history-day", count: 2
+    assert_select "details.search-history-more", count: 2
+    assert_select ".search-history-day > ul.search-history-list .search-history-item", count: 10
+  end
+
   test "a visitor with no searches is told so" do
     get "/search-history"
 
