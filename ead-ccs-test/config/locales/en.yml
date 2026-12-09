@@ -174,18 +174,13 @@ en:
         back_to_record: "Back to the record"
         keep_searching: "Keep searching"
     recent_searches:
-      button: "Recent searches"
-      heading: "Your recent searches"
+      heading: "Recent searches"
+      option_prefix: "Recent search:"
       all: "All recent searches"
     search_history:
       title: "Search history"
       description: "The searches you have made in this browser, newest first. Open one to run it again, or save the ones you want to keep."
       recent: "Your searches by day"
-      again_title: "Search again"
-      new_search_label: "Start a new search"
-      new_search_placeholder: "Search the collections"
-      new_search_submit: "Search"
-      recent_terms: "Or use a recent search"
       day_count:
         one: "%{count} search"
         other: "%{count} searches"

@@ -1,8 +1,8 @@
 require "test_helper"
 
 # CCS-143 uses Blacklight's own search history (searches saved in the session, the /search-history page with its
-# recent-searches list and Clear history button). CCS-206 groups it by day (Today, Yesterday, 2 days ago ...) and offers
-# "Search again": a new term, or one of the last few: app/views/search_history/index.html.erb.
+# recent-searches list and Clear history button). CCS-206 groups it by day (Today, Yesterday, 2 days ago ...): app/views/search_history/index.html.erb.
+# Each row is the search's term alone, linked to the whole search (Dean, 9 Dec 2026): no filter pills, no "Search again" panel.
 class SearchHistoryTest < ActionDispatch::IntegrationTest
   test "searches are saved and listed on Blacklight's own history page, newest first" do
     get "/catalog", params: { q: "skull" }
@@ -34,28 +34,16 @@ class SearchHistoryTest < ActionDispatch::IntegrationTest
     assert_select ".search-history-day:last-of-type time[datetime]", text: /\w+ \d+ \w+/
   end
 
-  test "the filters are applied-filter pills in their own column, with the filter's name for screen readers" do
+  test "a row is the search's term alone: no filter pills, and the link still opens the search with its filters" do
     get "/catalog", params: { q: "skull" }
     follow_redirect! # the default "With a digital asset" filter (SearchDefaults)
 
     get "/search-history"
 
-    assert_select ".filters .applied-filter .filter-value", text: "With a digital asset"
-    assert_select ".filters .applied-filter .filter-name", text: /With Digital Asset/
-    assert_select ".filters .applied-filter .remove", count: 0
-    assert_select ".search-history-day__meta", text: /1 search/
-  end
-
-  test "Search again offers a new search and the last few terms, newest first" do
-    %w[skull violin].each { |term| get "/catalog", params: { q: term } }
-
-    get "/search-history"
-
-    assert_select "form[role=search][action='/catalog'] input[type=search][name=q]"
-    assert_select "label[for=history-new-search]", text: "Start a new search"
-    assert_select ".history-recent .history-chip", count: 2
-    assert_select ".history-recent li:first-child .history-chip", text: "violin"
-    assert_select ".history-recent .history-chip[href*='q=violin']"
+    assert_select ".search-history-item .applied-filter", count: 0
+    assert_select ".search-history-item .filters", count: 0
+    assert_select ".search-history-item .query a[href*='has_digital_asset']", text: /skull/
+    assert_select ".history-again", count: 0
   end
 
   test "each search shows when it was made" do

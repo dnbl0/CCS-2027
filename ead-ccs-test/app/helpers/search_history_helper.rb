@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
-# The Search History table gives a search's term and its filters their own columns, so the filters line up from row to
-# row, and each row its actions as icon buttons with a tooltip.
+# The Search History page: each search's term (a link that opens the whole search), and its actions as icon buttons with a tooltip.
 module SearchHistoryHelper
   # Bootstrap Icons (16px grid), drawn in the current text colour
   ACTION_ICONS = {
@@ -21,31 +20,14 @@ module SearchHistoryHelper
     safe_join([ history_action_icon(name), tag.span(t("nexus_ccs.search_history.actions.#{name}_named", query: term_text), class: "visually-hidden", data: { clipboard_target: ("label" if name == :share) }.compact) ])
   end
 
-  # params: the search's saved parameters. Returns [term_link, filter_pills]; filter_pills is nil when there are none.
-  def search_history_cells(params)
+  # params: the search's saved parameters. Returns the search term (or "All records"), linked to the whole search, filters and
+  # all: the row shows the term alone (Dean, 9 Dec 2026), the link still opens the search as it was made.
+  def search_history_term(params)
     full = search_state.reset(params).to_hash
-    filters = full.slice(*ZeroResults::FILTER_PARAMS)
     term = full.except(*ZeroResults::FILTER_PARAMS)
 
-    [ search_history_term_link(term, full), (search_history_filters(filters) if filters.values.any?(&:present?)) ]
-  end
-
-  private
-
-  # The search term (or "All records"), linked to the whole search
-  def search_history_term_link(term, full)
     constraints = render(Blacklight::ConstraintsComponent.for_search_history(search_state: search_state.reset(term), classes: "constraints-container mb-0"))
     label = strip_tags(constraints).strip.empty? ? t("nexus_ccs.search_history.no_term") : constraints
     link_to(label, search_action_path(full))
-  end
-
-  # The filters as applied-filter pills (plain text: the term's link already opens the search)
-  def search_history_filters(filters)
-    render(Blacklight::ConstraintsComponent.new(
-      search_state: search_state.reset(filters), tag: :span, render_headers: false, id: nil, classes: "constraints-container",
-      query_constraint_component: NexusCcs::HistoryFilterPillComponent,
-      facet_constraint_component_options: { layout: NexusCcs::HistoryFilterPillComponent },
-      start_over_component: nil
-    ))
   end
 end

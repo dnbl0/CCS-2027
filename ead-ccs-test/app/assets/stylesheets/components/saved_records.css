@@ -62,78 +62,6 @@
   font-size: var(--ccs-font-size-xl);
 }
 
-/* Search again: a panel above the history with a search box and the last few terms as chips (CCS-206) */
-.history-again {
-  margin-bottom: var(--ccs-space-7);
-  padding: var(--ccs-space-5);
-  border: 1px solid var(--ccs-border-subtle);
-  border-radius: var(--ccs-radius-panel);
-  background: var(--ccs-surface-subtle);
-}
-
-.history-again__title {
-  margin: 0 0 var(--ccs-space-3);
-  font-size: var(--ccs-font-size-xl);
-  font-weight: var(--ccs-font-weight-semibold);
-  color: var(--ccs-text-brand);
-}
-
-.history-again__label {
-  display: block;
-  margin-bottom: var(--ccs-space-2);
-  font-weight: var(--ccs-font-weight-semibold);
-}
-
-.history-again__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ccs-space-3);
-}
-
-.history-again__input {
-  flex: 1 1 16rem;
-  min-width: 0;
-}
-
-.history-again__subtitle {
-  margin: var(--ccs-space-5) 0 var(--ccs-space-2);
-  font-size: var(--ccs-font-size-md);
-  font-weight: var(--ccs-font-weight-semibold);
-  color: var(--ccs-text-primary);
-}
-
-.history-recent {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ccs-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.history-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.5rem;
-  padding: 0 var(--ccs-space-4);
-  border: 1px solid var(--ccs-border-brand);
-  border-radius: var(--ccs-radius-pill);
-  background: var(--ccs-white);
-  color: var(--ccs-text-brand);
-  font-weight: var(--ccs-font-weight-semibold);
-  text-decoration: none;
-}
-
-.history-chip:hover {
-  background: var(--ccs-navy-100);
-  text-decoration: underline;
-}
-
-.history-chip:focus-visible {
-  outline: 3px solid var(--ccs-focus-ring, currentcolor);
-  outline-offset: 2px;
-}
-
 /* A day: its heading in a left column (it stays in view while its searches scroll past), its searches a list on the
    right. Under 768px the heading sits above the list. */
 .search-history-day {
@@ -232,10 +160,6 @@
 }
 
 @media (max-width: 768px) {
-  .history-again {
-    padding: var(--ccs-space-4);
-  }
-
   .search-history-day {
     display: block;
   }
@@ -311,11 +235,6 @@
 .history-action__icon {
   width: 1.25rem;
   height: 1.25rem;
-}
-
-/* Filter pills in a row carry no remove button, so they are not buttons to press */
-.search-history .applied-filter .constraint-value {
-  pointer-events: none;
 }
 
 /*

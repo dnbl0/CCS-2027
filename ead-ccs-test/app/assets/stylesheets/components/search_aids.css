@@ -4,6 +4,10 @@
 /* ---- what each suggestion is ---- */
 .search-suggestion { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--ccs-space-3); min-height: 1.5rem; }
 .search-suggestion__value { overflow-wrap: anywhere; }
+/* Recent searches in the empty box's list (CCS-206): a small heading, the searches, then a link to all of them */
+.search-suggestions__heading { padding: 0.5rem 1rem 0.25rem; font-size: var(--ccs-font-size-sm); font-weight: var(--ccs-font-weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ccs-text-secondary); }
+.search-suggestions__all { margin-top: 0.25rem; border-top: 1px solid var(--ccs-border-subtle); }
+.search-suggestions__all a { font-weight: var(--ccs-font-weight-semibold); }
 .search-suggestion__kind { color: var(--ccs-text-secondary); font-size: var(--ccs-font-size-sm); white-space: nowrap; }
 [aria-selected="true"] .search-suggestion__kind,
 .search-suggestion[aria-selected="true"] .search-suggestion__kind { color: inherit; }
