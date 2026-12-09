@@ -198,9 +198,18 @@ class CatalogController < ApplicationController
   # The search box's suggestions: what each one is (a creator, collection, object type or title, CategorisedSuggestions), from facet
   # values so the index needs no change; Blacklight's own suggester terms when nothing is categorised. Never an error page: a
   # failing Solr gives an empty list.
+  #
+  # An empty box (the search bars' <auto-complete> has fetch-on-empty) lists the visitor's recent searches instead, from Blacklight's
+  # own search history (searches_from_history): the last few terms, each a link that runs the search it was made with (CCS-206).
   def suggest
-    @categorised = CategorisedSuggestions.for(params[:q])
-    @suggestions = @categorised.any? ? [] : blacklight_suggestions
+    if params[:q].to_s.strip.empty?
+      @categorised = []
+      @suggestions = []
+      @recent = SearchHistoryDays.recent_terms(SearchHistoryDays.without_redirected(searches_from_history.to_a))
+    else
+      @categorised = CategorisedSuggestions.for(params[:q])
+      @suggestions = @categorised.any? ? [] : blacklight_suggestions
+    end
     render "suggest", layout: false
   end
 

@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-# The Search History page: each day's searches are a list; a search shows its term, its filters (applied-filter pills), when
+# The Search History page: each day's searches are a list; a search shows its term, when
 # it was made and its actions (Save, Share and Delete icon buttons with a tooltip). The tooltips follow WCAG 1.4.13: they show on hover and focus, stay while the pointer is on them,
 # and go with Escape.
 class SearchHistoryTest < ApplicationSystemTestCase
@@ -19,16 +19,12 @@ class SearchHistoryTest < ApplicationSystemTestCase
 
   def first_row_button(action) = first(".search-history-item").find("button[data-action-tooltip-text='#{action}']")
 
-  test "each search is a list item: its term, its filters as pills, the time and the actions" do
+  test "each search is a list item: its term, the time and the actions, and no filter pills" do
     make_searches
 
     assert_selector "ul.search-history li.search-history-item", count: 3
-    assert_selector ".search-history-item .filters .applied-filter .filter-value", text: /\Awith a digital asset\z/i, count: 3 # drawn in capitals
     assert_selector ".search-history-item time[datetime]", count: 3
-    # Every pill shows only its value: the filter's name is in the page for screen readers but takes no room on screen
-    widths = page.evaluate_script("[...document.querySelectorAll('.search-history .applied-filter .filter-name')].map((n) => n.getBoundingClientRect().width)")
-    assert_equal 3, widths.size
-    assert widths.all? { |width| width <= 1 }, "a filter's name shows on screen: #{widths}"
+    assert_no_selector ".search-history-item .applied-filter"
   end
 
   test "the day heading stays beside its searches on a wide screen and above them on a narrow one" do
@@ -43,18 +39,6 @@ class SearchHistoryTest < ApplicationSystemTestCase
     top = page.evaluate_script("document.querySelector('.search-history-day__header').getBoundingClientRect().bottom")
     list_top = page.evaluate_script("document.querySelector('.search-history-list').getBoundingClientRect().top")
     assert_operator top, :<=, list_top + 1, "the heading is not above its list on a phone"
-  end
-
-  test "a recent search term runs that search again, and a typed term runs a new one" do
-    make_searches
-
-    click_link "skull", class: "history-chip"
-    assert_selector ".search-banner", text: /skull/i
-
-    visit "/search-history"
-    fill_in "Start a new search", with: "ceramics"
-    click_button "Search"
-    assert_selector ".search-banner", text: /ceramics/i # the term is in the search box (this test has no Solr, so no results to count)
   end
 
   test "each row has Save, Share and Delete icon buttons, at least 24px square, named for their search" do

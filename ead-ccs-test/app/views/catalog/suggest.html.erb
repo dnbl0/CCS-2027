@@ -1,7 +1,22 @@
 <%# The search box's suggestions (Blacklight's <auto-complete> list, the listbox). Each categorised suggestion (CategorisedSuggestions) is
     an option that is a link: Enter or a click opens its search, as a link does; its name ends with its kind ("…, Creator"). Without
     those, Blacklight's own suggester terms are plain options that fill the box, as before. %>
-<% if @categorised.any? %>
+<% if @recent.present? %>
+  <%# An empty box: the visitor's recent searches (Blacklight's own history, CCS-206). The heading is for the eye; each option's name starts
+      "Recent search" and ends with its day, so a screen reader hears what it is. Each is a link to the search as it was made. %>
+  <li role="presentation" class="search-suggestions__heading" aria-hidden="true"><%= t("nexus_ccs.recent_searches.heading") %></li>
+  <% @recent.each do |search| %>
+    <li role="presentation">
+      <%= link_to search_action_path(search_state.reset(search.query_params).to_hash), role: "option", class: "dropdown-item search-suggestion" do %>
+        <span class="visually-hidden"><%= t("nexus_ccs.recent_searches.option_prefix") %> </span><span class="search-suggestion__value"><%= SearchHistoryDays.term(search) %></span><span class="visually-hidden">, </span>
+        <span class="search-suggestion__kind"><%= SearchHistoryDays.label(search.updated_at.in_time_zone.to_date, Time.zone.today) %></span>
+      <% end %>
+    </li>
+  <% end %>
+  <li role="presentation" class="search-suggestions__all">
+    <%= link_to t("nexus_ccs.recent_searches.all"), search_history_page_path, role: "option", class: "dropdown-item search-suggestion" %>
+  </li>
+<% elsif @categorised.any? %>
   <% @categorised.each do |suggestion| %>
     <li role="presentation">
       <%= link_to search_action_path(suggestion.query), role: "option", class: "dropdown-item search-suggestion" do %>
